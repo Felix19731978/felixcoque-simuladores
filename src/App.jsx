@@ -1,8 +1,8 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo, useRef } from 'react';
 import { 
-  LayoutDashboard, BookOpen, Search, Clock, 
+  LayoutDashboard, LayoutGrid, List, MoreHorizontal, Settings2, Link2, BookOpen, Search, Clock,
   CheckCircle2, XCircle, RotateCcw, Upload, Play, ChevronRight, CheckSquare, 
-  Home, User, Briefcase, Share2, Moon, Sun, MapPin
+  Home, User, Briefcase, Share2, Moon, Sun, MapPin, X, FileText, ArrowRight
 } from 'lucide-react';
 import bancosGenerados from './data/bancos.json';
 
@@ -31,29 +31,59 @@ const SIMULADORES_INICIALES = [
   }
 ];
 
+const seleccionarPreguntasAleatorias = (preguntas, cantidad) => {
+  const mezcladas = [...preguntas];
+  for (let indice = mezcladas.length - 1; indice > 0; indice -= 1) {
+    const aleatorio = Math.floor(Math.random() * (indice + 1));
+    [mezcladas[indice], mezcladas[aleatorio]] = [mezcladas[aleatorio], mezcladas[indice]];
+  }
+  return mezcladas.slice(0, cantidad);
+};
+
 export default function App() {
-  const [vista, setVista] = useState('simuladores');
+  const simuladorEnlaceId = new URLSearchParams(window.location.search).get('simulador');
+  const simuladorEnlaceInicial = bancosGenerados.find((sim) => sim.id === simuladorEnlaceId) ?? null;
+  const [vista, setVista] = useState(simuladorEnlaceInicial ? 'cuestionario' : 'inicio');
   const [modoOscuro, setModoOscuro] = useState(false);
   const [simuladores, setSimuladores] = useState(
     bancosGenerados && bancosGenerados.length > 0 ? bancosGenerados : SIMULADORES_INICIALES
   );
+  const [indicePreguntaDestacada, setIndicePreguntaDestacada] = useState(0);
 
   // Estados de filtrado
   const [filtroCategoria, setFiltroCategoria] = useState('TODOS');
   const [filtroSemestre, setFiltroSemestre] = useState('TODOS');
   const [busqueda, setBusqueda] = useState('');
+  const [vistaCatalogo, setVistaCatalogo] = useState('cuadricula');
+  const [menuSimuladorAbierto, setMenuSimuladorAbierto] = useState(null);
   
   // Estadísticas
   const [stats, setStats] = useState({ completados: 0, evaluadas: 0, aciertos: 0 });
 
   // Estado del simulador activo
-  const [simActivo, setSimActivo] = useState(null);
+  const [simActivo, setSimActivo] = useState(simuladorEnlaceInicial);
+  const [simuladorParaElegir, setSimuladorParaElegir] = useState(null);
+  const [simuladorParaConfigurar, setSimuladorParaConfigurar] = useState(null);
   const [modoExamen, setModoExamen] = useState(false);
+  const [temporizadorActivo, setTemporizadorActivo] = useState(false);
+  const [modoTiempoPractica, setModoTiempoPractica] = useState('sin-limite');
+  const [tipoCantidadPractica, setTipoCantidadPractica] = useState('todas');
+  const [cantidadPreguntasPractica, setCantidadPreguntasPractica] = useState('10');
   const [indicePregunta, setIndicePregunta] = useState(0);
   const [respuestasUsuario, setRespuestasUsuario] = useState({});
   const [comprobadasEstudio, setComprobadasEstudio] = useState({});
   const [finalizado, setFinalizado] = useState(false);
   const [tiempoRestante, setTiempoRestante] = useState(0);
+  const [fotoPerfilUrl, setFotoPerfilUrl] = useState('');
+  const [fotoPerfilArchivo, setFotoPerfilArchivo] = useState(null);
+  const [fotoPerfilVistaPrevia, setFotoPerfilVistaPrevia] = useState('');
+  const fotoPerfilVistaPreviaRef = useRef('');
+  const [contrasenaFotoPerfil, setContrasenaFotoPerfil] = useState('');
+  const [editorFotoPerfilAbierto, setEditorFotoPerfilAbierto] = useState(false);
+  const [subiendoFotoPerfil, setSubiendoFotoPerfil] = useState(false);
+  const [errorFotoPerfil, setErrorFotoPerfil] = useState('');
+  const [errorCargaFotoPerfil, setErrorCargaFotoPerfil] = useState('');
+  const [mensajeFotoPerfil, setMensajeFotoPerfil] = useState('');
 
   // Semestres disponibles ordenados cronológicamente
   const semestresDisponibles = Array.from(
@@ -65,9 +95,20 @@ export default function App() {
       .map((s) => [s.semestre, s.semestre])
   ).values()
 );
+    const preguntasDestacadas = useMemo(
+      () => simuladores.flatMap((sim) => (sim.preguntas || []).slice(0, 3).map((pregunta, indice) => ({
+        simulador: sim,
+        indice,
+        texto: pregunta.pregunta
+      }))).filter((item) => typeof item.texto === 'string' && item.texto.trim()),
+      [simuladores]
+    );
+    const preguntaDestacada = preguntasDestacadas.length > 0
+      ? preguntasDestacadas[indicePreguntaDestacada % preguntasDestacadas.length]
+      : null;
 
   useEffect(() => {
-    if (vista !== 'jugando' || !modoExamen || finalizado || tiempoRestante <= 0) return;
+    if (vista !== 'jugando' || !temporizadorActivo || finalizado || tiempoRestante <= 0) return;
     const timer = setInterval(() => {
       setTiempoRestante((prev) => {
         if (prev <= 1) {
@@ -78,17 +119,147 @@ export default function App() {
       });
     }, 1000);
     return () => clearInterval(timer);
-  }, [vista, modoExamen, finalizado, tiempoRestante]);
+  }, [vista, temporizadorActivo, finalizado, tiempoRestante]);
 
-  const iniciarSimulador = (sim, esExamen) => {
+  useEffect(() => {
+    if (!simuladorParaElegir) return undefined;
+    const cerrarConEscape = (event) => {
+      if (event.key === 'Escape') setSimuladorParaElegir(null);
+    };
+    window.addEventListener('keydown', cerrarConEscape);
+    return () => window.removeEventListener('keydown', cerrarConEscape);
+  }, [simuladorParaElegir]);
+
+  useEffect(() => {
+    if (!simuladorParaConfigurar) return undefined;
+    const cerrarConEscape = (event) => {
+      if (event.key === 'Escape') setSimuladorParaConfigurar(null);
+    };
+    window.addEventListener('keydown', cerrarConEscape);
+    return () => window.removeEventListener('keydown', cerrarConEscape);
+  }, [simuladorParaConfigurar]);
+
+  useEffect(() => {
+    if (!menuSimuladorAbierto) return undefined;
+    const cerrarConEscape = (event) => {
+      if (event.key === 'Escape') setMenuSimuladorAbierto(null);
+    };
+    const cerrarAlHacerClicFuera = (event) => {
+      if (event.target instanceof Element && !event.target.closest('[data-simulador-menu]')) {
+        setMenuSimuladorAbierto(null);
+      }
+    };
+    window.addEventListener('keydown', cerrarConEscape);
+    document.addEventListener('pointerdown', cerrarAlHacerClicFuera);
+    return () => {
+      window.removeEventListener('keydown', cerrarConEscape);
+      document.removeEventListener('pointerdown', cerrarAlHacerClicFuera);
+    };
+  }, [menuSimuladorAbierto]);
+
+  useEffect(() => {
+    if (vista !== 'inicio' || preguntasDestacadas.length < 2) return undefined;
+    const timer = setInterval(() => {
+      setIndicePreguntaDestacada((actual) => (actual + 1) % preguntasDestacadas.length);
+    }, 10000);
+    return () => clearInterval(timer);
+  }, [vista, preguntasDestacadas.length]);
+
+  useEffect(() => {
+    if (vista !== 'sobre-mi') return undefined;
+    let cancelado = false;
+
+    const cargarFotoPerfil = async () => {
+      try {
+        const response = await fetch('/api/profile-photo');
+        const contentType = response.headers.get('content-type') ?? '';
+        if (!contentType.includes('application/json')) {
+          throw new Error('La carga de fotos estará disponible desde el sitio publicado en Vercel.');
+        }
+
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || 'No se pudo cargar la foto de perfil.');
+        if (!cancelado) {
+          setFotoPerfilUrl(data.url ? `${data.url}?actualizada=${Date.now()}` : '');
+          setErrorCargaFotoPerfil('');
+        }
+      } catch (error) {
+        if (!cancelado) {
+          setErrorCargaFotoPerfil(error instanceof Error ? error.message : 'No se pudo cargar la foto de perfil.');
+        }
+      }
+    };
+
+    void cargarFotoPerfil();
+    return () => {
+      cancelado = true;
+    };
+  }, [vista]);
+
+  useEffect(() => {
+    return () => {
+      if (fotoPerfilVistaPreviaRef.current) URL.revokeObjectURL(fotoPerfilVistaPreviaRef.current);
+    };
+  }, []);
+
+  const iniciarSimulador = (sim, esExamen, activarTemporizador = esExamen) => {
     setSimActivo(sim);
+    setSimuladorParaElegir(null);
+    setSimuladorParaConfigurar(null);
     setModoExamen(esExamen);
+    setTemporizadorActivo(activarTemporizador);
     setIndicePregunta(0);
     setRespuestasUsuario({});
     setComprobadasEstudio({});
     setFinalizado(false);
     setTiempoRestante(sim.preguntas.length * 60);
     setVista('jugando');
+  };
+
+  const abrirConfiguracionPractica = (sim) => {
+    setMenuSimuladorAbierto(null);
+    setSimuladorParaElegir(null);
+    setSimuladorParaConfigurar(sim);
+    setModoTiempoPractica('sin-limite');
+    setTipoCantidadPractica('todas');
+    setCantidadPreguntasPractica(String(Math.min(10, sim.preguntas.length)));
+  };
+
+  const iniciarPracticaConfigurada = () => {
+    if (!simuladorParaConfigurar) return;
+    const cantidadTotal = simuladorParaConfigurar.preguntas.length;
+    const cantidad = tipoCantidadPractica === 'todas' ? cantidadTotal : cantidadIngresada;
+    if (!Number.isInteger(cantidad) || cantidad < 1 || cantidad > cantidadTotal) {
+      console.error(`Cantidad de preguntas inválida: ${cantidad}`);
+      return;
+    }
+
+    const simuladorPractica = {
+      ...simuladorParaConfigurar,
+      preguntas: seleccionarPreguntasAleatorias(simuladorParaConfigurar.preguntas, cantidad)
+    };
+    iniciarSimulador(simuladorPractica, false, modoTiempoPractica === 'un-minuto');
+  };
+
+  const abrirCuestionario = (sim, indice = 0) => {
+    setSimActivo(sim);
+    setSimuladorParaElegir(null);
+    setIndicePregunta(indice);
+    setVista('cuestionario');
+  };
+
+  const copiarEnlace = async (sim) => {
+    setMenuSimuladorAbierto(null);
+    const url = new URL(window.location.href);
+    url.searchParams.set('simulador', sim.id);
+    const enlace = url.toString();
+    try {
+      await navigator.clipboard.writeText(enlace);
+      window.alert('Enlace copiado al portapapeles');
+    } catch (error) {
+      console.error('No se pudo copiar el enlace:', error);
+      window.prompt('No se pudo copiar automáticamente. Copia el enlace:', enlace);
+    }
   };
 
   const esPreguntaCorrecta = (pregunta, respUsuario) => {
@@ -181,9 +352,61 @@ export default function App() {
     'bg-white border border-[#D8E2EB] border-t-4 border-t-[#5293B8] text-[#002B49]'
   ];
 
+  const preguntasTotales = simuladores.reduce((total, sim) => total + sim.preguntas.length, 0);
   const porcentajeGlobal = stats.evaluadas > 0 ? Math.round((stats.aciertos / stats.evaluadas) * 100) : 0;
   const pregActual = simActivo?.preguntas[indicePregunta];
+  const respuestasCorrectasActuales = pregActual?.correctas || [pregActual?.correcta ?? 0];
   const yaComprobada = !modoExamen && comprobadasEstudio[indicePregunta];
+  const cantidadTotalConfigurada = simuladorParaConfigurar?.preguntas.length ?? 0;
+  const cantidadIngresada = Number(cantidadPreguntasPractica);
+  const cantidadPersonalizadaValida = Number.isInteger(cantidadIngresada)
+    && cantidadIngresada >= 1
+    && cantidadIngresada <= cantidadTotalConfigurada;
+  const cantidadPreguntasSeleccionada = tipoCantidadPractica === 'todas'
+    ? cantidadTotalConfigurada
+    : cantidadPersonalizadaValida ? cantidadIngresada : null;
+
+  const handleActualizarFotoPerfil = async (event) => {
+    event.preventDefault();
+    if (!fotoPerfilArchivo || !contrasenaFotoPerfil) {
+      setErrorFotoPerfil('Selecciona una imagen e ingresa la contraseña de administración.');
+      return;
+    }
+
+    setSubiendoFotoPerfil(true);
+    setErrorFotoPerfil('');
+    setMensajeFotoPerfil('');
+
+    try {
+      const formData = new FormData();
+      formData.append('file', fotoPerfilArchivo);
+      const response = await fetch('/api/profile-photo', {
+        method: 'PUT',
+        headers: { Authorization: `Bearer ${contrasenaFotoPerfil}` },
+        body: formData
+      });
+      const contentType = response.headers.get('content-type') ?? '';
+      if (!contentType.includes('application/json')) {
+        throw new Error('La carga requiere que Vercel Blob esté configurado en el sitio publicado.');
+      }
+
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || 'No se pudo guardar la foto de perfil.');
+
+      setFotoPerfilUrl(`${data.url}?actualizada=${Date.now()}`);
+      setFotoPerfilArchivo(null);
+      if (fotoPerfilVistaPreviaRef.current) URL.revokeObjectURL(fotoPerfilVistaPreviaRef.current);
+      fotoPerfilVistaPreviaRef.current = '';
+      setFotoPerfilVistaPrevia('');
+      setContrasenaFotoPerfil('');
+      setEditorFotoPerfilAbierto(false);
+      setMensajeFotoPerfil('Foto actualizada y publicada para todos los visitantes.');
+    } catch (error) {
+      setErrorFotoPerfil(error instanceof Error ? error.message : 'No se pudo guardar la foto de perfil.');
+    } finally {
+      setSubiendoFotoPerfil(false);
+    }
+  };
 
   return (
     <div className={`min-h-screen font-sans flex flex-col md:flex-row items-start p-3 md:p-4 gap-4 transition-colors ${modoOscuro ? 'bg-zinc-900 text-zinc-100' : 'bg-[#F4F7FA] text-[#002B49]'}`}>
@@ -230,14 +453,14 @@ export default function App() {
 
           <nav className="space-y-1">
             <button
-              onClick={() => setVista('simuladores')}
+              onClick={() => setVista('inicio')}
               className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-full text-xs font-bold font-mono transition cursor-pointer ${
-                vista === 'simuladores'
+                vista === 'inicio'
                   ? 'bg-[#002B49] text-white border border-[#FF6B00]'
                   : modoOscuro ? 'hover:bg-[#073759] text-zinc-300' : 'hover:bg-[#002B49]/10 text-[#002B49]'
               }`}
             >
-              <Home size={16} className={vista === 'simuladores' ? 'text-[#FF6B00]' : ''} /> Inicio
+              <Home size={16} className={vista === 'inicio' ? 'text-[#FF6B00]' : ''} /> Inicio
             </button>
             <button
               onClick={() => setVista('dashboard')}
@@ -252,13 +475,13 @@ export default function App() {
             <button
               onClick={() => setVista('simuladores')}
               className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-full text-xs font-bold font-mono transition cursor-pointer ${
-                vista === 'simuladores' || vista === 'jugando'
+                vista === 'simuladores' || vista === 'jugando' || vista === 'cuestionario'
                   ? 'bg-[#002B49] text-white border border-[#FF6B00]'
                   : modoOscuro ? 'hover:bg-[#073759] text-zinc-300' : 'hover:bg-[#002B49]/10 text-[#002B49]'
               }`}
               >
               <span className="flex items-center gap-3">
-                <BookOpen size={16} className={vista === 'simuladores' || vista === 'jugando' ? 'text-[#FF6B00]' : ''} /> Simuladores
+                <BookOpen size={16} className={vista === 'simuladores' || vista === 'jugando' || vista === 'cuestionario' ? 'text-[#FF6B00]' : ''} /> Simuladores
               </span>
               <span className="text-[10px] px-2 py-0.5 rounded-full bg-amber-400 text-zinc-950 font-black">
                 {simuladores.length}
@@ -300,11 +523,6 @@ export default function App() {
               <p className="text-zinc-500">$ status</p>
               <div className="flex items-center gap-1">
                 <span>unemi</span>
-                <span className="flex-1 border-b border-dotted border-zinc-400"></span>
-                <span className="text-emerald-700 font-bold">ok</span>
-              </div>
-              <div className="flex items-center gap-1">
-                <span>militar</span>
                 <span className="flex-1 border-b border-dotted border-zinc-400"></span>
                 <span className="text-emerald-700 font-bold">ok</span>
               </div>
@@ -372,27 +590,153 @@ export default function App() {
       </aside>
 
       {/* CONTENIDO PRINCIPAL */}
-      <main className="flex-1 p-2 md:p-4 max-w-6xl mx-auto w-full">
-        
+      <main className="min-w-0 flex-1 p-2 md:p-4 max-w-6xl mx-auto w-full">
+        {vista === 'inicio' && (
+          <div className="space-y-6">
+            <div className="overflow-hidden rounded-full bg-[#073759] text-white border border-[#1E5378] py-2.5">
+              <div className="ticker-track flex w-max items-center gap-8 whitespace-nowrap font-mono text-[10px] font-bold tracking-widest">
+                {[0, 1].map((copia) => (
+                  <div key={copia} aria-hidden={copia === 1} className="flex items-center gap-8 px-4">
+                    <span>CUESTIONARIOS CON RESPUESTAS</span>
+                    <span className="text-[#FF6B00]">◆</span>
+                    <span>SIMULACROS CRONOMETRADOS</span>
+                    <span className="text-[#FF6B00]">◆</span>
+                    <span>APRENDE A TU RITMO</span>
+                    <span className="text-[#FF6B00]">◆</span>
+                    <span>SISTEMA DE SIMULACIÓN ACADÉMICA</span>
+                    <span className="text-[#FF6B00]">◆</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <section className="grid gap-6 overflow-hidden rounded-3xl border border-[#1E5378] bg-[#002B49] p-6 text-white shadow-lg md:p-8 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
+              <div className="min-w-0">
+                <span className="inline-flex rounded-full border border-[#1E5378] bg-[#073759] px-3 py-1 font-mono text-[10px] font-bold uppercase tracking-wide text-[#DCEAF5]">
+                  // Bienvenido a felixcoque.dev
+                </span>
+                <h1 className="mt-4 max-w-xl text-4xl font-black uppercase leading-[0.95] tracking-tight text-white md:text-6xl">
+                  ENTRENA HOY. <span className="text-[#FF6B00]">SUPERA TU PRÓXIMO RETO.</span>
+                </h1>
+                <p className="mt-4 max-w-lg text-sm leading-relaxed text-[#D0E0EC] md:text-base">
+                  Practica con cuestionarios, repasa respuestas y sigue avanzando a tu ritmo.
+                </p>
+                <button
+                  onClick={() => {
+                    if (preguntaDestacada) abrirCuestionario(preguntaDestacada.simulador, preguntaDestacada.indice);
+                  }}
+                  disabled={!preguntaDestacada}
+                  aria-label={preguntaDestacada
+                    ? `Abrir pregunta de ${preguntaDestacada.simulador.titulo}: ${preguntaDestacada.texto}`
+                    : 'No hay preguntas disponibles'}
+                  className="mt-5 flex w-full min-w-0 max-w-full items-start gap-2 rounded-2xl border border-[#8AA7BB] bg-white px-4 py-2.5 text-left font-mono text-xs text-[#002B49] shadow-sm transition hover:border-[#FF6B00] disabled:cursor-not-allowed disabled:opacity-60"
+                >
+                  <span className="shrink-0 pt-0.5 font-bold text-[#3B6988]">cofe@web:~$</span>
+                  <span
+                    key={preguntaDestacada
+                      ? `${preguntaDestacada.simulador.id}-${preguntaDestacada.indice}`
+                      : 'sin-pregunta'}
+                    className="min-w-0 flex-1 whitespace-normal break-words leading-relaxed"
+                  >
+                    {preguntaDestacada?.texto || 'Carga un banco para ver preguntas'}
+                  </span>
+                  <span className="mt-0.5 shrink-0 animate-pulse">▋</span>
+                </button>
+                {preguntaDestacada && (
+                  <p className="mt-2 text-xs text-[#3B6988]">
+                    Pregunta de: <span className="font-bold">{preguntaDestacada.simulador.titulo}</span>
+                  </p>
+                )}
+                <div className="mt-5 flex flex-wrap gap-3">
+                  <button
+                    onClick={() => setVista('simuladores')}
+                    className="inline-flex items-center gap-2 rounded-full bg-[#FF6B00] px-5 py-3 text-sm font-bold text-[#002B49] transition hover:bg-[#E55F00]"
+                  >
+                    Explorar simuladores <ArrowRight size={16} />
+                  </button>
+                  <button
+                    onClick={() => setVista('proyectos')}
+                    className="inline-flex items-center gap-2 rounded-full border border-[#1E5378] bg-[#073759] px-5 py-3 text-sm font-bold text-white transition hover:border-[#FF6B00] hover:bg-[#154B70]"
+                  >
+                    Ver proyectos <ArrowRight size={16} />
+                  </button>
+                </div>
+              </div>
+              <div className="relative flex min-h-64 items-center justify-center overflow-hidden rounded-2xl border border-white/80 bg-[#002B49] p-2 lg:min-h-[28rem]">
+                <img
+                  src="/Imagen_inicio_transparente.png"
+                  alt="Computadora retro UNEMI integrada al fondo institucional"
+                  className="relative z-10 h-full max-h-[28rem] w-full object-contain drop-shadow-[0_22px_25px_rgba(0,0,0,0.4)]"
+                />
+              </div>
+            </section>
+
+            <section className="grid gap-6 rounded-3xl border border-[#D8E2EB] bg-white p-5 shadow-sm md:p-8 lg:grid-cols-[1fr_1fr] lg:items-center">
+              <div>
+                <span className="inline-flex rounded-full border border-[#D8E2EB] bg-[#F4F7FA] px-3 py-1 font-mono text-[10px] font-bold uppercase tracking-wider text-[#3B6988]">
+                  Un lugar para aprender
+                </span>
+                <h2 className="mt-3 text-2xl font-black leading-tight md:text-3xl">
+                  PRACTICA, REPASA Y AVANZA A TU RITMO.
+                </h2>
+                <p className="mt-2 max-w-xl text-sm leading-relaxed text-zinc-600">
+                  Elige un simulador para practicar o abre su cuestionario para consultar preguntas y respuestas correctas.
+                </p>
+              </div>
+              <div className="grid gap-3 sm:grid-cols-2">
+                <button
+                  onClick={() => setVista('simuladores')}
+                  className="rounded-2xl border border-[#D8E2EB] border-t-4 border-t-[#002B49] bg-[#F4F7FA] p-4 text-left transition hover:-translate-y-0.5 hover:shadow-md"
+                >
+                  <BookOpen size={20} className="text-[#002B49]" />
+                  <span className="mt-3 block text-sm font-black">Explorar simuladores</span>
+                  <span className="mt-1 flex items-center gap-1 text-xs text-zinc-600">Busca por materia <ArrowRight size={13} /></span>
+                </button>
+                <button
+                  onClick={() => setVista('dashboard')}
+                  className="rounded-2xl border border-[#D8E2EB] border-t-4 border-t-[#FF6B00] bg-[#F4F7FA] p-4 text-left transition hover:-translate-y-0.5 hover:shadow-md"
+                >
+                  <LayoutDashboard size={20} className="text-[#FF6B00]" />
+                  <span className="mt-3 block text-sm font-black">Ver mi progreso</span>
+                  <span className="mt-1 flex items-center gap-1 text-xs text-zinc-600">Consulta tus resultados <ArrowRight size={13} /></span>
+                </button>
+              </div>
+            </section>
+
+            <section aria-label="Resumen de la plataforma" className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+              {[
+                { label: 'SIMULADORES', value: simuladores.length, color: 'text-[#002B49]' },
+                { label: 'PREGUNTAS DISPONIBLES', value: preguntasTotales.toLocaleString('es-EC'), color: 'text-[#3B6988]' },
+                { label: 'SIMULACROS COMPLETADOS', value: stats.completados, color: 'text-[#FF6B00]' }
+              ].map((dato) => (
+                <div key={dato.label} className="rounded-2xl border border-[#D8E2EB] bg-white px-5 py-4">
+                  <p className="font-mono text-[10px] font-bold tracking-wide text-zinc-500">{dato.label}</p>
+                  <p className={`mt-1 text-3xl font-black ${dato.color}`}>{dato.value}</p>
+                </div>
+              ))}
+            </section>
+
+          </div>
+        )}
+
         {/* VISTA: CATÁLOGO DE SIMULADORES */}
         {vista === 'simuladores' && (
           <div className="space-y-6">
-            
             {/* 1. HERO BANNER: CENTRO DE COMANDO INTERACTIVO */}
-            <div className="bg-[#002B49] text-white border-4 border-zinc-900 rounded-3xl p-6 md:p-8 relative overflow-hidden flex flex-col lg:flex-row items-stretch justify-between gap-6 shadow-[6px_6px_0px_#18181b]">
+            <div className="bg-[#002B49] text-white border-4 border-zinc-900 rounded-3xl p-6 md:p-8 relative overflow-hidden flex flex-col lg:flex-row lg:flex-wrap items-stretch justify-between gap-6 shadow-[6px_6px_0px_#18181b]">
               <div 
                 className="absolute inset-0 opacity-15 pointer-events-none"
                 style={{ backgroundImage: 'radial-gradient(#a1a1aa 1px, transparent 1px)', backgroundSize: '18px 18px' }}
               ></div>
 
-              <div className="space-y-4 max-w-xl z-10 flex flex-col justify-between">
+              <div className="space-y-4 max-w-xl min-w-0 z-10 flex flex-col justify-between lg:flex-[1_1_55%]">
                 <div>
                   <div className="inline-flex items-center gap-2 px-3 py-1 bg-[#FF6B00] border border-[#FF6B00] rounded-full font-mono text-[11px] font-bold text-[#002B49]">
                     <span className="w-2 h-2 rounded-full bg-[#002B49] animate-ping"></span>
-                    SISTEMA DE SIMULACIÓN ACADÉMICA & MILITAR
+                    SISTEMA DE SIMULACIÓN ACADÉMICA
                   </div>
                   
-                  <h1 className="text-3xl md:text-5xl font-black tracking-tight leading-[1.05] mt-3">
+                  <h1 translate="no" className="text-3xl md:text-5xl font-black tracking-tight leading-[1.05] mt-3">
                     ENTRENA<span className="text-[#FF6B00]">.</span> EVALÚA<span className="text-[#FF6B00]">.</span><br />
                     DOMINA EL <span className="text-[#FF6B00]">EXAMEN.</span>
                   </h1>
@@ -419,48 +763,56 @@ export default function App() {
                   </span>
                 </div>
               </div>
-              <div className="z-10 flex items-stretch justify-center shrink-0">
-                <img
-                  src="/computadora.jpeg"
-                  alt="Plataforma de Simuladores"
-                  className="w-full lg:w-64 h-64 lg:h-full object-cover rounded-2xl border-2 border-zinc-700 shadow-lg"
-                />
+              <div className="z-10 flex min-w-0 items-center justify-center lg:flex-[1_1_30%]">
+                <div className="aspect-[16/10] w-full max-w-[28rem] overflow-hidden rounded-2xl border-4 border-[#FF6B00] shadow-lg">
+                  <img
+                    src="/computadora.jpeg"
+                    alt="Plataforma de Simuladores"
+                    className="h-full w-full object-cover"
+                  />
+                </div>
               </div>
-              <div className="z-10 bg-[#073759] border-2 border-[#1E5378] rounded-2xl p-4 lg:w-80 flex flex-col justify-between font-mono text-xs">
-                <div className="flex items-center justify-between pb-2.5 border-b border-zinc-800">
-                  <span className="text-zinc-400 font-bold">MÓDULOS ACTIVOS</span>
-                  <span className="text-emerald-400 text-[11px]">● READY</span>
+              <div className="z-10 bg-[#002B49] border-2 border-[#1E5378] rounded-2xl p-4 flex flex-col justify-between font-mono text-sm lg:flex-[1_1_100%]">
+                <div className="flex items-center justify-between pb-2.5 border-b border-[#1E5378]">
+                  <span className="text-[#D0E0EC] text-base font-bold">MÓDULOS ACTIVOS</span>
+                  <span className="text-emerald-400 text-sm">● READY</span>
                 </div>
 
-                <div className="space-y-2.5 my-3">
+                <div className="space-y-3 my-3">
                   <button
                     onClick={() => { setFiltroCategoria('UNEMI'); setFiltroSemestre('TODOS'); }}
-                    className="w-full text-left p-2.5 rounded-xl bg-[#002B49] hover:bg-[#1E5378] border border-[#1E5378] transition flex items-center justify-between cursor-pointer"
+                    className="group w-full text-left p-3 rounded-xl bg-[#002B49] border border-[#1E5378] hover:border-[#FF6B00] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg active:translate-y-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF6B00] flex items-center justify-between cursor-pointer"
                   >
                     <div>
-                      <p className="text-indigo-400 font-bold text-[11px]">01 // INGENIERÍA TI</p>
-                      <p className="text-white font-bold mt-0.5">Bancos UNEMI</p>
+                      <p className="text-indigo-400 font-bold text-base">01 // INGENIERÍA TI</p>
+                      <p className="text-white font-bold text-lg mt-0.5">Bancos UNEMI</p>
                     </div>
-                    <span className="px-2 py-1 rounded bg-indigo-500/20 text-indigo-300 font-bold">
-                      {simuladores.filter((s) => s.categoria === 'UNEMI').length}
+                    <span className="flex items-center gap-2">
+                      <span className="px-2 py-1 rounded bg-indigo-500/20 text-indigo-300 text-base font-bold transition-colors group-hover:bg-[#FF6B00] group-hover:text-[#002B49]">
+                        {simuladores.filter((s) => s.categoria === 'UNEMI').length}
+                      </span>
+                      <ArrowRight size={14} aria-hidden="true" className="text-[#9FC6DA] opacity-70 transition-all group-hover:translate-x-1 group-hover:text-[#FF6B00] group-hover:opacity-100" />
                     </span>
                   </button>
 
                   <button
                     onClick={() => { setFiltroCategoria('MILITAR'); setFiltroSemestre('TODOS'); }}
-                    className="w-full text-left p-2.5 rounded-xl bg-[#002B49] hover:bg-[#1E5378] border border-[#1E5378] transition flex items-center justify-between cursor-pointer"
+                    className="group w-full text-left p-3 rounded-xl bg-[#002B49] border border-[#1E5378] hover:border-[#FF6B00] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg active:translate-y-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF6B00] flex items-center justify-between cursor-pointer"
                   >
                     <div>
-                      <p className="text-amber-400 font-bold text-[11px]">02 // DOCTRINA & COIP</p>
-                      <p className="text-white font-bold mt-0.5">Inspectoría COFE</p>
+                      <p className="text-amber-400 font-bold text-base">02 // DOCTRINA & COIP</p>
+                      <p className="text-white font-bold text-lg mt-0.5">Inspectoría COFE</p>
                     </div>
-                    <span className="px-2 py-1 rounded bg-amber-500/20 text-amber-300 font-bold">
-                      {simuladores.filter((s) => s.categoria === 'MILITAR').length}
+                    <span className="flex items-center gap-2">
+                      <span className="px-2 py-1 rounded bg-amber-500/20 text-amber-300 text-base font-bold transition-colors group-hover:bg-[#FF6B00] group-hover:text-[#002B49]">
+                        {simuladores.filter((s) => s.categoria === 'MILITAR').length}
+                      </span>
+                      <ArrowRight size={14} aria-hidden="true" className="text-[#9FC6DA] opacity-70 transition-all group-hover:translate-x-1 group-hover:text-[#FF6B00] group-hover:opacity-100" />
                     </span>
                   </button>
                 </div>
 
-                <div className="pt-2 border-t border-zinc-800 flex justify-between text-[11px] text-zinc-500">
+                <div className="pt-2 border-t border-[#1E5378] flex justify-between text-sm text-[#9FC6DA]">
                   <span>AUTOR: COFE</span>
                   <span>EDICIÓN 2026</span>
                 </div>
@@ -468,7 +820,7 @@ export default function App() {
             </div>
 
             {/* 2. BARRA ÚNICA DE BÚSQUEDA Y FILTRADO */}
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-3 bg-white text-zinc-900 border-4 border-zinc-900 rounded-2xl p-4 shadow-[4px_4px_0px_#18181b]">
+            <div id="catalogo-simuladores" className="grid grid-cols-1 gap-3 bg-white text-zinc-900 border border-[#D8E2EB] rounded-2xl p-4 shadow-sm scroll-mt-6 md:grid-cols-2 lg:grid-cols-5">
               <div className="md:col-span-2 relative">
                 <Search className="absolute left-3 top-2.5 text-zinc-500" size={17} />
                 <input
@@ -509,6 +861,29 @@ export default function App() {
                   ))}
                 </select>
               </div>
+
+              <div role="group" aria-label="Vista del catálogo" className="flex items-center justify-end rounded-xl border-2 border-zinc-900 bg-[#F4F7FA] p-1">
+                <button
+                  type="button"
+                  aria-label="Vista en cuadrícula"
+                  aria-pressed={vistaCatalogo === 'cuadricula'}
+                  title="Cuadrícula"
+                  onClick={() => setVistaCatalogo('cuadricula')}
+                  className={`flex h-9 w-10 items-center justify-center rounded-lg transition ${vistaCatalogo === 'cuadricula' ? 'bg-[#002B49] text-white' : 'text-[#002B49] hover:bg-white'}`}
+                >
+                  <LayoutGrid size={17} />
+                </button>
+                <button
+                  type="button"
+                  aria-label="Vista en lista"
+                  aria-pressed={vistaCatalogo === 'lista'}
+                  title="Lista"
+                  onClick={() => setVistaCatalogo('lista')}
+                  className={`flex h-9 w-10 items-center justify-center rounded-lg transition ${vistaCatalogo === 'lista' ? 'bg-[#002B49] text-white' : 'text-[#002B49] hover:bg-white'}`}
+                >
+                  <List size={17} />
+                </button>
+              </div>
             </div>
 
             <div className="flex items-center justify-between">
@@ -526,29 +901,83 @@ export default function App() {
             </div>
 
             {/* 3. TARJETAS DE SIMULADORES */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className={`grid grid-cols-1 gap-4 ${vistaCatalogo === 'cuadricula' ? 'md:grid-cols-2' : ''}`}>
               {simuladoresFiltrados.map((sim, idx) => {
                 const colorFondo = coloresTarjeta[idx % coloresTarjeta.length];
+                const menuAbierto = menuSimuladorAbierto === sim.id;
 
                 return (
-                  <div key={sim.id} className={`${colorFondo} rounded-3xl p-5 flex flex-col justify-between hover:translate-x-0.5 hover:translate-y-0.5 transition duration-150 shadow-[4px_4px_0px_#18181b]`}>
-                    <div>
+                  <div
+                    key={sim.id}
+                    className={`${colorFondo} relative ${menuAbierto ? 'z-30' : ''} ${vistaCatalogo === 'lista' ? 'flex flex-col gap-4 rounded-2xl p-4 md:flex-row md:items-center md:gap-6' : 'flex flex-col justify-between rounded-3xl p-5'} hover:translate-x-0.5 hover:translate-y-0.5 transition duration-150 shadow-[4px_4px_0px_#18181b]`}
+                  >
+                    <div className={`min-w-0 ${vistaCatalogo === 'lista' ? 'flex-1' : ''}`}>
                       <div className="flex items-center justify-between gap-2 mb-3">
                         <span className="px-2.5 py-0.5 rounded-md text-[10px] font-bold font-mono bg-white border-2 border-zinc-900">
                           {sim.categoria} • {sim.semestre}
                         </span>
-                        <span className="text-xs font-bold font-mono">{sim.preguntas.length} preguntas</span>
+                        <div className="flex items-center gap-2">
+                          <span className="text-xs font-bold font-mono">{sim.preguntas.length} preguntas</span>
+                          <div className="relative" data-simulador-menu>
+                            <button
+                              type="button"
+                              aria-label={`Acciones de ${sim.titulo}`}
+                              aria-haspopup="menu"
+                              aria-expanded={menuAbierto}
+                              aria-controls={`menu-simulador-${sim.id}`}
+                              onClick={() => setMenuSimuladorAbierto(menuAbierto ? null : sim.id)}
+                              className="rounded-full p-1 text-[#002B49] transition hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FF6B00]"
+                            >
+                              <MoreHorizontal size={19} />
+                            </button>
+                            {menuAbierto && (
+                              <div
+                                id={`menu-simulador-${sim.id}`}
+                                role="menu"
+                                className="absolute right-0 top-full z-40 mt-2 w-52 rounded-2xl border border-[#D8E2EB] bg-white p-2 text-[#002B49] shadow-xl"
+                              >
+                                <button
+                                  type="button"
+                                  role="menuitem"
+                                  onClick={() => {
+                                    setMenuSimuladorAbierto(null);
+                                    abrirCuestionario(sim);
+                                  }}
+                                  className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-semibold transition hover:bg-[#F4F7FA]"
+                                >
+                                  <FileText size={16} /> Ver cuestionario
+                                </button>
+                                <button
+                                  type="button"
+                                  role="menuitem"
+                                  onClick={() => abrirConfiguracionPractica(sim)}
+                                  className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-semibold transition hover:bg-[#F4F7FA]"
+                                >
+                                  <Settings2 size={16} /> Configurar práctica
+                                </button>
+                                <button
+                                  type="button"
+                                  role="menuitem"
+                                  onClick={() => void copiarEnlace(sim)}
+                                  className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-semibold transition hover:bg-[#F4F7FA]"
+                                >
+                                  <Link2 size={16} /> Copiar enlace
+                                </button>
+                              </div>
+                            )}
+                          </div>
+                        </div>
                       </div>
                       <h3 className="text-lg font-black leading-tight uppercase">{sim.titulo}</h3>
                       <p className="text-xs font-mono text-zinc-600 mt-1.5">{sim.subtitulo}</p>
                     </div>
 
-                    <div className="grid grid-cols-12 gap-2 mt-6 pt-4 border-t-2 border-zinc-900">
+                    <div className={`grid grid-cols-12 gap-2 mt-6 pt-4 border-t-2 border-zinc-900 ${vistaCatalogo === 'lista' ? 'md:mt-0 md:min-w-[280px] md:border-t-0 md:pt-0' : ''}`}>
                       <button
-                        onClick={() => iniciarSimulador(sim, false)}
+                        onClick={() => setSimuladorParaElegir(sim)}
                         className="col-span-5 flex items-center justify-center gap-1.5 py-2.5 rounded-xl border-2 border-zinc-900 bg-white text-xs font-bold hover:bg-zinc-100 shadow-[2px_2px_0px_#18181b] cursor-pointer"
                       >
-                        <BookOpen size={14} /> Modo Estudio
+                        <BookOpen size={14} /> Practicar / Ver
                       </button>
                       <button
                         onClick={() => iniciarSimulador(sim, true)}
@@ -557,10 +986,7 @@ export default function App() {
                         <Play size={14} /> Modo Examen
                       </button>
                       <button
-                        onClick={() => {
-                          navigator.clipboard?.writeText(window.location.href);
-                          alert('Enlace copiado al portapapeles');
-                        }}
+                        onClick={() => void copiarEnlace(sim)}
                         title="Compartir simulador"
                         className="col-span-2 flex items-center justify-center py-2.5 rounded-xl border-2 border-zinc-900 bg-white hover:bg-zinc-100 shadow-[2px_2px_0px_#18181b] cursor-pointer"
                       >
@@ -571,6 +997,18 @@ export default function App() {
                 );
               })}
             </div>
+            {simuladoresFiltrados.length === 0 && (
+              <div className="rounded-2xl border border-dashed border-[#8AA7BB] bg-white p-8 text-center">
+                <Search size={24} className="mx-auto text-[#3B6988]" />
+                <p className="mt-3 font-bold">No encontramos simuladores con esa búsqueda.</p>
+                <button
+                  onClick={() => { setFiltroCategoria('TODOS'); setFiltroSemestre('TODOS'); setBusqueda(''); }}
+                  className="mt-3 rounded-xl bg-[#002B49] px-4 py-2 text-xs font-bold text-white hover:bg-[#073759]"
+                >
+                  Ver todos los simuladores
+                </button>
+              </div>
+            )}
           </div>
         )}
 
@@ -602,6 +1040,98 @@ export default function App() {
           </div>
         )}
 
+        {vista === 'cuestionario' && simActivo && pregActual && (
+          <section className="mx-auto max-w-4xl rounded-3xl border border-[#D8E2EB] bg-white p-5 shadow-sm md:p-8">
+            <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#D8E2EB] pb-5">
+              <div>
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F4F7FA] px-3 py-1 font-mono text-[10px] font-bold uppercase text-[#3B6988]">
+                  <FileText size={13} /> Cuestionario con respuestas
+                </span>
+                <h1 className="mt-3 text-xl font-black uppercase md:text-2xl">{simActivo.titulo}</h1>
+                <p className="mt-1 text-xs text-zinc-500">{simActivo.categoria} • {simActivo.semestre}</p>
+              </div>
+              <button
+                onClick={() => setVista('simuladores')}
+                className="rounded-xl border border-[#D8E2EB] px-3 py-2 text-xs font-bold hover:bg-[#F4F7FA]"
+              >
+                Volver al catálogo
+              </button>
+            </div>
+
+            <div className="mt-6 flex items-center justify-between font-mono text-xs font-bold text-zinc-500">
+              <span>Pregunta {indicePregunta + 1} de {simActivo.preguntas.length}</span>
+              <span>{Math.round(((indicePregunta + 1) / simActivo.preguntas.length) * 100)}%</span>
+            </div>
+            <div className="mt-2 h-2 overflow-hidden rounded-full bg-[#E8EEF3]">
+              <div
+                className="h-full rounded-full bg-[#FF6B00] transition-all"
+                style={{ width: `${((indicePregunta + 1) / simActivo.preguntas.length) * 100}%` }}
+              />
+            </div>
+
+            <div className="mt-6">
+              {pregActual.tipo === 'multiple' && (
+                <span className="mb-3 inline-flex items-center gap-1.5 rounded-md bg-orange-50 px-2.5 py-1 font-mono text-xs font-bold text-[#9A3F00]">
+                  <CheckSquare size={14} /> Selección múltiple
+                </span>
+              )}
+              <p className="text-base font-bold leading-relaxed md:text-lg">{pregActual.pregunta}</p>
+              {pregActual.imagen && (
+                <div className="mt-5 flex justify-center rounded-xl bg-[#F4F7FA] p-3">
+                  <img src={pregActual.imagen} alt="Imagen de la pregunta" className="max-h-72 rounded-lg object-contain" />
+                </div>
+              )}
+              <p className="mb-3 mt-6 font-mono text-xs font-bold uppercase tracking-wide text-[#3B6988]">
+                Respuestas correctas
+              </p>
+              <div className="space-y-3">
+                {pregActual.opciones.map((opcion, idx) => {
+                  const esCorrecta = respuestasCorrectasActuales.includes(idx);
+                  return (
+                    <div
+                      key={idx}
+                      className={`flex items-start gap-3 rounded-xl border p-4 text-sm ${
+                        esCorrecta
+                          ? 'border-emerald-500 bg-emerald-50 text-emerald-950'
+                          : 'border-[#D8E2EB] bg-white text-zinc-700'
+                      }`}
+                    >
+                      <span className="font-mono font-black">{String.fromCharCode(65 + idx)}.</span>
+                      <span className="flex-1">{opcion}</span>
+                      {esCorrecta && <CheckCircle2 size={18} className="shrink-0 text-emerald-700" />}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="mt-8 flex items-center justify-between border-t border-[#D8E2EB] pt-5">
+              <button
+                disabled={indicePregunta === 0}
+                onClick={() => setIndicePregunta((actual) => actual - 1)}
+                className="rounded-xl border border-[#D8E2EB] px-4 py-2.5 text-xs font-bold hover:bg-[#F4F7FA] disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                Anterior
+              </button>
+              {indicePregunta < simActivo.preguntas.length - 1 ? (
+                <button
+                  onClick={() => setIndicePregunta((actual) => actual + 1)}
+                  className="flex items-center gap-1 rounded-xl bg-[#002B49] px-5 py-2.5 text-xs font-bold text-white hover:bg-[#073759]"
+                >
+                  Siguiente <ChevronRight size={15} />
+                </button>
+              ) : (
+                <button
+                  onClick={() => setVista('simuladores')}
+                  className="rounded-xl bg-[#FF6B00] px-5 py-2.5 text-xs font-bold text-[#002B49] hover:bg-[#E55F00]"
+                >
+                  Finalizar consulta
+                </button>
+              )}
+            </div>
+          </section>
+        )}
+
         {/* VISTA: PROYECTOS */}
         {vista === 'proyectos' && (
           <div className="bg-white text-zinc-900 border-4 border-zinc-900 rounded-3xl p-6 shadow-[5px_5px_0px_#18181b] space-y-3">
@@ -613,13 +1143,384 @@ export default function App() {
 
         {/* VISTA: SOBRE MÍ */}
         {vista === 'sobre-mi' && (
-          <div className="bg-white text-zinc-900 border-4 border-zinc-900 rounded-3xl p-6 shadow-[5px_5px_0px_#18181b] space-y-3">
-            <p className="text-xs font-mono text-zinc-500 font-bold uppercase">PERFIL PROFESIONAL</p>
-            <h1 className="text-3xl font-black">COQUE FÉLIX (COFE)</h1>
-            <p className="text-sm text-zinc-700 leading-relaxed">
-              Estudiante de Ingeniería en Tecnologías de la Información (UNEMI) y especialista en el ámbito militar e inspectoría. Creador de esta plataforma abierta para facilitar el entrenamiento académico y doctrinal mediante simuladores interactivos.
-            </p>
-          </div>
+          <article className="overflow-hidden rounded-[2rem] border border-zinc-900 bg-white text-zinc-950 shadow-[5px_5px_0px_#18181b]">
+            <header className="px-5 pt-6 sm:px-8 md:px-10 md:pt-8">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-900 pb-3 font-mono text-[10px] font-bold uppercase tracking-wider text-zinc-600">
+                <span>COFE · PERFIL PROFESIONAL</span>
+                <span>ECUADOR · 2026</span>
+                <span>PORTAFOLIO</span>
+              </div>
+              <div className="flex justify-center py-4">
+                <h1 className="inline-block max-w-full border border-zinc-900 px-4 py-2 text-center text-[clamp(1.75rem,4.5vw,4.5rem)] font-black uppercase leading-[0.95] tracking-[-0.05em] transition duration-300 hover:-translate-y-1 hover:border-[#FF6B00] hover:bg-[#FFF7F0] hover:shadow-[5px_5px_0px_#FF6B00] sm:px-7">
+                  FÉLIX COQUE
+                </h1>
+              </div>
+              <div className="flex flex-wrap items-center justify-between gap-3 border-y border-zinc-900 py-3">
+                <p className="text-sm font-bold md:text-base">Estudiante de Ingeniería en Tecnologías de la Información</p>
+                <div className="flex flex-wrap gap-2 font-mono text-[10px] font-bold uppercase">
+                  {['Backend', 'Datos', 'Automatización'].map((area) => (
+                    <span key={area} className="rounded-full border border-zinc-900 px-3 py-1">{area}</span>
+                  ))}
+                </div>
+              </div>
+            </header>
+
+            <section className="grid gap-7 px-5 py-7 sm:px-8 md:grid-cols-[1fr_0.72fr] md:items-center md:px-10 md:py-9">
+              <div>
+                <span className="inline-flex rounded-full border border-zinc-900 px-3 py-1 font-mono text-[10px] font-bold uppercase">// Sobre mí</span>
+                <h2 className="mt-4 max-w-3xl text-3xl font-black uppercase leading-[0.98] tracking-tight sm:text-4xl lg:text-4xl">
+                  Solo venciéndote, vencerás.
+                </h2>
+                <div className="mt-4 flex flex-wrap gap-2 font-mono text-[10px] font-bold uppercase">
+                  {['Perito informático', 'Ciberseguridad'].map((especialidad) => (
+                    <span key={especialidad} className="rounded-full border border-zinc-900 bg-[#DCEAF5] px-3 py-2">{especialidad}</span>
+                  ))}
+                </div>
+                <p className="mt-4 max-w-2xl text-sm leading-7 text-zinc-700 md:text-base">
+                  Soy estudiante de octavo semestre de Ingeniería en Tecnologías de la Información en la UNEMI. Integro mi experiencia y formación tecnológica para analizar retos, proteger la información y construir soluciones útiles. También soy creador del Sistema de simulación académica.
+                </p>
+                <div className="mt-5 flex flex-wrap gap-3">
+                  <a
+                    href="https://wa.me/593987755784?text=Hola%20Felix,%20vengo%20desde%20felixcoque.dev"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-2 rounded-full bg-zinc-950 px-5 py-3 text-sm font-bold text-white transition hover:bg-zinc-700"
+                  >
+                    Conversemos <ArrowRight size={15} />
+                  </a>
+                  <button
+                    onClick={() => setVista('proyectos')}
+                    className="inline-flex items-center gap-2 rounded-full border border-zinc-900 px-5 py-3 text-sm font-bold transition hover:bg-zinc-100"
+                  >
+                    Ver proyectos <ArrowRight size={15} />
+                  </button>
+                </div>
+              </div>
+
+              <aside className="overflow-hidden rounded-[1.5rem] border border-zinc-900 bg-[#DCEAF5]">
+                <div className="flex min-h-52 items-center justify-center overflow-hidden border-b border-zinc-900 bg-[radial-gradient(circle_at_20%_20%,#fff_0,transparent_35%),linear-gradient(145deg,#dceaf5,#a8c7dc)] text-center">
+                  {fotoPerfilVistaPrevia || fotoPerfilUrl ? (
+                    <img
+                      src={fotoPerfilVistaPrevia || fotoPerfilUrl}
+                      alt="Fotografía de perfil de Félix Coque"
+                      className="h-full min-h-52 w-full object-cover"
+                    />
+                  ) : (
+                    <div className="px-6 py-7">
+                      <span className="block text-6xl font-black tracking-tighter text-[#002B49]">FC</span>
+                      <span className="mt-2 block font-mono text-[10px] font-bold uppercase tracking-wider text-[#3B6988]">Fotografía de perfil</span>
+                    </div>
+                  )}
+                </div>
+                <div className="space-y-3 p-5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <h3 className="text-lg font-black uppercase">Ficha</h3>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (editorFotoPerfilAbierto) {
+                          setFotoPerfilArchivo(null);
+                          if (fotoPerfilVistaPreviaRef.current) URL.revokeObjectURL(fotoPerfilVistaPreviaRef.current);
+                          fotoPerfilVistaPreviaRef.current = '';
+                          setFotoPerfilVistaPrevia('');
+                          setContrasenaFotoPerfil('');
+                        }
+                        setEditorFotoPerfilAbierto((abierto) => !abierto);
+                        setErrorFotoPerfil('');
+                        setMensajeFotoPerfil('');
+                      }}
+                      aria-expanded={editorFotoPerfilAbierto}
+                      aria-controls="editor-foto-perfil"
+                      disabled={subiendoFotoPerfil}
+                      className="rounded-full border border-zinc-900 px-3 py-2 text-xs font-bold transition hover:border-[#FF6B00] hover:bg-[#FFF7F0] disabled:cursor-wait disabled:opacity-60"
+                    >
+                      {editorFotoPerfilAbierto ? 'Cancelar' : 'Cambiar fotografía'}
+                    </button>
+                  </div>
+                  {editorFotoPerfilAbierto && (
+                    <form id="editor-foto-perfil" onSubmit={handleActualizarFotoPerfil} className="space-y-3 rounded-xl border border-[#9BB5C7] bg-white p-3">
+                      <label className="block text-xs font-bold">
+                        Selecciona una imagen JPG, PNG o WebP (máximo 4 MB)
+                        <input
+                          key={fotoPerfilArchivo ? 'foto-seleccionada' : 'foto-vacia'}
+                          type="file"
+                          accept="image/jpeg,image/png,image/webp"
+                          required
+                          disabled={subiendoFotoPerfil}
+                          onChange={(event) => {
+                            const archivo = event.target.files?.[0] ?? null;
+                            if (archivo && archivo.size > 4 * 1024 * 1024) {
+                              setFotoPerfilArchivo(null);
+                              if (fotoPerfilVistaPreviaRef.current) URL.revokeObjectURL(fotoPerfilVistaPreviaRef.current);
+                              fotoPerfilVistaPreviaRef.current = '';
+                              setFotoPerfilVistaPrevia('');
+                              setErrorFotoPerfil('La imagen debe pesar 4 MB o menos.');
+                              return;
+                            }
+                            setFotoPerfilArchivo(archivo);
+                            if (fotoPerfilVistaPreviaRef.current) URL.revokeObjectURL(fotoPerfilVistaPreviaRef.current);
+                            fotoPerfilVistaPreviaRef.current = archivo ? URL.createObjectURL(archivo) : '';
+                            setFotoPerfilVistaPrevia(fotoPerfilVistaPreviaRef.current);
+                            setErrorFotoPerfil('');
+                            setMensajeFotoPerfil('');
+                          }}
+                          className="mt-2 block w-full text-xs file:mr-3 file:rounded-full file:border-0 file:bg-[#DCEAF5] file:px-3 file:py-2 file:font-bold"
+                        />
+                      </label>
+                      <label className="block text-xs font-bold">
+                        Contraseña de administración
+                        <input
+                          type="password"
+                          autoComplete="current-password"
+                          required
+                          disabled={subiendoFotoPerfil}
+                          value={contrasenaFotoPerfil}
+                          onChange={(event) => setContrasenaFotoPerfil(event.target.value)}
+                          className="mt-2 w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm font-normal"
+                        />
+                      </label>
+                      <button
+                        type="submit"
+                        disabled={subiendoFotoPerfil}
+                        className="w-full rounded-full bg-zinc-950 px-4 py-2 text-xs font-bold text-white transition hover:bg-zinc-700 disabled:cursor-wait disabled:opacity-60"
+                      >
+                        {subiendoFotoPerfil ? 'Actualizando…' : 'Guardar y publicar foto'}
+                      </button>
+                    </form>
+                  )}
+                  {errorFotoPerfil && <p role="alert" className="text-xs font-bold text-red-700">{errorFotoPerfil}</p>}
+                  {editorFotoPerfilAbierto && errorCargaFotoPerfil && (
+                    <p role="alert" className="text-xs font-bold text-red-700">{errorCargaFotoPerfil}</p>
+                  )}
+                  {mensajeFotoPerfil && <p role="status" className="text-xs font-bold text-emerald-800">{mensajeFotoPerfil}</p>}
+                  <div className="border-t border-[#9BB5C7] pt-3">
+                    <p className="font-mono text-[10px] font-bold uppercase text-[#3B6988]">Formación</p>
+                    <p className="mt-1 text-sm font-bold">Ing. en Tecnologías de la Información</p>
+                  </div>
+                  <div className="border-t border-[#9BB5C7] pt-3">
+                    <p className="font-mono text-[10px] font-bold uppercase text-[#3B6988]">Semestre</p>
+                    <p className="mt-1 text-sm font-bold">8.º · En curso</p>
+                  </div>
+                  <div className="border-t border-[#9BB5C7] pt-3">
+                    <p className="font-mono text-[10px] font-bold uppercase text-[#3B6988]">Enfoque</p>
+                    <p className="mt-1 text-sm font-bold">Backend y datos</p>
+                  </div>
+                  <div className="border-t border-[#9BB5C7] pt-3">
+                    <p className="font-mono text-[10px] font-bold uppercase text-[#3B6988]">Ubicación</p>
+                    <p className="mt-1 text-sm font-bold">Ecuador</p>
+                  </div>
+                </div>
+              </aside>
+            </section>
+
+            <section className="border-t border-zinc-900 px-5 py-7 sm:px-8 md:px-10">
+              <div className="mb-5 flex items-center gap-3">
+                <span className="rounded-full bg-zinc-950 px-3 py-1 font-mono text-xs font-black text-white">01</span>
+                <h2 className="text-2xl font-black uppercase tracking-tight sm:text-3xl">Formación actual</h2>
+              </div>
+              <div className="grid gap-6 md:grid-cols-2 md:items-center">
+                <div>
+                  <h3 className="text-2xl font-black uppercase leading-none">Ingeniería en Tecnologías de la Información</h3>
+                  <div className="mt-3 flex items-center justify-between gap-3 text-sm font-bold">
+                    <span>Universidad Estatal de Milagro · UNEMI</span>
+                    <span className="shrink-0 rounded-full border border-emerald-700 bg-emerald-100 px-3 py-1 text-xs text-emerald-900">En curso</span>
+                  </div>
+                  <p className="mt-2 text-sm text-zinc-600">Octavo semestre</p>
+                </div>
+                <blockquote className="border-l-2 border-zinc-900 pl-5 text-2xl font-black uppercase leading-tight">
+                  <span className="text-[#4F46A5]">Liderar</span>, innovar e investigar para transformar ideas en soluciones.
+                  <div className="mt-4 flex flex-wrap gap-2 text-xs normal-case">
+                    {['Liderar', 'Innovar', 'Investigar'].map((valor) => (
+                      <span key={valor} className="rounded-full border border-zinc-900 px-3 py-2 font-bold">{valor}</span>
+                    ))}
+                  </div>
+                </blockquote>
+              </div>
+            </section>
+
+            <section className="border-t border-zinc-900 px-5 py-7 sm:px-8 md:px-10">
+              <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
+                <div className="flex items-center gap-3">
+                  <span className="rounded-full bg-zinc-950 px-3 py-1 font-mono text-xs font-black text-white">02</span>
+                  <h2 className="text-2xl font-black uppercase tracking-tight sm:text-3xl">Áreas de interés</h2>
+                </div>
+                <p className="max-w-xs text-sm text-zinc-600 md:text-right">Temas en los que me enfoco y quiero seguir creciendo.</p>
+              </div>
+              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                {[
+                  ['Backend', 'Desarrollo de APIs, lógica de servidor y aplicaciones escalables.'],
+                  ['Datos', 'Modelado, consultas, procesamiento y análisis de información.'],
+                  ['Automatización', 'Scripts y herramientas para optimizar tareas y procesos.'],
+                  ['Inteligencia artificial', 'Exploración de aplicaciones y herramientas para nuevos proyectos.']
+                ].map(([area, descripcion], indice) => (
+                  <div key={area} className={`border-l-2 pl-4 ${indice ? 'sm:border-zinc-300' : 'border-zinc-900'}`}>
+                    <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-zinc-900 bg-[#DCEAF5] font-mono text-xs font-black">
+                      0{indice + 1}
+                    </span>
+                    <h3 className="mt-3 font-black uppercase">{area}</h3>
+                    <p className="mt-1 text-sm leading-6 text-zinc-600">{descripcion}</p>
+                  </div>
+                ))}
+              </div>
+            </section>
+
+            <section className="border-t border-zinc-900 px-5 py-7 sm:px-8 md:px-10">
+              <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
+                <div className="flex items-center gap-3">
+                  <span className="rounded-full bg-zinc-950 px-3 py-1 font-mono text-xs font-black text-white">03</span>
+                  <h2 className="text-2xl font-black uppercase tracking-tight sm:text-3xl">Competencias y herramientas técnicas</h2>
+                </div>
+                <p className="max-w-xs text-sm text-zinc-600 md:text-right">Tecnologías y herramientas de mi entorno de aprendizaje.</p>
+              </div>
+              <ul className="grid overflow-hidden rounded-2xl border border-zinc-900 sm:grid-cols-2 lg:grid-cols-4">
+                {['Python', 'Django', 'PostgreSQL', 'SQL', 'JavaScript', 'HTML / CSS', 'Git / GitHub', 'Linux', 'n8n', 'Google Analytics', 'Visual Studio Code (VS Code)'].map((tecnologia, indice) => (
+                  <li key={tecnologia} className={`flex items-center gap-3 border-zinc-300 px-4 py-4 font-bold ${indice % 4 !== 0 ? 'lg:border-l' : ''} ${indice % 2 !== 0 ? 'sm:border-l' : ''} ${indice > 3 ? 'border-t' : ''}`}>
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#DCEAF5] font-mono text-[10px] font-black text-[#002B49]">
+                      {tecnologia.split(/[\s/]+/).map((parte) => parte[0]).join('').slice(0, 2)}
+                    </span>
+                    {tecnologia}
+                  </li>
+                ))}
+              </ul>
+            </section>
+
+            <section className="border-t border-zinc-900 px-5 py-7 sm:px-8 md:px-10">
+              <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
+                <div className="flex items-center gap-3">
+                  <span className="rounded-full bg-zinc-950 px-3 py-1 font-mono text-xs font-black text-white">04</span>
+                  <h2 className="text-2xl font-black uppercase tracking-tight sm:text-3xl">Formación complementaria</h2>
+                </div>
+                <p className="max-w-xs text-sm text-zinc-600 md:text-right">Cursos, seminarios y certificaciones completadas.</p>
+              </div>
+              <ol className="grid gap-x-8 md:grid-cols-2">
+                {[
+                  ['Webinar: calidad de la educación en línea y satisfacción estudiantil', 'UNEMI · 8 de julio de 2026'],
+                  ['X Congreso Latinoamericano de Ingeniería Mecánica (COLIM 2026)', 'Asistente · 25–27 de febrero de 2026'],
+                  ['Módulos de inglés I–V', 'UNEMI · 500 horas · 2025'],
+                  ['Herramientas informáticas: Windows, Word, Internet, Excel y PowerPoint', 'UNEMI · 2025'],
+                  ['Incidentes de seguridad y análisis de amenazas', 'Seminario · 24 horas académicas · 2025'],
+                  ['Manejo de herramientas digitales', 'UNEMI · Seminario de 24 horas académicas · 2025'],
+                  ['Herramientas digitales profesionales', 'UDEL · 125 horas · 5 créditos · 2024']
+                ].map(([certificado, detalle], indice) => (
+                  <li key={certificado} className="flex gap-3 border-t border-zinc-300 py-4">
+                    <span className="pt-0.5 font-mono text-xs font-black text-[#3B6988]">{String(indice + 1).padStart(2, '0')}</span>
+                    <div>
+                      <h3 className="text-sm font-black leading-snug">{certificado}</h3>
+                      <p className="mt-1 text-xs leading-relaxed text-zinc-600">{detalle}</p>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            </section>
+
+            <section className="border-t border-zinc-900 px-5 py-7 sm:px-8 md:px-10">
+              <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
+                <div className="flex items-center gap-3">
+                  <span className="rounded-full bg-zinc-950 px-3 py-1 font-mono text-xs font-black text-white">05</span>
+                  <h2 className="text-2xl font-black uppercase tracking-tight sm:text-3xl">Trayectoria y formación profesional</h2>
+                </div>
+                <p className="max-w-xs text-sm text-zinc-600 md:text-right">Experiencia y cursos desarrollados en las Fuerzas Armadas.</p>
+              </div>
+              <div className="grid gap-6 md:grid-cols-[0.7fr_1.3fr]">
+                <div className="rounded-2xl border border-zinc-900 bg-[#DCEAF5] p-5 sm:p-6">
+                  <p className="mt-2 text-5xl font-black tracking-tight text-[#002B49] sm:text-6xl">33</p>
+                  <p className="font-black uppercase">años en las FF. AA.</p>
+                  <p className="mt-3 text-sm leading-6 text-zinc-700">
+                    Miembro activo de las Fuerzas Armadas durante 33 años, con formación en mantenimiento, operación y seguridad.
+                  </p>
+                </div>
+                <div>
+                  <h3 className="mb-3 font-mono text-xs font-bold uppercase tracking-wider text-zinc-600">Cursos y especializaciones</h3>
+                  <ul className="grid gap-2 sm:grid-cols-2">
+                    {[
+                      'Mantenimiento V escalón de obús estadounidense de 155 mm',
+                      'Curso de CDT experto',
+                      'Curso de CDT ruso',
+                      'Sistema Integrado de Seguridad',
+                      'Conductor de AMX-13',
+                      'Lanzador BM-21 y Tatra',
+                      'Mantenimiento VI escalón del Oerlikon',
+                      'Pedagogía avanzada con herramientas digitales'
+                    ].map((curso) => (
+                      <li key={curso} className="flex items-start gap-3 rounded-xl border border-zinc-300 p-3 text-sm font-bold leading-5">
+                        <span className="mt-1 h-2 w-2 shrink-0 rounded-full bg-[#FF6B00]" />
+                        {curso}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            </section>
+
+            <section className="border-t border-zinc-900 px-5 py-7 sm:px-8 md:px-10">
+              <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
+                <div className="flex items-center gap-3">
+                  <span className="rounded-full bg-zinc-950 px-3 py-1 font-mono text-xs font-black text-white">06</span>
+                  <h2 className="text-2xl font-black uppercase tracking-tight sm:text-3xl">Certificaciones profesionales</h2>
+                </div>
+                <p className="max-w-xs text-sm text-zinc-600 md:text-right">Cursos y certificados de formación profesional.</p>
+              </div>
+              <ul className="grid gap-x-8 md:grid-cols-2">
+                {[
+                  ['Prevención de riesgos ergonómicos', 'ISSFA · 10 horas · diciembre de 2023', 'prevencion-riesgos-ergonomicos.pdf'],
+                  ['Prevención del consumo de alcohol y drogas', 'ISSFA · octubre de 2023', 'prevencion-alcohol-drogas.pdf'],
+                  ['Inspectores de seguridad', 'Fuerza Terrestre · 40 horas · noviembre de 2020', 'inspectores-seguridad.pdf'],
+                  ['Prevención de riesgos psicosociales', '20 horas · junio de 2024', 'prevencion-riesgos-psicosociales.pdf'],
+                  ['Prevención de VIH-SIDA y otras ITS', 'ISSFA · noviembre de 2021', 'prevencion-vih-its.pdf'],
+                  ['Promotor en prevención de accidentes', 'abril de 2022', 'promotor-prevencion-accidentes.pdf'],
+                  ['Salud en el trabajo', 'Ministerio de Salud Pública · 40 horas · agosto de 2021', 'salud-trabajo.pdf'],
+                  ['Seguridad e higiene en ambiente laboral', 'abril de 2022', 'seguridad-higiene-laboral.pdf'],
+                  ['Fundamentos de contratación pública', 'SERCOP · enero de 2024', 'fundamentos-contratacion-publica-2024.pdf'],
+                  ['Operador del Sistema Nacional de Compras Públicas', 'SERCOP · agosto de 2021', 'operador-compras-publicas.pdf'],
+                  ['Auditor interno de Seguridad y Salud en el Trabajo · ISO 45001:2018', '24 horas · septiembre de 2024', 'auditor-interno-seguridad.pdf'],
+                  ['Sistema de Seguridad Integrada', '240 horas · septiembre–octubre de 2021', 'sistema-seguridad-integrada.pdf'],
+                  ['Seminario internacional sobre manejo de residuos sólidos peligrosos y no peligrosos', '60 horas · septiembre de 2021', 'seminario-diadesol-residuos.pdf'],
+                  ['Gestión interna de residuos en establecimientos de salud', 'Ministerio de Salud Pública · 4 horas · julio de 2023', 'gestion-residuos-salud.pdf'],
+                  ['II Curso Internacional de Inspecciones de Seguridad y Salud en el Trabajo', '40 horas · julio de 2024', 'curso-internacional-inspecciones-seguridad.pdf']
+                ].map(([certificado, detalle, archivo], indice) => (
+                  <li key={archivo} className="flex gap-3 border-t border-zinc-300 py-4">
+                    <span className="pt-0.5 font-mono text-xs font-black text-[#3B6988]">{String(indice + 1).padStart(2, '0')}</span>
+                    <div className="min-w-0 flex-1">
+                      <h3 className="text-sm font-black leading-snug">{certificado}</h3>
+                      <p className="mt-1 text-xs leading-relaxed text-zinc-600">{detalle}</p>
+                      <a
+                        href={`/certificados/${archivo}`}
+                        target="_blank"
+                        rel="noreferrer"
+                        aria-label={`Abrir certificado: ${certificado}`}
+                        title="Abrir documento PDF"
+                        className="mt-2 inline-flex h-8 w-8 items-center justify-center rounded-full border border-zinc-300 text-[#3B6988] transition hover:border-[#FF6B00] hover:bg-[#FFF7F0] hover:text-[#002B49]"
+                      >
+                        <FileText size={15} />
+                      </a>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </section>
+
+            <footer className="m-4 rounded-[1.5rem] bg-zinc-950 px-5 py-8 text-white sm:m-6 sm:px-8 md:px-10">
+              <span className="inline-flex rounded-full border border-white/40 px-3 py-1 font-mono text-[10px] font-bold uppercase">// Conectemos</span>
+              <div className="mt-4 grid gap-5 md:grid-cols-[1fr_auto] md:items-end">
+                <div>
+                  <h2 className="max-w-2xl text-3xl font-black uppercase leading-[0.98] tracking-tight sm:text-4xl">
+                    El conocimiento cobra valor cuando se convierte en soluciones.
+                  </h2>
+                  <p className="mt-3 max-w-xl text-sm leading-6 text-zinc-300">
+                    Combino 33 años de trayectoria, aprendizaje continuo y formación tecnológica para liderar, innovar e investigar con propósito y aportar valor a cada proyecto.
+                  </p>
+                </div>
+                <a
+                  href="https://wa.me/593987755784?text=Hola%20Felix,%20vengo%20desde%20felixcoque.dev"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center justify-center gap-2 rounded-full bg-white px-5 py-3 text-sm font-bold text-zinc-950 transition hover:bg-zinc-200"
+                >
+                  Conversemos por WhatsApp <ArrowRight size={15} />
+                </a>
+              </div>
+            </footer>
+          </article>
         )}
 
         {/* VISTA: SIMULADOR ACTIVO */}
@@ -627,11 +1528,13 @@ export default function App() {
           <div className="bg-white text-zinc-900 border-4 border-zinc-900 rounded-3xl p-6 max-w-3xl mx-auto shadow-[6px_6px_0px_#18181b]">
             <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b-2 border-zinc-900">
               <div>
-                <span className="text-xs font-mono text-zinc-500 font-bold">{modoExamen ? 'MODO EXAMEN CRONOMETRADO' : 'MODO ESTUDIO GUIADO'}</span>
+                <span className="text-xs font-mono text-zinc-500 font-bold">
+                  {modoExamen ? 'MODO EXAMEN CRONOMETRADO' : temporizadorActivo ? 'PRÁCTICA CRONOMETRADA' : 'MODO ESTUDIO GUIADO'}
+                </span>
                 <h2 className="text-xl font-black uppercase mt-0.5">{simActivo.titulo}</h2>
               </div>
               <div className="flex items-center gap-3">
-                {modoExamen && !finalizado && (
+                {temporizadorActivo && !finalizado && (
                   <span className="flex items-center gap-1.5 px-3 py-1 rounded-lg bg-amber-100 border-2 border-zinc-900 font-mono text-sm font-bold shadow-[1.5px_1.5px_0px_#18181b]">
                     <Clock size={15} /> {Math.floor(tiempoRestante / 60)}:{String(tiempoRestante % 60).padStart(2, '0')}
                   </span>
@@ -787,7 +1690,7 @@ export default function App() {
                 </div>
                 <div className="flex justify-center gap-3 pt-4">
                   <button
-                    onClick={() => iniciarSimulador(simActivo, modoExamen)}
+                    onClick={() => iniciarSimulador(simActivo, modoExamen, temporizadorActivo)}
                     className="flex items-center gap-1.5 px-4 py-2.5 border-2 border-zinc-900 rounded-xl text-xs font-bold hover:bg-zinc-100 bg-white shadow-[2px_2px_0px_#18181b] cursor-pointer"
                   >
                     <RotateCcw size={14} /> Reintentar
@@ -801,6 +1704,228 @@ export default function App() {
                 </div>
               </div>
             )}
+          </div>
+        )}
+
+        {simuladorParaElegir && (
+          <div
+            className="fixed inset-0 z-50 flex items-center justify-center bg-[#002B49]/55 p-4 backdrop-blur-sm"
+            onClick={(event) => {
+              if (event.target === event.currentTarget) setSimuladorParaElegir(null);
+            }}
+          >
+            <section
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="modal-simulador-titulo"
+              className="w-full max-w-lg rounded-3xl border border-[#D8E2EB] bg-white p-5 shadow-2xl md:p-7"
+            >
+              <div className="flex items-start justify-between gap-4">
+                <div>
+                  <span className="inline-flex rounded-full border border-[#D8E2EB] bg-[#F4F7FA] px-3 py-1 font-mono text-[10px] font-bold uppercase text-[#3B6988]">
+                    Elige cómo consultar
+                  </span>
+                  <h2 id="modal-simulador-titulo" className="mt-3 text-xl font-black uppercase text-[#002B49]">
+                    {simuladorParaElegir.titulo}
+                  </h2>
+                  <p className="mt-2 text-sm text-zinc-600">
+                    Practica las preguntas o revisa el cuestionario con las respuestas correctas.
+                  </p>
+                </div>
+                <button
+                  onClick={() => setSimuladorParaElegir(null)}
+                  aria-label="Cerrar opciones"
+                  className="rounded-full border border-[#D8E2EB] p-2 text-[#002B49] hover:bg-[#F4F7FA]"
+                >
+                  <X size={17} />
+                </button>
+              </div>
+
+              <div className="mt-6 grid gap-3">
+                <button
+                  onClick={() => abrirConfiguracionPractica(simuladorParaElegir)}
+                  className="group flex items-center gap-3 rounded-2xl border border-[#1E5378] bg-[#E8F4F8] p-4 text-left transition hover:border-[#002B49] hover:bg-[#D9EBF2]"
+                >
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#002B49] text-white">
+                    <Play size={17} />
+                  </span>
+                  <span className="flex-1">
+                    <span className="block text-sm font-black text-[#002B49]">Practicar simulador</span>
+                    <span className="mt-0.5 block text-xs text-zinc-600">Responde y comprueba tus respuestas.</span>
+                  </span>
+                  <ArrowRight size={17} className="text-[#3B6988] transition group-hover:translate-x-1" />
+                </button>
+
+                <button
+                  onClick={() => abrirCuestionario(simuladorParaElegir)}
+                  className="group flex items-center gap-3 rounded-2xl border border-[#D8E2EB] bg-white p-4 text-left transition hover:border-[#FF6B00] hover:bg-orange-50"
+                >
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#FFF0E5] text-[#D95000]">
+                    <FileText size={17} />
+                  </span>
+                  <span className="flex-1">
+                    <span className="block text-sm font-black text-[#002B49]">Ver cuestionario</span>
+                    <span className="mt-0.5 block text-xs text-zinc-600">Consulta las preguntas y respuestas correctas.</span>
+                  </span>
+                  <ArrowRight size={17} className="text-[#D95000] transition group-hover:translate-x-1" />
+                </button>
+              </div>
+            </section>
+          </div>
+        )}
+
+        {simuladorParaConfigurar && (
+          <div
+            className="fixed inset-0 z-[60] flex items-center justify-center bg-[#002B49]/55 p-4 backdrop-blur-sm"
+            onClick={(event) => {
+              if (event.target === event.currentTarget) setSimuladorParaConfigurar(null);
+            }}
+          >
+            <section
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="modal-configurar-practica"
+              className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-3xl border border-[#D8E2EB] bg-white p-5 text-[#002B49] shadow-2xl md:p-6"
+            >
+              <div className="flex items-start justify-between gap-4">
+                <div>
+                  <div className="flex flex-wrap items-center gap-3">
+                    <button
+                      type="button"
+                      onClick={() => setSimuladorParaConfigurar(null)}
+                      className="inline-flex items-center gap-1 text-xs font-bold text-[#3B6988] hover:text-[#002B49]"
+                    >
+                      <ChevronRight size={14} className="rotate-180" /> Volver
+                    </button>
+                    <span className="rounded-full border border-[#D8E2EB] px-3 py-1 font-mono text-[10px] font-bold uppercase">
+                      // Configurar práctica
+                    </span>
+                  </div>
+                  <h2 id="modal-configurar-practica" className="mt-4 text-xl font-black uppercase md:text-2xl">
+                    ¿Cómo quieres practicar?
+                  </h2>
+                  <p className="mt-1 text-sm text-zinc-600">Selecciona una modalidad para comenzar.</p>
+                  <p className="mt-1 text-xs font-bold text-[#3B6988]">{simuladorParaConfigurar.titulo}</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setSimuladorParaConfigurar(null)}
+                  aria-label="Cerrar configuración"
+                  className="rounded-full border border-[#D8E2EB] p-2 text-[#002B49] hover:bg-[#F4F7FA]"
+                >
+                  <X size={17} />
+                </button>
+              </div>
+
+              <div role="group" aria-label="Tiempo de práctica" className="mt-5 grid gap-3 sm:grid-cols-2">
+                <button
+                  type="button"
+                  aria-pressed={modoTiempoPractica === 'sin-limite'}
+                  onClick={() => setModoTiempoPractica('sin-limite')}
+                  className={`flex items-center gap-3 rounded-2xl border p-3 text-left transition ${
+                    modoTiempoPractica === 'sin-limite'
+                      ? 'border-[#002B49] bg-[#E4EFF7] ring-1 ring-[#002B49]'
+                      : 'border-[#D8E2EB] bg-white hover:bg-[#F4F7FA]'
+                  }`}
+                >
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#FFDA65] text-xl font-black">∞</span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-sm font-black">Sin límite</span>
+                    <span className="block text-xs text-zinc-600">Practica a tu ritmo</span>
+                  </span>
+                  <span aria-hidden="true" className="text-[#002B49]">
+                    {modoTiempoPractica === 'sin-limite' ? <CheckCircle2 size={18} /> : '○'}
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  aria-pressed={modoTiempoPractica === 'un-minuto'}
+                  onClick={() => setModoTiempoPractica('un-minuto')}
+                  className={`flex items-center gap-3 rounded-2xl border p-3 text-left transition ${
+                    modoTiempoPractica === 'un-minuto'
+                      ? 'border-[#002B49] bg-[#E4EFF7] ring-1 ring-[#002B49]'
+                      : 'border-[#D8E2EB] bg-white hover:bg-[#F4F7FA]'
+                  }`}
+                >
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#9FE1C0]">
+                    <Clock size={19} />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-sm font-black">1 min por pregunta</span>
+                    <span className="block text-xs text-zinc-600">El tiempo se calcula para este intento</span>
+                  </span>
+                  <span aria-hidden="true" className="text-[#002B49]">
+                    {modoTiempoPractica === 'un-minuto' ? <CheckCircle2 size={18} /> : '○'}
+                  </span>
+                </button>
+              </div>
+
+              <fieldset className="mt-5">
+                <legend className="mb-2 text-sm font-black">¿Cuántas preguntas?</legend>
+                <div className="flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    aria-pressed={tipoCantidadPractica === 'todas'}
+                    onClick={() => setTipoCantidadPractica('todas')}
+                    className={`rounded-full px-4 py-2.5 text-xs font-bold transition ${
+                      tipoCantidadPractica === 'todas'
+                        ? 'bg-[#002B49] text-white'
+                        : 'border border-[#D8E2EB] bg-white text-[#002B49] hover:bg-[#F4F7FA]'
+                    }`}
+                  >
+                    Todas ({cantidadTotalConfigurada})
+                  </button>
+                  <button
+                    type="button"
+                    aria-pressed={tipoCantidadPractica === 'personalizada'}
+                    onClick={() => setTipoCantidadPractica('personalizada')}
+                    className={`rounded-full px-4 py-2.5 text-xs font-bold transition ${
+                      tipoCantidadPractica === 'personalizada'
+                        ? 'bg-[#002B49] text-white'
+                        : 'border border-[#D8E2EB] bg-white text-[#002B49] hover:bg-[#F4F7FA]'
+                    }`}
+                  >
+                    Elegir cantidad
+                  </button>
+                </div>
+                {tipoCantidadPractica === 'personalizada' && (
+                  <div className="mt-3 max-w-xs">
+                    <label htmlFor="cantidad-preguntas-practica" className="mb-1 block text-xs font-bold text-zinc-600">
+                      Cantidad de preguntas (1–{cantidadTotalConfigurada})
+                    </label>
+                    <input
+                      id="cantidad-preguntas-practica"
+                      type="number"
+                      min="1"
+                      max={cantidadTotalConfigurada}
+                      step="1"
+                      value={cantidadPreguntasPractica}
+                      onChange={(event) => setCantidadPreguntasPractica(event.target.value)}
+                      className="w-full rounded-xl border border-[#8AA7BB] bg-white px-3 py-2 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-[#FF6B00]"
+                    />
+                    {!cantidadPersonalizadaValida && (
+                      <p role="alert" className="mt-1 text-xs font-semibold text-red-700">
+                        Ingresa un número entero entre 1 y {cantidadTotalConfigurada}.
+                      </p>
+                    )}
+                  </div>
+                )}
+              </fieldset>
+
+              <p className="mt-3 text-xs text-[#3B6988]">
+                {cantidadPreguntasSeleccionada ?? '—'} preguntas al azar ·{' '}
+                {modoTiempoPractica === 'sin-limite' ? 'sin límite de tiempo' : '1 minuto por pregunta'}
+              </p>
+              <button
+                type="button"
+                disabled={tipoCantidadPractica === 'personalizada' && !cantidadPersonalizadaValida}
+                onClick={iniciarPracticaConfigurada}
+                className="mt-4 flex w-full items-center justify-between rounded-full bg-[#002B49] px-5 py-3.5 text-sm font-black text-white transition hover:bg-[#073759] disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                Comenzar práctica <ArrowRight size={17} />
+              </button>
+            </section>
           </div>
         )}
       </main>
