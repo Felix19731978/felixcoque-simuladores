@@ -232,7 +232,7 @@ export default function App() {
             <button
               onClick={() => setVista('simuladores')}
               className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-full text-xs font-bold font-mono transition cursor-pointer ${
-                modoOscuro ? 'hover:bg-zinc-800 text-zinc-300' : 'hover:bg-zinc-200/70 text-zinc-800'
+              modoOscuro ? 'hover:bg-[#073759] text-zinc-300' : 'hover:bg-[#002B49]/10 text-[#002B49]'
               }`}
             >
               <Home size={16} /> Inicio
@@ -241,8 +241,8 @@ export default function App() {
               onClick={() => setVista('dashboard')}
               className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-full text-xs font-bold font-mono transition cursor-pointer ${
                 vista === 'dashboard'
-                  ? 'bg-zinc-900 text-white'
-                  : modoOscuro ? 'hover:bg-zinc-800 text-zinc-300' : 'hover:bg-zinc-200/70 text-zinc-800'
+                  ? 'bg-[#002B49] text-white border border-[#FF6B00]'
+                  : modoOscuro ? 'hover:bg-[#073759] text-zinc-300' : 'hover:bg-[#002B49]/10 text-[#002B49]'
               }`}
             >
               <LayoutDashboard size={16} /> Dashboard
@@ -251,12 +251,12 @@ export default function App() {
               onClick={() => setVista('simuladores')}
               className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-full text-xs font-bold font-mono transition cursor-pointer ${
                 vista === 'simuladores' || vista === 'jugando'
-                  ? 'bg-zinc-950 text-white border border-zinc-700'
-                  : modoOscuro ? 'hover:bg-zinc-800 text-zinc-300' : 'hover:bg-zinc-200/70 text-zinc-800'
+                  ? 'bg-[#002B49] text-white border border-[#FF6B00]'
+                  : modoOscuro ? 'hover:bg-[#073759] text-zinc-300' : 'hover:bg-[#002B49]/10 text-[#002B49]'
               }`}
-            >
+              >
               <span className="flex items-center gap-3">
-                <BookOpen size={16} className={vista === 'simuladores' || vista === 'jugando' ? 'text-amber-400' : ''} /> Simuladores
+                <BookOpen size={16} className={vista === 'simuladores' || vista === 'jugando' ? 'text-[#FF6B00]' : ''} /> Simuladores
               </span>
               <span className="text-[10px] px-2 py-0.5 rounded-full bg-amber-400 text-zinc-950 font-black">
                 {simuladores.length}
