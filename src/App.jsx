@@ -57,14 +57,14 @@ export default function App() {
 
   // Semestres disponibles ordenados cronológicamente
   const semestresDisponibles = Array.from(
-    new Map(
-      simuladores
-        .slice()
-        .sort((a, b) => (a.orden ?? 99) - (b.orden ?? 99))
-        .filter((s) => s.semestre)
-        .map((s) => [s.semestre, s.semestre])
-    ).values()
-  );
+  new Map(
+    simuladores
+      .filter((s) => (filtroCategoria === 'TODOS' || s.categoria === filtroCategoria) && s.semestre)
+      .slice()
+      .sort((a, b) => (a.orden ?? 99) - (b.orden ?? 99))
+      .map((s) => [s.semestre, s.semestre])
+  ).values()
+);
 
   useEffect(() => {
     if (vista !== 'jugando' || !modoExamen || finalizado || tiempoRestante <= 0) return;
@@ -476,7 +476,10 @@ export default function App() {
                 <span className="font-mono text-[10px] text-zinc-500 font-bold uppercase shrink-0">CATEGORÍA:</span>
                 <select 
                   value={filtroCategoria} 
-                  onChange={(e) => setFiltroCategoria(e.target.value)}
+                  onChange={(e) => {
+                    setFiltroCategoria(e.target.value);
+                    setFiltroSemestre('TODOS');
+                  }}
                   className="w-full bg-transparent text-xs font-bold font-mono focus:outline-none cursor-pointer"
                 >
                   <option value="TODOS">Todas</option>
