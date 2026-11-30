@@ -186,10 +186,10 @@ export default function App() {
   const yaComprobada = !modoExamen && comprobadasEstudio[indicePregunta];
 
   return (
-    <div className={`min-h-screen font-sans flex flex-col md:flex-row p-3 md:p-4 gap-4 transition-colors ${modoOscuro ? 'bg-zinc-900 text-zinc-100' : 'bg-[#f6f6f4] text-zinc-900'}`}>
-      
+    <div className={`min-h-screen font-sans flex flex-col md:flex-row items-start p-3 md:p-4 gap-4 transition-colors ${modoOscuro ? 'bg-zinc-900 text-zinc-100' : 'bg-[#f6f6f4] text-zinc-900'}`}>
+
       {/* BARRA LATERAL EN TARJETA REDONDEADA (SIN BUSCADOR DUPLICADO) */}
-      <aside className={`w-full md:w-64 rounded-3xl border-2 p-4 flex flex-col justify-between shrink-0 transition-colors ${modoOscuro ? 'bg-zinc-950 border-zinc-700' : 'bg-[#fafaf8] border-zinc-900'}`}>
+      <aside className={`w-full md:w-64 md:sticky md:top-4 md:h-[calc(100vh-2rem)] md:overflow-y-auto rounded-3xl border-2 p-4 flex flex-col justify-between shrink-0 transition-colors ${modoOscuro ? 'bg-zinc-950 border-zinc-700' : 'bg-[#fafaf8] border-zinc-900'}`}>
         <div>
           {/* Cabecera Logo + Versión + Modo Oscuro */}
           <div className="pb-3.5 border-b border-zinc-300 dark:border-zinc-800">
@@ -321,7 +321,7 @@ export default function App() {
           <div className="grid grid-cols-3 gap-2">
             {/* FACEBOOK (Cambia TU_USUARIO por tu perfil o página) */}
             <a
-              href="https://www.facebook.com/TU_USUARIO"
+              href="https://www.facebook.com/BECOFE"
               target="_blank"
               rel="noreferrer"
               className="flex flex-col items-center justify-center py-2.5 border border-zinc-900 rounded-2xl bg-white hover:bg-blue-50 text-zinc-900 transition"
@@ -334,7 +334,7 @@ export default function App() {
 
             {/* WHATSAPP (Cambia 593999999999 por tu número con código de país 593) */}
             <a
-              href="https://wa.me/593999999999?text=Hola%20Felix,%20vengo%20desde%20felixcoque.dev"
+              href="https://wa.me/593987755784?text=Hola%20Felix,%20vengo%20desde%20felixcoque.dev"
               target="_blank"
               rel="noreferrer"
               className="flex flex-col items-center justify-center py-2.5 border border-zinc-900 rounded-2xl bg-white hover:bg-emerald-50 text-zinc-900 transition"
@@ -347,7 +347,7 @@ export default function App() {
 
             {/* INSTAGRAM (Cambia TU_USUARIO por tu cuenta de Instagram) */}
             <a
-              href="https://www.instagram.com/TU_USUARIO"
+              href="https://www.instagram.com/becofe1973/"
               target="_blank"
               rel="noreferrer"
               className="flex flex-col items-center justify-center py-2.5 border border-zinc-900 rounded-2xl bg-white hover:bg-pink-50 text-zinc-900 transition"
