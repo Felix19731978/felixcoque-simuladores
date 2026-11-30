@@ -417,7 +417,13 @@ export default function App() {
                   </span>
                 </div>
               </div>
-
+              <div className="z-10 flex items-center justify-center shrink-0">
+                <img
+                  src="/computadora.jpeg"
+                  alt="Plataforma de Simuladores"
+                  className="w-full lg:w-52 h-44 object-cover rounded-2xl border-2 border-zinc-700 shadow-lg"
+                />
+              </div>
               <div className="z-10 bg-zinc-900/90 border-2 border-zinc-700 rounded-2xl p-4 lg:w-80 flex flex-col justify-between font-mono text-xs">
                 <div className="flex items-center justify-between pb-2.5 border-b border-zinc-800">
                   <span className="text-zinc-400 font-bold">MÓDULOS ACTIVOS</span>
