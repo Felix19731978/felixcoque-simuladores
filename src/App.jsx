@@ -175,10 +175,10 @@ export default function App() {
     .sort((a, b) => (a.orden ?? 99) - (b.orden ?? 99));
 
   const coloresTarjeta = [
-    'bg-[#fdf6e2] border-[#18181b] text-zinc-900',
-    'bg-[#e2f3e5] border-[#18181b] text-zinc-900',
-    'bg-[#e2ebf3] border-[#18181b] text-zinc-900',
-    'bg-[#fde7e2] border-[#18181b] text-zinc-900'
+    'bg-white border border-[#D8E2EB] border-t-4 border-t-[#002B49] text-[#002B49]',
+    'bg-white border border-[#D8E2EB] border-t-4 border-t-[#FF6B00] text-[#002B49]',
+    'bg-white border border-[#D8E2EB] border-t-4 border-t-[#3B6988] text-[#002B49]',
+    'bg-white border border-[#D8E2EB] border-t-4 border-t-[#5293B8] text-[#002B49]'
   ];
 
   const porcentajeGlobal = stats.evaluadas > 0 ? Math.round((stats.aciertos / stats.evaluadas) * 100) : 0;
@@ -186,7 +186,7 @@ export default function App() {
   const yaComprobada = !modoExamen && comprobadasEstudio[indicePregunta];
 
   return (
-    <div className={`min-h-screen font-sans flex flex-col md:flex-row items-start p-3 md:p-4 gap-4 transition-colors ${modoOscuro ? 'bg-zinc-900 text-zinc-100' : 'bg-[#f6f6f4] text-zinc-900'}`}>
+    <div className={`min-h-screen font-sans flex flex-col md:flex-row items-start p-3 md:p-4 gap-4 transition-colors ${modoOscuro ? 'bg-zinc-900 text-zinc-100' : 'bg-[#F4F7FA] text-[#002B49]'}`}>
 
       {/* BARRA LATERAL EN TARJETA REDONDEADA (SIN BUSCADOR DUPLICADO) */}
       <aside className={`w-full md:w-64 md:sticky md:top-4 md:h-[calc(100vh-2rem)] md:overflow-y-auto rounded-3xl border-2 p-4 flex flex-col justify-between shrink-0 transition-colors ${modoOscuro ? 'bg-zinc-950 border-zinc-700' : 'bg-[#fafaf8] border-zinc-900'}`}>
@@ -232,10 +232,12 @@ export default function App() {
             <button
               onClick={() => setVista('simuladores')}
               className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-full text-xs font-bold font-mono transition cursor-pointer ${
-              modoOscuro ? 'hover:bg-[#073759] text-zinc-300' : 'hover:bg-[#002B49]/10 text-[#002B49]'
+                vista === 'simuladores'
+                  ? 'bg-[#002B49] text-white border border-[#FF6B00]'
+                  : modoOscuro ? 'hover:bg-[#073759] text-zinc-300' : 'hover:bg-[#002B49]/10 text-[#002B49]'
               }`}
             >
-              <Home size={16} /> Inicio
+              <Home size={16} className={vista === 'simuladores' ? 'text-[#FF6B00]' : ''} /> Inicio
             </button>
             <button
               onClick={() => setVista('dashboard')}
@@ -245,7 +247,7 @@ export default function App() {
                   : modoOscuro ? 'hover:bg-[#073759] text-zinc-300' : 'hover:bg-[#002B49]/10 text-[#002B49]'
               }`}
             >
-              <LayoutDashboard size={16} /> Dashboard
+              <LayoutDashboard size={16} className={vista === 'dashboard' ? 'text-[#FF6B00]' : ''} /> Dashboard
             </button>
             <button
               onClick={() => setVista('simuladores')}
@@ -266,21 +268,21 @@ export default function App() {
               onClick={() => setVista('proyectos')}
               className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-full text-xs font-bold font-mono transition cursor-pointer ${
                 vista === 'proyectos'
-                  ? 'bg-zinc-900 text-white'
+                  ? 'bg-[#002B49] text-white border border-[#FF6B00]'
                   : modoOscuro ? 'hover:bg-zinc-800 text-zinc-300' : 'hover:bg-zinc-200/70 text-zinc-800'
               }`}
             >
-              <Briefcase size={16} /> Proyectos
+              <Briefcase size={16} className={vista === 'proyectos' ? 'text-[#FF6B00]' : ''} /> Proyectos
             </button>
             <button
               onClick={() => setVista('sobre-mi')}
               className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-full text-xs font-bold font-mono transition cursor-pointer ${
                 vista === 'sobre-mi'
-                  ? 'bg-zinc-900 text-white'
+                  ? 'bg-[#002B49] text-white border border-[#FF6B00]'
                   : modoOscuro ? 'hover:bg-zinc-800 text-zinc-300' : 'hover:bg-zinc-200/70 text-zinc-800'
               }`}
             >
-              <User size={16} /> Sobre mí
+              <User size={16} className={vista === 'sobre-mi' ? 'text-[#FF6B00]' : ''} /> Sobre mí
             </button>
           </nav>
 
@@ -377,7 +379,7 @@ export default function App() {
           <div className="space-y-6">
             
             {/* 1. HERO BANNER: CENTRO DE COMANDO INTERACTIVO */}
-            <div className="bg-zinc-950 text-white border-4 border-zinc-900 rounded-3xl p-6 md:p-8 relative overflow-hidden flex flex-col lg:flex-row items-stretch justify-between gap-6 shadow-[6px_6px_0px_#18181b]">
+            <div className="bg-[#002B49] text-white border-4 border-zinc-900 rounded-3xl p-6 md:p-8 relative overflow-hidden flex flex-col lg:flex-row items-stretch justify-between gap-6 shadow-[6px_6px_0px_#18181b]">
               <div 
                 className="absolute inset-0 opacity-15 pointer-events-none"
                 style={{ backgroundImage: 'radial-gradient(#a1a1aa 1px, transparent 1px)', backgroundSize: '18px 18px' }}
@@ -385,14 +387,14 @@ export default function App() {
 
               <div className="space-y-4 max-w-xl z-10 flex flex-col justify-between">
                 <div>
-                  <div className="inline-flex items-center gap-2 px-3 py-1 bg-zinc-900 border border-emerald-500/50 rounded-full font-mono text-[11px] font-bold text-emerald-400">
-                    <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+                  <div className="inline-flex items-center gap-2 px-3 py-1 bg-[#FF6B00] border border-[#FF6B00] rounded-full font-mono text-[11px] font-bold text-[#002B49]">
+                    <span className="w-2 h-2 rounded-full bg-[#002B49] animate-ping"></span>
                     SISTEMA DE SIMULACIÓN ACADÉMICA & MILITAR
                   </div>
                   
                   <h1 className="text-3xl md:text-5xl font-black tracking-tight leading-[1.05] mt-3">
-                    ENTRENA<span className="text-amber-400">.</span> EVALÚA<span className="text-emerald-400">.</span><br />
-                    DOMINA EL EXAMEN<span className="text-indigo-400">.</span>
+                    ENTRENA<span className="text-[#FF6B00]">.</span> EVALÚA<span className="text-[#FF6B00]">.</span><br />
+                    DOMINA EL <span className="text-[#FF6B00]">EXAMEN.</span>
                   </h1>
                   
                   <p className="text-xs md:text-sm text-zinc-400 font-medium leading-relaxed mt-3">
@@ -408,23 +410,23 @@ export default function App() {
                         iniciarSimulador(aleatorio, true);
                       }
                     }}
-                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-zinc-950 font-mono text-xs font-black border-2 border-white/20 transition cursor-pointer"
+                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#FF6B00] hover:bg-[#E55F00] text-[#002B49] font-mono text-xs font-black border-2 border-white/20 transition cursor-pointer"
                   >
-                    <Play size={15} className="fill-zinc-950" /> SIMULACRO ALEATORIO
+                    <Play size={15} className="fill-[#002B49]" /> SIMULACRO ALEATORIO
                   </button>
                   <span className="text-xs font-mono text-zinc-400">
                     {simuladores.reduce((acc, s) => acc + s.preguntas.length, 0)} reactivos indexados
                   </span>
                 </div>
               </div>
-              <div className="z-10 flex items-center justify-center shrink-0">
+              <div className="z-10 flex items-stretch justify-center shrink-0">
                 <img
                   src="/computadora.jpeg"
                   alt="Plataforma de Simuladores"
-                  className="w-full lg:w-52 h-44 object-cover rounded-2xl border-2 border-zinc-700 shadow-lg"
+                  className="w-full lg:w-64 h-64 lg:h-full object-cover rounded-2xl border-2 border-zinc-700 shadow-lg"
                 />
               </div>
-              <div className="z-10 bg-zinc-900/90 border-2 border-zinc-700 rounded-2xl p-4 lg:w-80 flex flex-col justify-between font-mono text-xs">
+              <div className="z-10 bg-[#073759] border-2 border-[#1E5378] rounded-2xl p-4 lg:w-80 flex flex-col justify-between font-mono text-xs">
                 <div className="flex items-center justify-between pb-2.5 border-b border-zinc-800">
                   <span className="text-zinc-400 font-bold">MÓDULOS ACTIVOS</span>
                   <span className="text-emerald-400 text-[11px]">● READY</span>
@@ -433,7 +435,7 @@ export default function App() {
                 <div className="space-y-2.5 my-3">
                   <button
                     onClick={() => { setFiltroCategoria('UNEMI'); setFiltroSemestre('TODOS'); }}
-                    className="w-full text-left p-2.5 rounded-xl bg-zinc-950 hover:bg-zinc-800 border border-zinc-800 transition flex items-center justify-between cursor-pointer"
+                    className="w-full text-left p-2.5 rounded-xl bg-[#002B49] hover:bg-[#1E5378] border border-[#1E5378] transition flex items-center justify-between cursor-pointer"
                   >
                     <div>
                       <p className="text-indigo-400 font-bold text-[11px]">01 // INGENIERÍA TI</p>
@@ -446,7 +448,7 @@ export default function App() {
 
                   <button
                     onClick={() => { setFiltroCategoria('MILITAR'); setFiltroSemestre('TODOS'); }}
-                    className="w-full text-left p-2.5 rounded-xl bg-zinc-950 hover:bg-zinc-800 border border-zinc-800 transition flex items-center justify-between cursor-pointer"
+                    className="w-full text-left p-2.5 rounded-xl bg-[#002B49] hover:bg-[#1E5378] border border-[#1E5378] transition flex items-center justify-between cursor-pointer"
                   >
                     <div>
                       <p className="text-amber-400 font-bold text-[11px]">02 // DOCTRINA & COIP</p>
@@ -526,12 +528,10 @@ export default function App() {
             {/* 3. TARJETAS DE SIMULADORES */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {simuladoresFiltrados.map((sim, idx) => {
-                const colorFondo = sim.categoria === 'MILITAR' 
-                  ? coloresTarjeta[0] 
-                  : coloresTarjeta[(idx % (coloresTarjeta.length - 1)) + 1];
+                const colorFondo = coloresTarjeta[idx % coloresTarjeta.length];
 
                 return (
-                  <div key={sim.id} className={`${colorFondo} border-4 border-zinc-900 rounded-3xl p-5 flex flex-col justify-between hover:translate-x-0.5 hover:translate-y-0.5 transition duration-150 shadow-[4px_4px_0px_#18181b]`}>
+                  <div key={sim.id} className={`${colorFondo} rounded-3xl p-5 flex flex-col justify-between hover:translate-x-0.5 hover:translate-y-0.5 transition duration-150 shadow-[4px_4px_0px_#18181b]`}>
                     <div>
                       <div className="flex items-center justify-between gap-2 mb-3">
                         <span className="px-2.5 py-0.5 rounded-md text-[10px] font-bold font-mono bg-white border-2 border-zinc-900">
