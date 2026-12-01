@@ -14,7 +14,9 @@ export async function POST() {
   const accessToken = process.env.COUNTERAPI_API_KEY;
 
   if (!workspace || !accessToken) {
-    return jsonResponse({ error: 'El contador global aún no está configurado.' }, 503);
+    return jsonResponse({
+      error: 'Configura COUNTERAPI_WORKSPACE y COUNTERAPI_API_KEY en las variables Production de Vercel.'
+    }, 503);
   }
 
   try {

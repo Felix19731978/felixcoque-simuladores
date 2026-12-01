@@ -256,6 +256,8 @@ El total se registra en un contador público de CounterAPI v2. La función `api/
 
 El número representa cargas de la aplicación de todos los dispositivos, no personas únicas verificadas. Recargas repetidas y visitas automatizadas también pueden incrementar el total; CounterAPI puede tardar un breve tiempo en reflejar un incremento.
 
+Si la página muestra que el contador requiere configuración o `/api/visitas` devuelve **503**, comprueba que las variables se llamen exactamente `COUNTERAPI_WORKSPACE` y `COUNTERAPI_API_KEY`, que ambas estén guardadas en el proyecto correcto y que el entorno incluya **Production**. Después crea un nuevo despliegue para aplicar los valores. No publiques la clave API en el repositorio ni la compartas por chat.
+
 ### Comandos Estándar de Publicación
 Ejecutar en la terminal integrada de Visual Studio Code (`Ctrl + ñ`):
 

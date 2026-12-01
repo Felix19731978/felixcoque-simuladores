@@ -607,7 +607,7 @@ export default function App() {
                 <Eye size={12} />
                 <span className="font-bold">
                   {visitas === null
-                    ? errorContadorVisitas ? 'contador no disponible' : 'cargando visitas...'
+                    ? errorContadorVisitas ? 'contador requiere configuración' : 'cargando visitas...'
                     : `${visitas.toLocaleString('es-EC')} visitas`}
                 </span>
               </p>
@@ -749,12 +749,12 @@ export default function App() {
                   >
                     <Eye size={15} className="text-[#FF6B00]" />
                     {visitas === null
-                      ? errorContadorVisitas ? 'Visitas no disponibles' : 'Cargando visitas...'
+                      ? errorContadorVisitas ? 'Configura CounterAPI' : 'Cargando visitas...'
                       : `${visitas.toLocaleString('es-EC')} ingresos a simuladores`}
                   </span>
                   {errorContadorVisitas && (
                     <p className="mt-2 max-w-xl text-xs leading-relaxed text-[#D0E0EC]" role="status">
-                      El contador global requiere el sitio publicado en Vercel y sus variables de CounterAPI configuradas.
+                      {errorContadorVisitas}
                     </p>
                   )}
                 </div>
