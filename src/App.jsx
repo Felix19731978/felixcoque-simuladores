@@ -40,6 +40,17 @@ const seleccionarPreguntasAleatorias = (preguntas, cantidad) => {
   return mezcladas.slice(0, cantidad);
 };
 
+const PREGUNTAS_DESTACADAS_INICIO = [
+  { simuladorId: 'deontolog-a-cofe', indicePregunta: 28, texto: '¿Qué estudia la ética informática?' },
+  { simuladorId: 'escalabilidad-de-redes-cofe', indicePregunta: 69, texto: '¿Qué es un ataque activo?' },
+  { simuladorId: 'desarrollo-de-aplicaciones-web-cofe', indicePregunta: 7, texto: '¿Qué tipo de lenguaje es HTML?' },
+  { simuladorId: 'ingenieria-de-sofware-i-cofe', indicePregunta: 2, texto: '¿Qué define el modelo incremental?' },
+  { simuladorId: 'comunicacion-de-datos-cofe', indicePregunta: 1, texto: '¿Qué es una red MAN?' },
+  { simuladorId: 'metodos-y-t-cnicas-de-investigaci-n-cofe', indicePregunta: 3, texto: '¿Qué nivel estudia a profundidad?' },
+  { simuladorId: 'programaci-n-orientada-a-objetos-cofe', indicePregunta: 5, texto: '¿Cómo se define un constructor?' },
+  { simuladorId: 'proped-utico-unidades-3-4-cofe', indicePregunta: 6, texto: '¿Qué hace Psicología?' }
+];
+
 export default function App() {
   const simuladorEnlaceId = new URLSearchParams(window.location.search).get('simulador');
   const simuladorEnlaceInicial = bancosGenerados.find((sim) => sim.id === simuladorEnlaceId) ?? null;
@@ -95,14 +106,14 @@ export default function App() {
       .map((s) => [s.semestre, s.semestre])
   ).values()
 );
-    const preguntasDestacadas = useMemo(
-      () => simuladores.flatMap((sim) => (sim.preguntas || []).slice(0, 3).map((pregunta, indice) => ({
-        simulador: sim,
-        indice,
-        texto: pregunta.pregunta
-      }))).filter((item) => typeof item.texto === 'string' && item.texto.trim()),
-      [simuladores]
-    );
+  const preguntasDestacadas = useMemo(
+    () => PREGUNTAS_DESTACADAS_INICIO.flatMap(({ simuladorId, indicePregunta, texto }) => {
+      const simulador = simuladores.find((sim) => sim.id === simuladorId);
+      if (!simulador || !Array.isArray(simulador.preguntas) || indicePregunta >= simulador.preguntas.length) return [];
+      return [{ simulador, indice: indicePregunta, texto }];
+    }),
+    [simuladores]
+  );
     const preguntaDestacada = preguntasDestacadas.length > 0
       ? preguntasDestacadas[indicePreguntaDestacada % preguntasDestacadas.length]
       : null;
