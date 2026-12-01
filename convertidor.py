@@ -1,32 +1,62 @@
-import fitz  # PyMuPDF
+import pymupdf as fitz
 import json
+import math
 import os
 import re
+import tempfile
+from itertools import permutations
 
 CARPETA_PDFS = "pdfs"
 CARPETA_IMAGENES = os.path.join("public", "imagenes_preguntas")
 ARCHIVO_MAESTRO_WEB = os.path.join("src", "data", "bancos.json")
 
-os.makedirs(CARPETA_PDFS, exist_ok=True)
-os.makedirs(CARPETA_IMAGENES, exist_ok=True)
-os.makedirs(os.path.dirname(ARCHIVO_MAESTRO_WEB), exist_ok=True)
-
 def limpiar_texto(texto):
     return re.sub(r'\s+', ' ', texto).strip()
 
-def analizar_marcador(page, y_top, y_bottom, x_max_opcion):
+def es_metadato_pagina(texto, x0, ancho_pagina):
+    texto = limpiar_texto(texto)
+    if re.search(r'https?://(?:www\.)?daypo\.com/crear\.html', texto, re.IGNORECASE):
+        return True
+    if re.fullmatch(r'\d{1,2}/\d{1,2}/\d{2,4},?\s+\d{1,2}:\d{2}(?:\s+Crear\s+Test)?', texto, re.IGNORECASE):
+        return True
+    if re.fullmatch(r'Crear\s+Test', texto, re.IGNORECASE):
+        return True
+    return x0 >= ancho_pagina * 0.75 and bool(re.fullmatch(r'\d{1,3}\s*/\s*(?:\d{1,3})?', texto))
+
+
+def es_residuo_pie_pagina(texto, x0, y0, alto_pagina):
+    return (
+        x0 > 55
+        and y0 >= alto_pagina - 50
+        and bool(re.fullmatch(r'[ÁÉÍÓÚÜÑ](?:\s+[ÁÉÍÓÚÜÑ]){0,2}', texto, re.IGNORECASE))
+    )
+
+
+def analizar_marcador(page, y_top, y_bottom, x_max_opcion, pixmap=None):
     """
     Analiza la zona izquierda de la opción:
     - Detecta cuántos píxeles oscuros hay (para radio button ◉ o checkbox marcado ☑).
     - Detecta si es checkbox (bordes rectos) o radio button.
     """
     rect = fitz.Rect(max(0, x_max_opcion - 42), y_top, x_max_opcion - 4, y_bottom)
-    pix = page.get_pixmap(clip=rect, colorspace=fitz.csGRAY)
-    oscuros = sum(1 for b in pix.samples if b < 90)
-    return oscuros
+    if pixmap is None:
+        pix = page.get_pixmap(clip=rect, colorspace=fitz.csGRAY)
+        return sum(1 for pixel in pix.samples if pixel < 90)
 
-def extraer_imagen_entre(page, y_inicio, y_fin, id_banco, num_pregunta):
-    for img_info in page.get_image_info(xrefs=True):
+    pix = pixmap
+    x0 = max(0, math.floor(rect.x0 - pix.x))
+    y0 = max(0, math.floor(rect.y0 - pix.y))
+    x1 = min(pix.width, math.ceil(rect.x1 - pix.x))
+    y1 = min(pix.height, math.ceil(rect.y1 - pix.y))
+    oscuro_count = 0
+    for y in range(y0, y1):
+        inicio = y * pix.stride + x0
+        oscuro_count += sum(1 for pixel in pix.samples[inicio:inicio + x1 - x0] if pixel < 90)
+    return oscuro_count
+
+def extraer_imagen_entre(page, y_inicio, y_fin, id_banco, num_pregunta, imagenes_pagina=None):
+    imagenes = imagenes_pagina if imagenes_pagina is not None else page.get_image_info(xrefs=True)
+    for img_info in sorted(imagenes, key=lambda info: info["bbox"][1]):
         bbox = img_info["bbox"]
         ancho = bbox[2] - bbox[0]
         alto = bbox[3] - bbox[1]
@@ -42,58 +72,258 @@ def extraer_imagen_entre(page, y_inicio, y_fin, id_banco, num_pregunta):
             return f"/imagenes_preguntas/{nombre_img}"
     return None
 
+
+def cajas_marcadores_opciones(page, imagenes_pagina):
+    cajas = []
+    for img_info in imagenes_pagina:
+        caja = fitz.Rect(img_info["bbox"])
+        if 8 <= caja.width <= 30 and 8 <= caja.height <= 30 and caja.x0 < 80:
+            cajas.append(caja)
+
+    for dibujo in page.get_drawings():
+        caja = dibujo["rect"]
+        if 8 <= caja.width <= 30 and 8 <= caja.height <= 30 and caja.x0 < 80:
+            cajas.append(caja)
+    return cajas
+
+
+def bloque_tiene_marcador_opcion(bloque, cajas_marcadores):
+    x0, y0, _, y1 = bloque[:4]
+    return any(
+        -4 <= x0 - caja.x1 <= 15
+        and caja.y0 < y1
+        and caja.y1 > y0
+        for caja in cajas_marcadores
+    )
+
+
+def separar_bloques_de_dos_columnas(page, bloques):
+    indices_cruzados = {bloque[5] for bloque in bloques if bloque[0] < 250 <= bloque[2]}
+    if not indices_cruzados:
+        return bloques
+
+    palabras_por_bloque = {}
+    for palabra in page.get_text("words"):
+        if palabra[5] in indices_cruzados:
+            palabras_por_bloque.setdefault(palabra[5], []).append(palabra)
+
+    separados = []
+    for bloque in bloques:
+        palabras = palabras_por_bloque.get(bloque[5], [])
+        lineas = {}
+        for palabra in palabras:
+            lineas.setdefault(palabra[6], []).append(palabra)
+
+        columnas = {"izquierda": [], "derecha": []}
+        for linea in lineas.values():
+            columna = "izquierda" if max(p[2] for p in linea) < 250 else "derecha"
+            columnas[columna].append(linea)
+
+        una_fila_por_columna = (
+            1 <= len(columnas["izquierda"]) <= 3
+            and 1 <= len(columnas["derecha"]) <= 3
+            and (len(columnas["izquierda"]) == 1 or len(columnas["derecha"]) == 1)
+        )
+        if una_fila_por_columna:
+            filas = {
+                lado: [palabra for linea in lineas_lado for palabra in linea]
+                for lado, lineas_lado in columnas.items()
+            }
+            centros = {
+                lado: (min(p[1] for p in palabras) + max(p[3] for p in palabras)) / 2
+                for lado, palabras in filas.items()
+            }
+            if abs(centros["izquierda"] - centros["derecha"]) <= 15:
+                for lado in ("izquierda", "derecha"):
+                    fila = sorted(filas[lado], key=lambda palabra: (palabra[1], palabra[7]))
+                    separados.append((
+                        min(p[0] for p in fila),
+                        min(p[1] for p in fila),
+                        max(p[2] for p in fila),
+                        max(p[3] for p in fila),
+                        limpiar_texto(" ".join(p[4] for p in fila)),
+                        bloque[5],
+                        bloque[6],
+                    ))
+                continue
+        separados.append(bloque)
+    return separados
+
+
+def es_opcion_emparejamiento(texto):
+    secuencia = texto.translate(str.maketrans({"–": "-", "—": "-", "−": "-"}))
+    return bool(re.fullmatch(
+        r"[A-E]\s*\d+(?:\s*[-,;]\s*[A-E]\s*\d+){1,5}",
+        secuencia,
+        re.IGNORECASE,
+    ))
+
+
 def extraer_relacion_columnas(page, y_inicio, y_fin, bloques_zona):
     """
     Para preguntas tipo 'Relacione las definiciones correctas':
     Separa columna izquierda (x0 < 250) y columna derecha (x0 > 280),
-    y rastrea la línea azul que conecta cada nodo izquierdo con el derecho.
+    y rastrea los conectores azules o verdes que unen ambas columnas.
     """
-    izq = sorted([b for b in bloques_zona if b[0] < 250], key=lambda b: b[1])
-    der = sorted([b for b in bloques_zona if b[0] >= 250], key=lambda b: b[1])
-    
+    def agrupar_columna(bloques):
+        grupos = []
+        for bloque in sorted(bloques, key=lambda b: b[1]):
+            texto = limpiar_texto(bloque[4])
+            if grupos and bloque[1] <= grupos[-1]["y1"] + 4:
+                grupo = grupos[-1]
+                grupo["x0"] = min(grupo["x0"], bloque[0])
+                grupo["y0"] = min(grupo["y0"], bloque[1])
+                grupo["x1"] = max(grupo["x1"], bloque[2])
+                grupo["y1"] = max(grupo["y1"], bloque[3])
+                grupo["texto"] = limpiar_texto(f'{grupo["texto"]} {texto}')
+            else:
+                grupos.append({
+                    "x0": bloque[0],
+                    "y0": bloque[1],
+                    "x1": bloque[2],
+                    "y1": bloque[3],
+                    "texto": texto,
+                })
+        return grupos
+
+    bloques_zona = separar_bloques_de_dos_columnas(page, bloques_zona)
+    izq = agrupar_columna([b for b in bloques_zona if b[0] < 250])
+    der = agrupar_columna([b for b in bloques_zona if b[0] >= 250])
+
     if not izq or not der or len(izq) != len(der):
         return None
+    textos_izq = [grupo["texto"] for grupo in izq]
+    textos_der = [grupo["texto"] for grupo in der]
+    x_izq_nodo = max(grupo["x1"] for grupo in izq) + 5
+    x_der_nodo = min(grupo["x0"] for grupo in der) - 5
+    if x_izq_nodo >= x_der_nodo:
+        return None
 
-    textos_izq = [limpiar_texto(b[4]) for b in izq]
-    textos_der = [limpiar_texto(b[4]) for b in der]
-    
-    # Zona central donde cruzan las líneas azules
-    x_izq_nodo = max(b[2] for b in izq) + 5
-    x_der_nodo = min(b[0] for b in der) - 5
-    
-    pares_correctos = {}
-    for idx_i, b_i in enumerate(izq):
-        y_centro_i = (b_i[1] + b_i[3]) / 2
-        mejor_j = idx_i
-        mejor_score = -1
-        
-        for idx_j, b_j in enumerate(der):
-            y_centro_j = (b_j[1] + b_j[3]) / 2
-            # Muestrear 15 puntos a lo largo de la recta imaginaria entre nodo i y nodo j
-            puntos_azules = 0
-            for step in range(1, 16):
-                t = step / 16.0
-                px = x_izq_nodo + t * (x_der_nodo - x_izq_nodo)
-                py = y_centro_i + t * (y_centro_j - y_centro_i)
-                clip = fitz.Rect(px - 3, py - 3, px + 3, py + 3)
-                pix = page.get_pixmap(clip=clip, colorspace=fitz.csRGB)
-                samples = pix.samples
-                # Buscar píxeles azules (B alto, R bajo)
-                for k in range(0, len(samples), 3):
-                    r, g, b = samples[k], samples[k+1], samples[k+2]
-                    if b > 140 and r < 80:
-                        puntos_azules += 1
-                        break
-            if puntos_azules > mejor_score:
-                mejor_score = puntos_azules
-                mejor_j = idx_j
-        pares_correctos[idx_i] = mejor_j
+    limite_y0 = min((grupo["y0"] + grupo["y1"]) / 2 for grupo in izq + der) - 5
+    limite_y1 = max((grupo["y0"] + grupo["y1"]) / 2 for grupo in izq + der) + 5
+    clip = fitz.Rect(x_izq_nodo - 5, limite_y0, x_der_nodo + 5, limite_y1)
+    pix = page.get_pixmap(clip=clip, colorspace=fitz.csRGB, alpha=False)
+    samples = pix.samples
+
+    def hay_conector(x, y):
+        centro_x = round(x - pix.x)
+        centro_y = round(y - pix.y)
+        for py in range(max(0, centro_y - 2), min(pix.height, centro_y + 3)):
+            for px in range(max(0, centro_x - 2), min(pix.width, centro_x + 3)):
+                offset = py * pix.stride + px * pix.n
+                rojo, verde, azul = samples[offset:offset + 3]
+                if (verde > 120 and rojo < 120 and azul < 160) or (
+                    azul > 140 and rojo < 120 and verde < 190
+                ):
+                    return True
+        return False
+
+    puntajes = []
+    for grupo_izq in izq:
+        fila = []
+        y_izq = (grupo_izq["y0"] + grupo_izq["y1"]) / 2
+        for grupo_der in der:
+            y_der = (grupo_der["y0"] + grupo_der["y1"]) / 2
+            puntos = 0
+            for paso in range(1, 16):
+                proporcion = paso / 16.0
+                x = x_izq_nodo + proporcion * (x_der_nodo - x_izq_nodo)
+                y = y_izq + proporcion * (y_der - y_izq)
+                puntos += hay_conector(x, y)
+            fila.append(puntos)
+        puntajes.append(fila)
+
+    mejor_asignacion = max(
+        permutations(range(len(der))),
+        key=lambda asignacion: sum(puntajes[i][j] for i, j in enumerate(asignacion)),
+    )
+    if sum(puntajes[i][j] for i, j in enumerate(mejor_asignacion)) == 0:
+        return None
+    pares_correctos = dict(enumerate(mejor_asignacion))
 
     return {
         "izquierda": textos_izq,
         "derecha": textos_der,
-        "pares": pares_correctos  # {0: 1, 1: 0, 2: 2, 3: 3}
+        "pares": pares_correctos
     }
+
+
+def extraer_opciones_emparejamiento(page, bloques):
+    opciones = []
+    scores = []
+    for bloque in bloques:
+        texto = limpiar_texto(bloque[4])
+        if not es_opcion_emparejamiento(texto):
+            continue
+        opciones.append(texto)
+        scores.append(analizar_marcador(page, bloque[1], bloque[3], bloque[0]))
+    return opciones, scores
+
+
+def agregar_bloque_relacion(pregunta, page, bloque):
+    grupo = pregunta["_bloques_relacion_por_pagina"].setdefault(
+        page.number,
+        {"page": page, "bloques": []},
+    )
+    grupo["bloques"].append(bloque)
+    pregunta["_page_pregunta"] = page
+
+
+def preparar_pregunta_relacion(pregunta):
+    relaciones = []
+    opciones = []
+    scores = []
+    for grupo in pregunta["_bloques_relacion_por_pagina"].values():
+        page = grupo["page"]
+        bloques = grupo["bloques"]
+        relacion = extraer_relacion_columnas(
+            page,
+            pregunta["_y_fin_pregunta"],
+            800,
+            bloques,
+        )
+        if relacion:
+            relaciones.append(relacion)
+        else:
+            opciones_pagina, scores_pagina = extraer_opciones_emparejamiento(page, bloques)
+            opciones.extend(opciones_pagina)
+            scores.extend(scores_pagina)
+
+    if relaciones:
+        izquierda = []
+        derecha = []
+        pares = {}
+        for relacion in relaciones:
+            offset_izquierda = len(izquierda)
+            offset_derecha = len(derecha)
+            izquierda.extend(relacion["izquierda"])
+            derecha.extend(relacion["derecha"])
+            pares.update({
+                offset_izquierda + indice_izquierda: offset_derecha + indice_derecha
+                for indice_izquierda, indice_derecha in relacion["pares"].items()
+            })
+        pregunta["relacion"] = {
+            "izquierda": izquierda,
+            "derecha": derecha,
+            "pares": pares,
+        }
+    elif opciones:
+        pregunta["tipo"] = "unica"
+        pregunta["opciones"] = opciones
+        pregunta["_scores"] = scores
+
+    for clave in [
+        "_y_inicio_pregunta",
+        "_y_fin_pregunta",
+        "_page_inicio_pregunta",
+        "_page_pregunta",
+        "_ultima_opcion_pagina",
+        "_ultima_opcion_y1",
+        "_bloques_relacion_por_pagina",
+    ]:
+        pregunta.pop(clave, None)
+    if pregunta["tipo"] == "relacionar":
+        pregunta.pop("_scores", None)
 
 def clasificar_por_ruta(ruta_completa):
     ruta_upper = ruta_completa.upper()
@@ -119,17 +349,20 @@ def clasificar_por_ruta(ruta_completa):
             return ("UNEMI", orden, etiqueta)
     return ("UNEMI", 50, "General UNEMI")
 
-def cerrar_pregunta(pregunta_actual, preguntas):
+def cerrar_pregunta(pregunta_actual, preguntas, id_banco):
     if not pregunta_actual:
         return
     if pregunta_actual["tipo"] == "relacionar":
         if pregunta_actual.get("relacion"):
             preguntas.append(pregunta_actual)
+        else:
+            print(f"⚠ [{id_banco}] Pregunta de relación omitida sin pares: {pregunta_actual['pregunta']}")
         return
 
     opciones = pregunta_actual["opciones"]
     scores = pregunta_actual["_scores"]
     if len(opciones) < 2:
+        print(f"⚠ [{id_banco}] Pregunta omitida con {len(opciones)} opciones: {pregunta_actual['pregunta']}")
         return
 
     # Detectar si es selección múltiple (checkbox ☑):
@@ -147,9 +380,71 @@ def cerrar_pregunta(pregunta_actual, preguntas):
         pregunta_actual["tipo"] = "multiple"
     pregunta_actual["correctas"] = marcadas
 
-    for k in ["_scores", "_y_fin_pregunta", "_page_pregunta", "_bloques_relacion"]:
+    for k in [
+        "_scores",
+        "_y_inicio_pregunta",
+        "_y_fin_pregunta",
+        "_page_inicio_pregunta",
+        "_page_pregunta",
+        "_ultima_opcion_pagina",
+        "_ultima_opcion_y1",
+        "_bloques_relacion_por_pagina",
+    ]:
         pregunta_actual.pop(k, None)
     preguntas.append(pregunta_actual)
+
+
+def es_pregunta_relacion(texto):
+    instruccion = (
+        r"(?:RELACIONE|RELACIONA|EMPAREJE|EMPAREJA|"
+        r"SELECCION(?:E|A)\s+SEG[ÚU]N\s+CORRESPONDA|"
+        r"UNA\s+SEG[ÚU]N\s+CORRESPONDA|UNE\s+SEG[ÚU]N\s+CORRESPONDA)"
+    )
+    return bool(re.match(rf"^\s*(?:\d+\s*[.)-]?\s*)?{instruccion}\b", texto, re.IGNORECASE))
+
+
+def es_inicio_pregunta_numerada(texto):
+    return bool(re.match(r"^\s*\d{1,4}[.)-]+\s+", texto))
+
+
+def es_limite_pregunta_relacion(texto):
+    return (
+        es_pregunta_relacion(texto)
+        or es_inicio_pregunta_numerada(texto)
+        or texto.startswith("¿")
+        or "¿" in texto
+        or "?" in texto
+        or bool(re.match(r"^(?:QUÉ|QUE|CUÁL|CUAL|QUIÉN|QUIEN|CÓMO|COMO|CUÁNDO|CUANDO|POR QUÉ)\b", texto, re.IGNORECASE))
+        or texto.endswith(("?", ":"))
+        or bool(re.match(r"^(?:COMPLETE|INDIQUE|CALCULE|DETERMINE|ESCRIBA|PARA LA FUNCI[ÓO]N|TEMA:)\b", texto, re.IGNORECASE))
+    )
+
+
+def tiene_columnas_relacion_al_inicio(bloques, page):
+    inicio = []
+    for bloque in bloques:
+        x0, y0, x1, y1, texto, _, tipo = bloque
+        texto = limpiar_texto(texto)
+        if (
+            tipo != 0
+            or not texto
+            or y0 > 200
+            or es_metadato_pagina(texto, x0, page.rect.width)
+            or es_residuo_pie_pagina(texto, x0, y0, page.rect.height)
+        ):
+            continue
+        if y0 <= 260 and es_opcion_emparejamiento(texto):
+            return True
+        inicio.append(bloque)
+
+    izquierda = [bloque for bloque in inicio if bloque[0] < 250]
+    derecha = [bloque for bloque in inicio if bloque[0] >= 250]
+    return any(
+        abs((izq[1] + izq[3]) / 2 - (der[1] + der[3]) / 2) <= 45
+        for izq in izquierda
+        for der in derecha
+    )
+
 
 def procesar_pdf(ruta_pdf):
     doc = fitz.open(ruta_pdf)
@@ -157,10 +452,25 @@ def procesar_pdf(ruta_pdf):
     id_banco = re.sub(r'[^a-z0-9]+', '-', nombre_archivo.lower()).strip('-')
     preguntas = []
     pregunta_actual = None
+    imagenes_por_pagina = {}
     
     for page in doc:
         bloques = page.get_text("blocks")
         bloques.sort(key=lambda b: (round(b[1], 1), round(b[0], 1)))
+        numero_pagina_actual = page.number
+        imagenes_pagina = imagenes_por_pagina.get(page.number)
+        cajas_marcadores = None
+        pixmap_marcadores = None
+
+        if (
+            pregunta_actual
+            and pregunta_actual["tipo"] == "relacionar"
+            and pregunta_actual["_page_pregunta"].number != page.number
+            and not tiene_columnas_relacion_al_inicio(bloques, page)
+        ):
+            preparar_pregunta_relacion(pregunta_actual)
+            cerrar_pregunta(pregunta_actual, preguntas, id_banco)
+            pregunta_actual = None
         
         for b in bloques:
             x0, y0, x1, y1, texto, _, tipo = b
@@ -169,24 +479,79 @@ def procesar_pdf(ruta_pdf):
             texto_limpio = limpiar_texto(texto)
             if not texto_limpio or texto_limpio.lower() in ["seleccione una:", "seleccione una o más de una:"]:
                 continue
+            if es_metadato_pagina(texto_limpio, x0, page.rect.width):
+                continue
+            if es_residuo_pie_pagina(texto_limpio, x0, y0, page.rect.height):
+                continue
+
+            if (
+                pregunta_actual
+                and pregunta_actual["tipo"] != "relacionar"
+                and not pregunta_actual["opciones"]
+                and x0 < 55
+                and not es_inicio_pregunta_numerada(texto_limpio)
+                and not es_pregunta_relacion(texto_limpio)
+            ):
+                pregunta_actual["pregunta"] = limpiar_texto(f"{pregunta_actual['pregunta']} {texto_limpio}")
+                pregunta_actual["_page_pregunta"] = page
+                pregunta_actual["_y_fin_pregunta"] = y1
+                continue
+
+            if (
+                pregunta_actual
+                and pregunta_actual["tipo"] == "relacionar"
+                and x0 < 55
+                and not es_limite_pregunta_relacion(texto_limpio)
+            ):
+                agregar_bloque_relacion(pregunta_actual, page, b)
+                continue
+
+            pagina_ultima_opcion = (
+                pregunta_actual.get("_ultima_opcion_pagina")
+                if pregunta_actual and pregunta_actual["tipo"] != "relacionar"
+                else None
+            )
+            y_fin_ultima_opcion = (
+                pregunta_actual.get("_ultima_opcion_y1")
+                if pregunta_actual and pregunta_actual["tipo"] != "relacionar"
+                else None
+            )
+            if (
+                pregunta_actual
+                and pregunta_actual["tipo"] != "relacionar"
+                and pregunta_actual["opciones"]
+                and isinstance(pagina_ultima_opcion, int)
+                and isinstance(y_fin_ultima_opcion, (int, float))
+                and isinstance(numero_pagina_actual, int)
+                and isinstance(x0, (int, float))
+                and isinstance(y0, (int, float))
+                and pagina_ultima_opcion < numero_pagina_actual
+                and x0 >= 55
+                and y0 <= 120
+                and y_fin_ultima_opcion
+                >= doc[pagina_ultima_opcion].rect.height - 120
+            ):
+                if imagenes_pagina is None:
+                    imagenes_pagina = page.get_image_info(xrefs=True)
+                    imagenes_por_pagina[page.number] = imagenes_pagina
+                if cajas_marcadores is None:
+                    cajas_marcadores = cajas_marcadores_opciones(page, imagenes_pagina)
+                if cajas_marcadores and not bloque_tiene_marcador_opcion(b, cajas_marcadores):
+                    opciones = pregunta_actual["opciones"]
+                    opciones[-1] = limpiar_texto(f"{opciones[-1]} {texto_limpio}")
+                    pregunta_actual["_ultima_opcion_pagina"] = page.number
+                    pregunta_actual["_ultima_opcion_y1"] = y1
+                    continue
                 
             # Nuevo enunciado de pregunta (margen izquierdo)
             if x0 < 55:
                 # Si veníamos acumulando bloques de relación de columnas, procesarlos antes de cerrar
                 if pregunta_actual and pregunta_actual["tipo"] == "relacionar":
-                    rel = extraer_relacion_columnas(
-                        pregunta_actual["_page_pregunta"],
-                        pregunta_actual["_y_fin_pregunta"],
-                        y0,
-                        pregunta_actual["_bloques_relacion"]
-                    )
-                    pregunta_actual["relacion"] = rel
-                    for k in ["_scores", "_y_fin_pregunta", "_page_pregunta", "_bloques_relacion"]:
-                        pregunta_actual.pop(k, None)
+                    preparar_pregunta_relacion(pregunta_actual)
 
-                cerrar_pregunta(pregunta_actual, preguntas)
+                cerrar_pregunta(pregunta_actual, preguntas, id_banco)
                 
-                es_relacion = "RELACIONE" in texto_limpio.upper() or "EMPAREJE" in texto_limpio.upper()
+                es_relacion = es_pregunta_relacion(texto_limpio)
                 pregunta_actual = {
                     "tipo": "relacionar" if es_relacion else "unica",
                     "pregunta": texto_limpio,
@@ -194,40 +559,56 @@ def procesar_pdf(ruta_pdf):
                     "opciones": [],
                     "correctas": [0],
                     "_scores": [],
+                    "_y_inicio_pregunta": y1,
                     "_y_fin_pregunta": y1,
+                    "_page_inicio_pregunta": page,
                     "_page_pregunta": page,
-                    "_bloques_relacion": []
+                    "_ultima_opcion_pagina": None,
+                    "_ultima_opcion_y1": None,
+                    "_bloques_relacion_por_pagina": {}
                 }
             elif pregunta_actual is not None:
                 if pregunta_actual["tipo"] == "relacionar":
-                    pregunta_actual["_bloques_relacion"].append(b)
+                    agregar_bloque_relacion(pregunta_actual, page, b)
                 else:
-                    if len(pregunta_actual["opciones"]) == 0 and pregunta_actual["_page_pregunta"] == page:
-                        img_url = extraer_imagen_entre(
-                            page,
-                            pregunta_actual["_y_fin_pregunta"],
-                            y0,
-                            id_banco,
-                            len(preguntas) + 1
-                        )
-                        pregunta_actual["imagen"] = img_url
+                    if len(pregunta_actual["opciones"]) == 0:
+                        numero_pagina_inicio = pregunta_actual["_page_inicio_pregunta"].number
+                        if isinstance(numero_pagina_inicio, int) and isinstance(numero_pagina_actual, int):
+                            for numero_pagina in range(numero_pagina_inicio, numero_pagina_actual + 1):
+                                pagina_imagen = doc[numero_pagina]
+                                imagenes = imagenes_por_pagina.get(numero_pagina)
+                                if imagenes is None:
+                                    imagenes = pagina_imagen.get_image_info(xrefs=True)
+                                    imagenes_por_pagina[numero_pagina] = imagenes
+                                y_inicio = (
+                                    pregunta_actual["_y_inicio_pregunta"]
+                                    if numero_pagina == numero_pagina_inicio
+                                    else 0
+                                )
+                                y_fin = y0 if numero_pagina == numero_pagina_actual else pagina_imagen.rect.height
+                                pregunta_actual["imagen"] = extraer_imagen_entre(
+                                    pagina_imagen,
+                                    y_inicio,
+                                    y_fin,
+                                    id_banco,
+                                    len(preguntas) + 1,
+                                    imagenes,
+                                )
+                                if pregunta_actual["imagen"]:
+                                    break
 
-                    oscuros = analizar_marcador(page, y0, y1, x0)
+                    if pixmap_marcadores is None:
+                        pixmap_marcadores = page.get_pixmap(colorspace=fitz.csGRAY, alpha=False)
+                    oscuros = analizar_marcador(page, y0, y1, x0, pixmap_marcadores)
                     pregunta_actual["opciones"].append(texto_limpio)
                     pregunta_actual["_scores"].append(oscuros)
+                    pregunta_actual["_ultima_opcion_pagina"] = page.number
+                    pregunta_actual["_ultima_opcion_y1"] = y1
 
     if pregunta_actual:
         if pregunta_actual["tipo"] == "relacionar":
-            rel = extraer_relacion_columnas(
-                pregunta_actual["_page_pregunta"],
-                pregunta_actual["_y_fin_pregunta"],
-                800,
-                pregunta_actual["_bloques_relacion"]
-            )
-            pregunta_actual["relacion"] = rel
-            for k in ["_scores", "_y_fin_pregunta", "_page_pregunta", "_bloques_relacion"]:
-                pregunta_actual.pop(k, None)
-        cerrar_pregunta(pregunta_actual, preguntas)
+            preparar_pregunta_relacion(pregunta_actual)
+        cerrar_pregunta(pregunta_actual, preguntas, id_banco)
 
     categoria, orden_num, etiqueta_semestre = clasificar_por_ruta(ruta_pdf)
     
@@ -241,19 +622,50 @@ def procesar_pdf(ruta_pdf):
         "preguntas": preguntas
     }
 
-todos_los_bancos = []
-for raiz, _, archivos in os.walk(CARPETA_PDFS):
-    for archivo in sorted(archivos):
-        if archivo.lower().endswith(".pdf"):
-            ruta_completa = os.path.join(raiz, archivo)
-            banco = procesar_pdf(ruta_completa)
-            if banco["preguntas"]:
-                todos_los_bancos.append(banco)
-                print(f"✔ [{banco['categoria']} | {banco['semestre']}] {banco['titulo']} ({len(banco['preguntas'])} preg.)")
+def main():
+    os.makedirs(CARPETA_PDFS, exist_ok=True)
+    os.makedirs(CARPETA_IMAGENES, exist_ok=True)
+    os.makedirs(os.path.dirname(ARCHIVO_MAESTRO_WEB), exist_ok=True)
 
-todos_los_bancos.sort(key=lambda x: (x["orden"], x["titulo"]))
+    rutas_pdfs = []
+    for raiz, _, archivos in os.walk(CARPETA_PDFS):
+        rutas_pdfs.extend(
+            os.path.join(raiz, archivo)
+            for archivo in sorted(archivos)
+            if archivo.lower().endswith(".pdf")
+        )
 
-with open(ARCHIVO_MAESTRO_WEB, "w", encoding="utf-8") as f:
-    json.dump(todos_los_bancos, f, ensure_ascii=False, indent=2)
+    if not rutas_pdfs:
+        raise SystemExit(f"No se encontraron PDF en {CARPETA_PDFS}; no se modificó {ARCHIVO_MAESTRO_WEB}.")
 
-print(f"\n🚀 ¡Listo! {len(todos_los_bancos)} simuladores sincronizados en {ARCHIVO_MAESTRO_WEB}")
+    todos_los_bancos = []
+    for ruta_pdf in rutas_pdfs:
+        banco = procesar_pdf(ruta_pdf)
+        if not banco["preguntas"]:
+            raise SystemExit(f"El PDF no produjo preguntas: {ruta_pdf}; no se modificó {ARCHIVO_MAESTRO_WEB}.")
+        todos_los_bancos.append(banco)
+        print(f"✔ [{banco['categoria']} | {banco['semestre']}] {banco['titulo']} ({len(banco['preguntas'])} preg.)")
+
+    todos_los_bancos.sort(key=lambda x: (x["orden"], x["titulo"]))
+    ruta_temporal = None
+    try:
+        with tempfile.NamedTemporaryFile(
+            mode="w",
+            encoding="utf-8",
+            dir=os.path.dirname(ARCHIVO_MAESTRO_WEB),
+            prefix=".bancos-",
+            suffix=".tmp",
+            delete=False
+        ) as archivo:
+            ruta_temporal = archivo.name
+            json.dump(todos_los_bancos, archivo, ensure_ascii=False, indent=2)
+        os.replace(ruta_temporal, ARCHIVO_MAESTRO_WEB)
+    finally:
+        if ruta_temporal and os.path.exists(ruta_temporal):
+            os.remove(ruta_temporal)
+
+    print(f"\n🚀 ¡Listo! {len(todos_los_bancos)} simuladores sincronizados en {ARCHIVO_MAESTRO_WEB}")
+
+
+if __name__ == "__main__":
+    main()
