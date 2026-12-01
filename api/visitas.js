@@ -12,16 +12,17 @@ const jsonResponse = (body, status = 200) =>
 export async function POST() {
   const workspace = process.env.COUNTERAPI_WORKSPACE;
   const accessToken = process.env.COUNTERAPI_API_KEY;
+  const counterSlug = process.env.COUNTERAPI_COUNTER_SLUG;
 
-  if (!workspace || !accessToken) {
+  if (!workspace || !accessToken || !counterSlug) {
     return jsonResponse({
-      error: 'Configura COUNTERAPI_WORKSPACE y COUNTERAPI_API_KEY en las variables Production de Vercel.'
+      error: 'Configura COUNTERAPI_WORKSPACE, COUNTERAPI_API_KEY y COUNTERAPI_COUNTER_SLUG en las variables Production de Vercel.'
     }, 503);
   }
 
   try {
     const response = await fetch(
-      `https://api.counterapi.dev/v2/${encodeURIComponent(workspace)}/visitas/up`,
+      `https://api.counterapi.dev/v2/${encodeURIComponent(workspace)}/${encodeURIComponent(counterSlug)}/up`,
       {
         headers: { Authorization: `Bearer ${accessToken}` },
         cache: 'no-store'

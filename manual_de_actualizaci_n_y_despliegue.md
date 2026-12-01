@@ -249,14 +249,16 @@ Los 66 enlaces públicos se mantienen en `src/data/daypo.json`. Cada elemento us
 ### Configurar el contador global de visitas
 El total se registra en un contador público de CounterAPI v2. La función `api/visitas.js` incrementa el contador al cargar la aplicación y devuelve el total; la clave API se conserva en el servidor y no se incluye en el JavaScript del navegador. La cifra se ve en Inicio y en el panel `cofe.exe` de la barra lateral.
 
-1. Crea una cuenta y un contador público llamado `visitas` en CounterAPI. Copia el nombre de tu workspace y genera una clave API desde el panel de CounterAPI.
-2. En Vercel, abre **Settings → Environment Variables** y agrega `COUNTERAPI_WORKSPACE` con el nombre del workspace y `COUNTERAPI_API_KEY` como **Secret**, ambos para **Production**. La clave API es obligatoria para CounterAPI v2; no la compartas por chat ni la pongas en archivos del frontend.
-3. Publica el código que contiene `api/visitas.js` y espera a que el despliegue de Production quede **Ready**. Si las variables se cambiaron después del despliegue, vuelve a desplegar para aplicarlas.
-4. Para probar en local, usa `npx vercel dev` con las mismas variables; `npm run dev` no ejecuta las rutas de `api/` y por tanto no puede mostrar un total real.
+1. Regístrate o inicia sesión en CounterAPI. En el panel, abre **Espacios de trabajo** y selecciona el workspace existente o crea uno solo si la lista está vacía. En la tabla, usa el valor de **Nombre del espacio de trabajo** (o el identificador/slug que aparezca al abrir sus detalles); no confundas ese dato con el nombre que aparece en la columna **Equipo**.
+2. Abre **Contadores** y comprueba si ya existe un contador público llamado `visitas` en ese workspace. Si aparece el contador inicial `First Counter`, puedes cambiar su **Counter Name** a `visitas`, pero conserva el **Slug** que CounterAPI asignó automáticamente (el slug `visitas` puede estar ocupado). Copia ese slug. Si creas un contador nuevo, usa el nombre `visitas` y copia el slug que genere CounterAPI.
+3. En **Tokens de API**, genera una clave API y cópiala para configurarla en Vercel. No la compartas por chat ni la guardes en archivos del frontend.
+4. En Vercel, abre **Settings → Environment Variables** y agrega `COUNTERAPI_WORKSPACE` con el identificador del workspace, `COUNTERAPI_COUNTER_SLUG` con el slug copiado del contador y `COUNTERAPI_API_KEY` con la clave generada. Selecciona **Secret** para la clave y **Production** para las tres variables.
+5. Espera a que el despliegue de Production quede **Ready**. Si agregaste o cambiaste variables después del despliegue, vuelve a desplegar para aplicarlas.
+6. Para probar en local, usa `npx vercel dev` con las mismas variables; `npm run dev` no ejecuta las rutas de `api/` y por tanto no puede mostrar un total real.
 
 El número representa cargas de la aplicación de todos los dispositivos, no personas únicas verificadas. Recargas repetidas y visitas automatizadas también pueden incrementar el total; CounterAPI puede tardar un breve tiempo en reflejar un incremento.
 
-Si la página muestra que el contador requiere configuración o `/api/visitas` devuelve **503**, comprueba que las variables se llamen exactamente `COUNTERAPI_WORKSPACE` y `COUNTERAPI_API_KEY`, que ambas estén guardadas en el proyecto correcto y que el entorno incluya **Production**. Después crea un nuevo despliegue para aplicar los valores. No publiques la clave API en el repositorio ni la compartas por chat.
+Si la página muestra que el contador requiere configuración o `/api/visitas` devuelve **503**, comprueba que las variables se llamen exactamente `COUNTERAPI_WORKSPACE`, `COUNTERAPI_API_KEY` y `COUNTERAPI_COUNTER_SLUG`, que estén guardadas en el proyecto correcto y que el entorno incluya **Production**. Después crea un nuevo despliegue para aplicar los valores. No publiques la clave API en el repositorio ni la compartas por chat.
 
 ### Comandos Estándar de Publicación
 Ejecutar en la terminal integrada de Visual Studio Code (`Ctrl + ñ`):
