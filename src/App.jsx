@@ -2,9 +2,10 @@ import { useState, useEffect, useMemo, useRef } from 'react';
 import { 
   LayoutDashboard, LayoutGrid, List, MoreHorizontal, Settings2, Link2, BookOpen, Search, Clock,
   CheckCircle2, XCircle, RotateCcw, Upload, Play, ChevronRight, CheckSquare, 
-  Home, User, Briefcase, Share2, Moon, Sun, MapPin, X, FileText, ArrowRight
+  Home, User, Briefcase, Share2, Moon, Sun, MapPin, X, FileText, ArrowRight, ArrowLeft, ExternalLink, Eye
 } from 'lucide-react';
 import bancosGenerados from './data/bancos.json';
+import enlacesDaypo from './data/daypo.json';
 
 const SIMULADORES_INICIALES = [
   {
@@ -39,6 +40,17 @@ const seleccionarPreguntasAleatorias = (preguntas, cantidad) => {
   }
   return mezcladas.slice(0, cantidad);
 };
+
+const obtenerNivelAcademico = (simulador) => {
+  if (simulador.categoria !== 'UNEMI') return -1;
+  const semestre = String(simulador.semestre || '');
+  if (semestre.toLowerCase().includes('complexivo')) return 10;
+  const numero = semestre.match(/\d+/)?.[0];
+  if (numero) return Number(numero);
+  return semestre.toLowerCase().includes('proped') ? 0 : -1;
+};
+
+const compararPorSemestreDescendente = (a, b) => obtenerNivelAcademico(b) - obtenerNivelAcademico(a);
 
 const PREGUNTAS_DESTACADAS_INICIO = [
   { simuladorId: 'deontolog-a-cofe', indicePregunta: 28, texto: '¿Qué estudia la ética informática?' },
@@ -89,34 +101,79 @@ export default function App() {
   const [fotoPerfilArchivo, setFotoPerfilArchivo] = useState(null);
   const [fotoPerfilVistaPrevia, setFotoPerfilVistaPrevia] = useState('');
   const fotoPerfilVistaPreviaRef = useRef('');
+  const visitaRegistradaRef = useRef(false);
   const [contrasenaFotoPerfil, setContrasenaFotoPerfil] = useState('');
   const [editorFotoPerfilAbierto, setEditorFotoPerfilAbierto] = useState(false);
   const [subiendoFotoPerfil, setSubiendoFotoPerfil] = useState(false);
   const [errorFotoPerfil, setErrorFotoPerfil] = useState('');
   const [errorCargaFotoPerfil, setErrorCargaFotoPerfil] = useState('');
   const [mensajeFotoPerfil, setMensajeFotoPerfil] = useState('');
+  const [busquedaDaypo, setBusquedaDaypo] = useState('');
+  const [filtroGrupoDaypo, setFiltroGrupoDaypo] = useState('TODOS');
+  const [visitas, setVisitas] = useState(null);
+  const [errorContadorVisitas, setErrorContadorVisitas] = useState('');
 
-  // Semestres disponibles ordenados cronológicamente
+  const gruposDaypo = [...new Set(enlacesDaypo.map((enlace) => enlace.grupo))];
+  const consultaDaypo = busquedaDaypo.trim().normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('es');
+  const enlacesDaypoFiltrados = enlacesDaypo.filter((enlace) => {
+    const texto = `${enlace.materia} ${enlace.categoria} ${enlace.grupo}`
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLocaleLowerCase('es');
+    return (filtroGrupoDaypo === 'TODOS' || enlace.grupo === filtroGrupoDaypo)
+      && texto.includes(consultaDaypo);
+  });
+
+  // Semestres disponibles de mayor a menor, con los bancos militares al final.
   const semestresDisponibles = Array.from(
-  new Map(
-    simuladores
-      .filter((s) => (filtroCategoria === 'TODOS' || s.categoria === filtroCategoria) && s.semestre)
-      .slice()
-      .sort((a, b) => (a.orden ?? 99) - (b.orden ?? 99))
-      .map((s) => [s.semestre, s.semestre])
-  ).values()
-);
+    new Map(
+      simuladores
+        .filter((s) => (filtroCategoria === 'TODOS' || s.categoria === filtroCategoria) && s.semestre)
+        .slice()
+        .sort(compararPorSemestreDescendente)
+        .map((s) => [s.semestre, s.semestre])
+    ).values()
+  );
   const preguntasDestacadas = useMemo(
-    () => PREGUNTAS_DESTACADAS_INICIO.flatMap(({ simuladorId, indicePregunta, texto }) => {
-      const simulador = simuladores.find((sim) => sim.id === simuladorId);
-      if (!simulador || !Array.isArray(simulador.preguntas) || indicePregunta >= simulador.preguntas.length) return [];
-      return [{ simulador, indice: indicePregunta, texto }];
-    }),
+    () => {
+      return PREGUNTAS_DESTACADAS_INICIO.flatMap(({ simuladorId, indicePregunta, texto }) => {
+        const simulador = simuladores.find((sim) => sim.id === simuladorId);
+        if (!simulador || !Array.isArray(simulador.preguntas) || indicePregunta >= simulador.preguntas.length) return [];
+        return [{ simulador, indice: indicePregunta, texto }];
+      });
+    },
     [simuladores]
   );
-    const preguntaDestacada = preguntasDestacadas.length > 0
-      ? preguntasDestacadas[indicePreguntaDestacada % preguntasDestacadas.length]
-      : null;
+  const preguntaDestacada = preguntasDestacadas.length > 0
+    ? preguntasDestacadas[indicePreguntaDestacada % preguntasDestacadas.length]
+    : null;
+
+  useEffect(() => {
+    if (visitaRegistradaRef.current) return;
+    visitaRegistradaRef.current = true;
+
+    const registrarVisita = async () => {
+      try {
+        const response = await fetch('/api/visitas', { method: 'POST' });
+        const contentType = response.headers.get('content-type') ?? '';
+        if (!contentType.includes('application/json')) {
+          throw new Error('El contador se activa en la web desplegada con Vercel, no con npm run dev.');
+        }
+
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || 'No se pudo actualizar el contador de visitas.');
+        if (!Number.isSafeInteger(data.visitas) || data.visitas < 0) {
+          throw new Error('El contador de visitas devolvió un valor inválido.');
+        }
+        setVisitas(data.visitas);
+      } catch (error) {
+        console.error('No se pudo actualizar el contador global de visitas:', error);
+        setErrorContadorVisitas(error instanceof Error ? error.message : 'No se pudo cargar el contador global.');
+      }
+    };
+
+    void registrarVisita();
+  }, []);
 
   useEffect(() => {
     if (vista !== 'jugando' || !temporizadorActivo || finalizado || tiempoRestante <= 0) return;
@@ -354,7 +411,7 @@ export default function App() {
                             s.subtitulo.toLowerCase().includes(busqueda.toLowerCase());
       return coincideCat && coincideSemestre && coincideTexto;
     })
-    .sort((a, b) => (a.orden ?? 99) - (b.orden ?? 99));
+    .sort(compararPorSemestreDescendente);
 
   const coloresTarjeta = [
     'bg-white border border-[#D8E2EB] border-t-4 border-t-[#002B49] text-[#002B49]',
@@ -501,12 +558,12 @@ export default function App() {
             <button
               onClick={() => setVista('proyectos')}
               className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-full text-xs font-bold font-mono transition cursor-pointer ${
-                vista === 'proyectos'
+                vista === 'proyectos' || vista === 'daypo'
                   ? 'bg-[#002B49] text-white border border-[#FF6B00]'
                   : modoOscuro ? 'hover:bg-zinc-800 text-zinc-300' : 'hover:bg-zinc-200/70 text-zinc-800'
               }`}
             >
-              <Briefcase size={16} className={vista === 'proyectos' ? 'text-[#FF6B00]' : ''} /> Proyectos
+              <Briefcase size={16} className={vista === 'proyectos' || vista === 'daypo' ? 'text-[#FF6B00]' : ''} /> Proyectos
             </button>
             <button
               onClick={() => setVista('sobre-mi')}
@@ -542,6 +599,18 @@ export default function App() {
                 <span className="flex-1 border-b border-dotted border-zinc-400"></span>
                 <span className="text-zinc-800 font-bold">2026</span>
               </div>
+              <p
+                className="flex items-center gap-1 pt-2 text-[10px]"
+                aria-live="polite"
+                title={errorContadorVisitas || 'Visitas globales registradas en esta plataforma'}
+              >
+                <Eye size={12} />
+                <span className="font-bold">
+                  {visitas === null
+                    ? errorContadorVisitas ? 'contador no disponible' : 'cargando visitas...'
+                    : `${visitas.toLocaleString('es-EC')} visitas`}
+                </span>
+              </p>
               <p className="pt-2 text-zinc-950 font-bold">felix@cofe:~$ <span className="animate-pulse">▋</span></p>
             </div>
           </div>
@@ -671,6 +740,23 @@ export default function App() {
                   >
                     Ver proyectos <ArrowRight size={16} />
                   </button>
+                </div>
+                <div className="mt-4">
+                  <span
+                    className="inline-flex items-center gap-2 rounded-full border border-[#1E5378] bg-[#073759] px-4 py-2 font-mono text-xs font-bold text-white"
+                    aria-live="polite"
+                    title={errorContadorVisitas || 'Visitas globales registradas al cargar la plataforma'}
+                  >
+                    <Eye size={15} className="text-[#FF6B00]" />
+                    {visitas === null
+                      ? errorContadorVisitas ? 'Visitas no disponibles' : 'Cargando visitas...'
+                      : `${visitas.toLocaleString('es-EC')} ingresos a simuladores`}
+                  </span>
+                  {errorContadorVisitas && (
+                    <p className="mt-2 max-w-xl text-xs leading-relaxed text-[#D0E0EC]" role="status">
+                      El contador global requiere el sitio publicado en Vercel y sus variables de CounterAPI configuradas.
+                    </p>
+                  )}
                 </div>
               </div>
               <div className="relative flex min-h-64 items-center justify-center overflow-hidden rounded-2xl border border-white/80 bg-[#002B49] p-2 lg:min-h-[28rem]">
@@ -1023,6 +1109,161 @@ export default function App() {
           </div>
         )}
 
+        {vista === 'proyectos' && (
+          <section className="space-y-5">
+            <header className="rounded-3xl border border-[#1E5378] bg-[#002B49] p-6 text-white shadow-lg md:p-8">
+              <span className="inline-flex rounded-full border border-[#1E5378] bg-[#073759] px-3 py-1 font-mono text-[10px] font-bold uppercase tracking-wide text-[#DCEAF5]">
+                // Portafolio de ingeniería
+              </span>
+              <h1 className="mt-4 text-3xl font-black uppercase tracking-tight md:text-5xl">
+                Proyectos y recursos
+              </h1>
+              <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[#D0E0EC]">
+                Recursos académicos y proyectos organizados para encontrar y abrir cada material fácilmente.
+              </p>
+            </header>
+
+            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+              <article className="flex min-h-64 flex-col justify-between rounded-3xl border border-[#D8E2EB] border-t-4 border-t-[#FF6B00] bg-white p-6 shadow-sm transition hover:-translate-y-0.5 hover:shadow-lg">
+                <div>
+                  <span className="inline-flex rounded-full bg-[#FFF1E6] px-3 py-1 font-mono text-[10px] font-bold uppercase text-[#7A3500]">
+                    Directorio académico
+                  </span>
+                  <h2 className="mt-4 text-2xl font-black uppercase tracking-tight text-[#002B49]">
+                    Daypo COFE <span className="text-[#FF6B00]">({enlacesDaypo.length})</span>
+                  </h2>
+                  <p className="mt-2 text-sm leading-relaxed text-[#3B6988]">
+                    Tests ordenados por semestre y categoría, con buscador para abrir cada cuestionario en Daypo.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setVista('daypo')}
+                  className="mt-6 inline-flex items-center justify-center gap-2 rounded-xl bg-[#002B49] px-4 py-3 text-sm font-bold text-white transition hover:bg-[#073759] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF6B00]"
+                >
+                  Abrir Daypo COFE <ArrowRight size={16} />
+                </button>
+              </article>
+            </div>
+          </section>
+        )}
+
+        {vista === 'daypo' && (
+          <section className="space-y-5">
+            <header className="rounded-3xl border border-[#1E5378] bg-[#002B49] p-6 text-white shadow-lg md:p-8">
+              <button
+                type="button"
+                onClick={() => setVista('proyectos')}
+                className="mb-5 inline-flex items-center gap-2 rounded-full border border-[#1E5378] bg-[#073759] px-4 py-2 text-xs font-bold text-white transition hover:border-[#FF6B00]"
+              >
+                <ArrowLeft size={14} /> Volver a Proyectos
+              </button>
+              <span className="inline-flex rounded-full border border-[#1E5378] bg-[#073759] px-3 py-1 font-mono text-[10px] font-bold uppercase tracking-wide text-[#DCEAF5]">
+                // Directorio académico externo
+              </span>
+              <h1 className="mt-4 text-3xl font-black uppercase tracking-tight md:text-5xl">
+                Daypo COFE <span className="text-[#FF6B00]">({enlacesDaypo.length})</span>
+              </h1>
+              <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[#D0E0EC]">
+                Busca por materia, semestre o categoría y abre el test exacto en Daypo.
+              </p>
+            </header>
+
+            <section className="space-y-5 rounded-3xl border border-[#D8E2EB] bg-[#F4F7FA] p-4 md:p-6">
+            <div className="grid gap-3 rounded-2xl border border-[#D8E2EB] bg-white p-4 shadow-sm md:grid-cols-[1fr_auto]">
+              <label className="relative block">
+                <span className="sr-only">Buscar tests de Daypo</span>
+                <Search className="absolute left-3 top-2.5 text-zinc-500" size={17} />
+                <input
+                  type="search"
+                  placeholder="Buscar por materia, semestre o categoría..."
+                  value={busquedaDaypo}
+                  onChange={(event) => setBusquedaDaypo(event.target.value)}
+                  className="w-full rounded-xl border-2 border-zinc-900 bg-[#f6f6f4] py-2 pl-9 pr-4 text-xs font-mono font-bold text-zinc-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6B00]"
+                />
+              </label>
+              <label className="flex items-center gap-2 rounded-xl border-2 border-zinc-900 bg-[#fafaf8] px-3 py-2">
+                <span className="shrink-0 font-mono text-[10px] font-bold uppercase text-zinc-500">Grupo:</span>
+                <select
+                  value={filtroGrupoDaypo}
+                  onChange={(event) => setFiltroGrupoDaypo(event.target.value)}
+                  className="min-w-0 bg-transparent text-xs font-bold font-mono text-zinc-900 focus:outline-none"
+                >
+                  <option value="TODOS">Todos</option>
+                  {gruposDaypo.map((grupo) => <option key={grupo} value={grupo}>{grupo}</option>)}
+                </select>
+              </label>
+            </div>
+
+            <div className="flex items-center justify-between gap-3">
+              <h2 className="font-mono text-sm font-black uppercase tracking-tight">
+                Tests disponibles ({enlacesDaypoFiltrados.length})
+              </h2>
+              {(busquedaDaypo || filtroGrupoDaypo !== 'TODOS') && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setBusquedaDaypo('');
+                    setFiltroGrupoDaypo('TODOS');
+                  }}
+                  className="text-xs font-mono font-bold text-[#3B6988] underline hover:text-[#002B49]"
+                >
+                  Limpiar filtros
+                </button>
+              )}
+            </div>
+
+            {enlacesDaypoFiltrados.length > 0 ? (
+              <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                {enlacesDaypoFiltrados.map((enlace) => (
+                  <article
+                    key={enlace.id}
+                    className="flex min-h-48 flex-col justify-between rounded-2xl border border-[#D8E2EB] border-t-4 border-t-[#FF6B00] bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
+                  >
+                    <div>
+                      <div className="flex flex-wrap gap-2">
+                        <span className="rounded-full bg-[#EAF2F8] px-2.5 py-1 font-mono text-[10px] font-bold uppercase text-[#002B49]">
+                          {enlace.categoria}
+                        </span>
+                        <span className="rounded-full bg-[#FFF1E6] px-2.5 py-1 font-mono text-[10px] font-bold uppercase text-[#7A3500]">
+                          {enlace.grupo}
+                        </span>
+                      </div>
+                      <h3 className="mt-4 text-base font-black uppercase leading-snug text-[#002B49]">
+                        {enlace.materia}
+                      </h3>
+                    </div>
+                    <a
+                      href={enlace.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="mt-5 inline-flex items-center justify-center gap-2 rounded-xl bg-[#002B49] px-4 py-2.5 text-xs font-bold text-white transition hover:bg-[#073759] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF6B00]"
+                    >
+                      Abrir en Daypo <ExternalLink size={14} />
+                    </a>
+                  </article>
+                ))}
+              </div>
+            ) : (
+              <div className="rounded-2xl border border-dashed border-[#8AA7BB] bg-white p-8 text-center">
+                <Search size={24} className="mx-auto text-[#3B6988]" />
+                <p className="mt-3 font-bold text-[#002B49]">No encontramos tests con esos filtros.</p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setBusquedaDaypo('');
+                    setFiltroGrupoDaypo('TODOS');
+                  }}
+                  className="mt-3 rounded-xl bg-[#002B49] px-4 py-2 text-xs font-bold text-white hover:bg-[#073759]"
+                >
+                  Ver los 66 tests
+                </button>
+              </div>
+            )}
+            </section>
+          </section>
+        )}
+
         {/* VISTA: DASHBOARD */}
         {vista === 'dashboard' && (
           <div className="space-y-6 text-zinc-900">
@@ -1143,51 +1384,42 @@ export default function App() {
           </section>
         )}
 
-        {/* VISTA: PROYECTOS */}
-        {vista === 'proyectos' && (
-          <div className="bg-white text-zinc-900 border-4 border-zinc-900 rounded-3xl p-6 shadow-[5px_5px_0px_#18181b] space-y-3">
-            <p className="text-xs font-mono text-zinc-500 font-bold uppercase">PORTAFOLIO DE INGENIERÍA</p>
-            <h1 className="text-3xl font-black">PROYECTOS DE DESARROLLO</h1>
-            <p className="text-sm text-zinc-600">Sección lista para publicar tus aplicaciones web, automatizaciones en Python y sistemas desarrollados durante la carrera.</p>
-          </div>
-        )}
-
         {/* VISTA: SOBRE MÍ */}
         {vista === 'sobre-mi' && (
-          <article className="overflow-hidden rounded-[2rem] border border-zinc-900 bg-white text-zinc-950 shadow-[5px_5px_0px_#18181b]">
-            <header className="px-5 pt-6 sm:px-8 md:px-10 md:pt-8">
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-900 pb-3 font-mono text-[10px] font-bold uppercase tracking-wider text-zinc-600">
+          <article className="overflow-hidden rounded-[2rem] border-2 border-[#002B49] bg-[#F4F7FA] text-[#002B49] shadow-[6px_6px_0px_#002B49]">
+            <header className="bg-[#002B49] px-5 pt-6 text-white sm:px-8 md:px-10 md:pt-8">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#5293B8] pb-3 font-mono text-[10px] font-bold uppercase tracking-wider text-[#DCEAF5]">
                 <span>COFE · PERFIL PROFESIONAL</span>
                 <span>ECUADOR · 2026</span>
                 <span>PORTAFOLIO</span>
               </div>
               <div className="flex justify-center py-4">
-                <h1 className="inline-block max-w-full border border-zinc-900 px-4 py-2 text-center text-[clamp(1.75rem,4.5vw,4.5rem)] font-black uppercase leading-[0.95] tracking-[-0.05em] transition duration-300 hover:-translate-y-1 hover:border-[#FF6B00] hover:bg-[#FFF7F0] hover:shadow-[5px_5px_0px_#FF6B00] sm:px-7">
+                <h1 className="inline-block max-w-full border-2 border-white bg-white px-4 py-2 text-center text-[clamp(1.75rem,4.5vw,4.5rem)] font-black uppercase leading-[0.95] tracking-[-0.05em] text-[#002B49] transition duration-300 hover:-translate-y-1 hover:border-[#FF6B00] hover:bg-[#FF6B00] hover:shadow-[5px_5px_0px_#FF6B00] sm:px-7">
                   FÉLIX COQUE
                 </h1>
               </div>
-              <div className="flex flex-wrap items-center justify-between gap-3 border-y border-zinc-900 py-3">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-y border-[#5293B8] py-3">
                 <p className="text-sm font-bold md:text-base">Estudiante de Ingeniería en Tecnologías de la Información</p>
                 <div className="flex flex-wrap gap-2 font-mono text-[10px] font-bold uppercase">
                   {['Backend', 'Datos', 'Automatización'].map((area) => (
-                    <span key={area} className="rounded-full border border-zinc-900 px-3 py-1">{area}</span>
+                    <span key={area} className="rounded-full border border-[#8BB5D0] bg-[#073759] px-3 py-1 text-white transition hover:border-[#FF6B00] hover:bg-[#FF6B00] hover:text-[#002B49]">{area}</span>
                   ))}
                 </div>
               </div>
             </header>
 
-            <section className="grid gap-7 px-5 py-7 sm:px-8 md:grid-cols-[1fr_0.72fr] md:items-center md:px-10 md:py-9">
-              <div>
-                <span className="inline-flex rounded-full border border-zinc-900 px-3 py-1 font-mono text-[10px] font-bold uppercase">// Sobre mí</span>
-                <h2 className="mt-4 max-w-3xl text-3xl font-black uppercase leading-[0.98] tracking-tight sm:text-4xl lg:text-4xl">
+            <section className="grid gap-7 bg-[#EAF2F8] px-5 py-7 sm:px-8 md:grid-cols-[1fr_0.72fr] md:items-center md:px-10 md:py-9">
+              <div className="rounded-2xl border border-[#B8CCD9] bg-white p-5 shadow-sm transition duration-300 hover:-translate-y-1 hover:border-[#FF6B00] hover:shadow-lg sm:p-6">
+                <span className="inline-flex rounded-full border border-[#3B6988] bg-[#DCEAF5] px-3 py-1 font-mono text-[10px] font-bold uppercase text-[#002B49]">// Sobre mí</span>
+                <h2 className="mt-4 max-w-3xl text-3xl font-black uppercase leading-[0.98] tracking-tight text-[#002B49] sm:text-4xl lg:text-4xl">
                   Solo venciéndote, vencerás.
                 </h2>
                 <div className="mt-4 flex flex-wrap gap-2 font-mono text-[10px] font-bold uppercase">
                   {['Perito informático', 'Ciberseguridad'].map((especialidad) => (
-                    <span key={especialidad} className="rounded-full border border-zinc-900 bg-[#DCEAF5] px-3 py-2">{especialidad}</span>
+                    <span key={especialidad} className="rounded-full border border-[#002B49] bg-[#002B49] px-3 py-2 text-white transition hover:-translate-y-0.5 hover:border-[#FF6B00] hover:bg-[#FF6B00] hover:text-[#002B49]">{especialidad}</span>
                   ))}
                 </div>
-                <p className="mt-4 max-w-2xl text-sm leading-7 text-zinc-700 md:text-base">
+                <p className="mt-4 max-w-2xl text-sm leading-7 text-[#21445C] md:text-base">
                   Soy estudiante de octavo semestre de Ingeniería en Tecnologías de la Información en la UNEMI. Integro mi experiencia y formación tecnológica para analizar retos, proteger la información y construir soluciones útiles. También soy creador del Sistema de simulación académica.
                 </p>
                 <div className="mt-5 flex flex-wrap gap-3">
@@ -1195,21 +1427,21 @@ export default function App() {
                     href="https://wa.me/593987755784?text=Hola%20Felix,%20vengo%20desde%20felixcoque.dev"
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-2 rounded-full bg-zinc-950 px-5 py-3 text-sm font-bold text-white transition hover:bg-zinc-700"
+                    className="inline-flex items-center gap-2 rounded-full bg-[#FF6B00] px-5 py-3 text-sm font-bold text-[#002B49] transition hover:-translate-y-0.5 hover:bg-[#E55F00] hover:shadow-md"
                   >
                     Conversemos <ArrowRight size={15} />
                   </a>
                   <button
                     onClick={() => setVista('proyectos')}
-                    className="inline-flex items-center gap-2 rounded-full border border-zinc-900 px-5 py-3 text-sm font-bold transition hover:bg-zinc-100"
+                    className="inline-flex items-center gap-2 rounded-full border border-[#3B6988] bg-[#EAF2F8] px-5 py-3 text-sm font-bold text-[#002B49] transition hover:-translate-y-0.5 hover:border-[#FF6B00] hover:bg-[#002B49] hover:text-white hover:shadow-md"
                   >
                     Ver proyectos <ArrowRight size={15} />
                   </button>
                 </div>
               </div>
 
-              <aside className="overflow-hidden rounded-[1.5rem] border border-zinc-900 bg-[#DCEAF5]">
-                <div className="flex min-h-52 items-center justify-center overflow-hidden border-b border-zinc-900 bg-[radial-gradient(circle_at_20%_20%,#fff_0,transparent_35%),linear-gradient(145deg,#dceaf5,#a8c7dc)] text-center">
+              <aside className="overflow-hidden rounded-[1.5rem] border border-[#002B49] bg-[#DCEAF5] shadow-sm transition duration-300 hover:-translate-y-1 hover:border-[#FF6B00] hover:shadow-lg">
+                <div className="flex min-h-52 items-center justify-center overflow-hidden border-b border-[#002B49] bg-[radial-gradient(circle_at_20%_20%,#fff_0,transparent_35%),linear-gradient(145deg,#dceaf5,#a8c7dc)] text-center">
                   {fotoPerfilVistaPrevia || fotoPerfilUrl ? (
                     <img
                       src={fotoPerfilVistaPrevia || fotoPerfilUrl}
@@ -1243,13 +1475,13 @@ export default function App() {
                       aria-expanded={editorFotoPerfilAbierto}
                       aria-controls="editor-foto-perfil"
                       disabled={subiendoFotoPerfil}
-                      className="rounded-full border border-zinc-900 px-3 py-2 text-xs font-bold transition hover:border-[#FF6B00] hover:bg-[#FFF7F0] disabled:cursor-wait disabled:opacity-60"
+                      className="rounded-full border border-[#002B49] bg-white px-3 py-2 text-xs font-bold text-[#002B49] transition hover:-translate-y-0.5 hover:border-[#FF6B00] hover:bg-[#FF6B00] disabled:cursor-wait disabled:opacity-60"
                     >
                       {editorFotoPerfilAbierto ? 'Cancelar' : 'Cambiar fotografía'}
                     </button>
                   </div>
                   {editorFotoPerfilAbierto && (
-                    <form id="editor-foto-perfil" onSubmit={handleActualizarFotoPerfil} className="space-y-3 rounded-xl border border-[#9BB5C7] bg-white p-3">
+                    <form id="editor-foto-perfil" onSubmit={handleActualizarFotoPerfil} className="space-y-3 rounded-xl border border-[#5293B8] bg-[#F4F7FA] p-3">
                       <label className="block text-xs font-bold">
                         Selecciona una imagen JPG, PNG o WebP (máximo 4 MB)
                         <input
@@ -1275,7 +1507,7 @@ export default function App() {
                             setErrorFotoPerfil('');
                             setMensajeFotoPerfil('');
                           }}
-                          className="mt-2 block w-full text-xs file:mr-3 file:rounded-full file:border-0 file:bg-[#DCEAF5] file:px-3 file:py-2 file:font-bold"
+                          className="mt-2 block w-full text-xs file:mr-3 file:rounded-full file:border-0 file:bg-[#002B49] file:px-3 file:py-2 file:font-bold file:text-white"
                         />
                       </label>
                       <label className="block text-xs font-bold">
@@ -1287,13 +1519,13 @@ export default function App() {
                           disabled={subiendoFotoPerfil}
                           value={contrasenaFotoPerfil}
                           onChange={(event) => setContrasenaFotoPerfil(event.target.value)}
-                          className="mt-2 w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm font-normal"
+                          className="mt-2 w-full rounded-lg border border-[#9BB5C7] px-3 py-2 text-sm font-normal focus:border-[#FF6B00] focus:outline-none focus:ring-2 focus:ring-[#FF6B00]/30"
                         />
                       </label>
                       <button
                         type="submit"
                         disabled={subiendoFotoPerfil}
-                        className="w-full rounded-full bg-zinc-950 px-4 py-2 text-xs font-bold text-white transition hover:bg-zinc-700 disabled:cursor-wait disabled:opacity-60"
+                        className="w-full rounded-full bg-[#002B49] px-4 py-2 text-xs font-bold text-white transition hover:-translate-y-0.5 hover:bg-[#073759] hover:shadow-md disabled:cursor-wait disabled:opacity-60"
                       >
                         {subiendoFotoPerfil ? 'Actualizando…' : 'Guardar y publicar foto'}
                       </button>
@@ -1304,19 +1536,19 @@ export default function App() {
                     <p role="alert" className="text-xs font-bold text-red-700">{errorCargaFotoPerfil}</p>
                   )}
                   {mensajeFotoPerfil && <p role="status" className="text-xs font-bold text-emerald-800">{mensajeFotoPerfil}</p>}
-                  <div className="border-t border-[#9BB5C7] pt-3">
+                  <div className="rounded-lg border-t border-[#9BB5C7] px-2 pt-3 transition hover:bg-white hover:shadow-sm">
                     <p className="font-mono text-[10px] font-bold uppercase text-[#3B6988]">Formación</p>
                     <p className="mt-1 text-sm font-bold">Ing. en Tecnologías de la Información</p>
                   </div>
-                  <div className="border-t border-[#9BB5C7] pt-3">
+                  <div className="rounded-lg border-t border-[#9BB5C7] px-2 pt-3 transition hover:bg-white hover:shadow-sm">
                     <p className="font-mono text-[10px] font-bold uppercase text-[#3B6988]">Semestre</p>
                     <p className="mt-1 text-sm font-bold">8.º · En curso</p>
                   </div>
-                  <div className="border-t border-[#9BB5C7] pt-3">
+                  <div className="rounded-lg border-t border-[#9BB5C7] px-2 pt-3 transition hover:bg-white hover:shadow-sm">
                     <p className="font-mono text-[10px] font-bold uppercase text-[#3B6988]">Enfoque</p>
                     <p className="mt-1 text-sm font-bold">Backend y datos</p>
                   </div>
-                  <div className="border-t border-[#9BB5C7] pt-3">
+                  <div className="rounded-lg border-t border-[#9BB5C7] px-2 pt-3 transition hover:bg-white hover:shadow-sm">
                     <p className="font-mono text-[10px] font-bold uppercase text-[#3B6988]">Ubicación</p>
                     <p className="mt-1 text-sm font-bold">Ecuador</p>
                   </div>
@@ -1324,38 +1556,38 @@ export default function App() {
               </aside>
             </section>
 
-            <section className="border-t border-zinc-900 px-5 py-7 sm:px-8 md:px-10">
+            <section className="border-t border-[#9BB5C7] bg-white px-5 py-7 sm:px-8 md:px-10">
               <div className="mb-5 flex items-center gap-3">
-                <span className="rounded-full bg-zinc-950 px-3 py-1 font-mono text-xs font-black text-white">01</span>
+                <span className="rounded-full border border-[#FF6B00] bg-[#002B49] px-3 py-1 font-mono text-xs font-black text-white">01</span>
                 <h2 className="text-2xl font-black uppercase tracking-tight sm:text-3xl">Formación actual</h2>
               </div>
               <div className="grid gap-6 md:grid-cols-2 md:items-center">
-                <div>
+                <div className="rounded-2xl border border-[#B8CCD9] bg-[#EAF2F8] p-5 transition duration-300 hover:-translate-y-1 hover:border-[#FF6B00] hover:shadow-lg">
                   <h3 className="text-2xl font-black uppercase leading-none">Ingeniería en Tecnologías de la Información</h3>
                   <div className="mt-3 flex items-center justify-between gap-3 text-sm font-bold">
                     <span>Universidad Estatal de Milagro · UNEMI</span>
-                    <span className="shrink-0 rounded-full border border-emerald-700 bg-emerald-100 px-3 py-1 text-xs text-emerald-900">En curso</span>
+                    <span className="shrink-0 rounded-full border border-[#3B6988] bg-white px-3 py-1 text-xs text-[#002B49]">En curso</span>
                   </div>
-                  <p className="mt-2 text-sm text-zinc-600">Octavo semestre</p>
+                  <p className="mt-2 text-sm text-[#3B6988]">Octavo semestre</p>
                 </div>
-                <blockquote className="border-l-2 border-zinc-900 pl-5 text-2xl font-black uppercase leading-tight">
-                  <span className="text-[#4F46A5]">Liderar</span>, innovar e investigar para transformar ideas en soluciones.
+                <blockquote className="rounded-2xl border-l-4 border-[#FF6B00] bg-[#F4F7FA] p-5 text-2xl font-black uppercase leading-tight text-[#002B49] transition duration-300 hover:-translate-y-1 hover:shadow-lg">
+                  <span className="text-[#FF6B00]">Liderar</span>, innovar e investigar para transformar ideas en soluciones.
                   <div className="mt-4 flex flex-wrap gap-2 text-xs normal-case">
                     {['Liderar', 'Innovar', 'Investigar'].map((valor) => (
-                      <span key={valor} className="rounded-full border border-zinc-900 px-3 py-2 font-bold">{valor}</span>
+                      <span key={valor} className="rounded-full border border-[#3B6988] bg-white px-3 py-2 font-bold text-[#002B49] transition hover:border-[#FF6B00] hover:bg-[#002B49] hover:text-white">{valor}</span>
                     ))}
                   </div>
                 </blockquote>
               </div>
             </section>
 
-            <section className="border-t border-zinc-900 px-5 py-7 sm:px-8 md:px-10">
+            <section className="border-t border-[#9BB5C7] bg-[#EAF2F8] px-5 py-7 sm:px-8 md:px-10">
               <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
                 <div className="flex items-center gap-3">
-                  <span className="rounded-full bg-zinc-950 px-3 py-1 font-mono text-xs font-black text-white">02</span>
+                  <span className="rounded-full border border-[#FF6B00] bg-[#002B49] px-3 py-1 font-mono text-xs font-black text-white">02</span>
                   <h2 className="text-2xl font-black uppercase tracking-tight sm:text-3xl">Áreas de interés</h2>
                 </div>
-                <p className="max-w-xs text-sm text-zinc-600 md:text-right">Temas en los que me enfoco y quiero seguir creciendo.</p>
+                <p className="max-w-xs text-sm text-[#3B6988] md:text-right">Temas en los que me enfoco y quiero seguir creciendo.</p>
               </div>
               <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 {[
@@ -1364,29 +1596,29 @@ export default function App() {
                   ['Automatización', 'Scripts y herramientas para optimizar tareas y procesos.'],
                   ['Inteligencia artificial', 'Exploración de aplicaciones y herramientas para nuevos proyectos.']
                 ].map(([area, descripcion], indice) => (
-                  <div key={area} className={`border-l-2 pl-4 ${indice ? 'sm:border-zinc-300' : 'border-zinc-900'}`}>
-                    <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-zinc-900 bg-[#DCEAF5] font-mono text-xs font-black">
+                  <div key={area} className="rounded-2xl border border-[#B8CCD9] bg-white p-4 shadow-sm transition duration-300 hover:-translate-y-1 hover:border-[#FF6B00] hover:bg-[#FFF7F0] hover:shadow-lg">
+                    <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-[#3B6988] bg-[#DCEAF5] font-mono text-xs font-black text-[#002B49]">
                       0{indice + 1}
                     </span>
-                    <h3 className="mt-3 font-black uppercase">{area}</h3>
-                    <p className="mt-1 text-sm leading-6 text-zinc-600">{descripcion}</p>
+                    <h3 className="mt-3 font-black uppercase text-[#002B49]">{area}</h3>
+                    <p className="mt-1 text-sm leading-6 text-[#3B6988]">{descripcion}</p>
                   </div>
                 ))}
               </div>
             </section>
 
-            <section className="border-t border-zinc-900 px-5 py-7 sm:px-8 md:px-10">
+            <section className="border-t border-[#9BB5C7] bg-white px-5 py-7 sm:px-8 md:px-10">
               <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
                 <div className="flex items-center gap-3">
-                  <span className="rounded-full bg-zinc-950 px-3 py-1 font-mono text-xs font-black text-white">03</span>
+                  <span className="rounded-full border border-[#FF6B00] bg-[#002B49] px-3 py-1 font-mono text-xs font-black text-white">03</span>
                   <h2 className="text-2xl font-black uppercase tracking-tight sm:text-3xl">Competencias y herramientas técnicas</h2>
                 </div>
-                <p className="max-w-xs text-sm text-zinc-600 md:text-right">Tecnologías y herramientas de mi entorno de aprendizaje.</p>
+                <p className="max-w-xs text-sm text-[#3B6988] md:text-right">Tecnologías y herramientas de mi entorno de aprendizaje.</p>
               </div>
-              <ul className="grid overflow-hidden rounded-2xl border border-zinc-900 sm:grid-cols-2 lg:grid-cols-4">
-                {['Python', 'Django', 'PostgreSQL', 'SQL', 'JavaScript', 'HTML / CSS', 'Git / GitHub', 'Linux', 'n8n', 'Google Analytics', 'Visual Studio Code (VS Code)'].map((tecnologia, indice) => (
-                  <li key={tecnologia} className={`flex items-center gap-3 border-zinc-300 px-4 py-4 font-bold ${indice % 4 !== 0 ? 'lg:border-l' : ''} ${indice % 2 !== 0 ? 'sm:border-l' : ''} ${indice > 3 ? 'border-t' : ''}`}>
-                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#DCEAF5] font-mono text-[10px] font-black text-[#002B49]">
+              <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                {['Python', 'Django', 'PostgreSQL', 'SQL', 'JavaScript', 'HTML / CSS', 'Git / GitHub', 'Linux', 'n8n', 'Google Analytics', 'Visual Studio Code (VS Code)'].map((tecnologia) => (
+                  <li key={tecnologia} className="group flex items-center gap-3 rounded-xl border border-[#B8CCD9] bg-[#EAF2F8] px-4 py-4 font-bold text-[#002B49] shadow-sm transition duration-300 hover:-translate-y-1 hover:border-[#FF6B00] hover:bg-[#002B49] hover:text-white hover:shadow-lg">
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#DCEAF5] font-mono text-[10px] font-black text-[#002B49] transition group-hover:bg-[#FF6B00]">
                       {tecnologia.split(/[\s/]+/).map((parte) => parte[0]).join('').slice(0, 2)}
                     </span>
                     {tecnologia}
@@ -1395,15 +1627,15 @@ export default function App() {
               </ul>
             </section>
 
-            <section className="border-t border-zinc-900 px-5 py-7 sm:px-8 md:px-10">
+            <section className="border-t border-[#9BB5C7] bg-[#EAF2F8] px-5 py-7 sm:px-8 md:px-10">
               <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
                 <div className="flex items-center gap-3">
-                  <span className="rounded-full bg-zinc-950 px-3 py-1 font-mono text-xs font-black text-white">04</span>
+                  <span className="rounded-full border border-[#FF6B00] bg-[#002B49] px-3 py-1 font-mono text-xs font-black text-white">04</span>
                   <h2 className="text-2xl font-black uppercase tracking-tight sm:text-3xl">Formación complementaria</h2>
                 </div>
-                <p className="max-w-xs text-sm text-zinc-600 md:text-right">Cursos, seminarios y certificaciones completadas.</p>
+                <p className="max-w-xs text-sm text-[#3B6988] md:text-right">Cursos, seminarios y certificaciones completadas.</p>
               </div>
-              <ol className="grid gap-x-8 md:grid-cols-2">
+              <ol className="grid gap-3 md:grid-cols-2">
                 {[
                   ['Webinar: calidad de la educación en línea y satisfacción estudiantil', 'UNEMI · 8 de julio de 2026'],
                   ['X Congreso Latinoamericano de Ingeniería Mecánica (COLIM 2026)', 'Asistente · 25–27 de febrero de 2026'],
@@ -1413,35 +1645,35 @@ export default function App() {
                   ['Manejo de herramientas digitales', 'UNEMI · Seminario de 24 horas académicas · 2025'],
                   ['Herramientas digitales profesionales', 'UDEL · 125 horas · 5 créditos · 2024']
                 ].map(([certificado, detalle], indice) => (
-                  <li key={certificado} className="flex gap-3 border-t border-zinc-300 py-4">
-                    <span className="pt-0.5 font-mono text-xs font-black text-[#3B6988]">{String(indice + 1).padStart(2, '0')}</span>
+                  <li key={certificado} className="flex gap-3 rounded-2xl border border-[#B8CCD9] bg-white p-4 shadow-sm transition duration-300 hover:-translate-y-1 hover:border-[#FF6B00] hover:bg-[#FFF7F0] hover:shadow-lg">
+                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#002B49] font-mono text-xs font-black text-white">{String(indice + 1).padStart(2, '0')}</span>
                     <div>
-                      <h3 className="text-sm font-black leading-snug">{certificado}</h3>
-                      <p className="mt-1 text-xs leading-relaxed text-zinc-600">{detalle}</p>
+                      <h3 className="text-sm font-black leading-snug text-[#002B49]">{certificado}</h3>
+                      <p className="mt-1 text-xs leading-relaxed text-[#3B6988]">{detalle}</p>
                     </div>
                   </li>
                 ))}
               </ol>
             </section>
 
-            <section className="border-t border-zinc-900 px-5 py-7 sm:px-8 md:px-10">
+            <section className="border-t border-[#9BB5C7] bg-white px-5 py-7 sm:px-8 md:px-10">
               <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
                 <div className="flex items-center gap-3">
-                  <span className="rounded-full bg-zinc-950 px-3 py-1 font-mono text-xs font-black text-white">05</span>
+                  <span className="rounded-full border border-[#FF6B00] bg-[#002B49] px-3 py-1 font-mono text-xs font-black text-white">05</span>
                   <h2 className="text-2xl font-black uppercase tracking-tight sm:text-3xl">Trayectoria y formación profesional</h2>
                 </div>
-                <p className="max-w-xs text-sm text-zinc-600 md:text-right">Experiencia y cursos desarrollados en las Fuerzas Armadas.</p>
+                <p className="max-w-xs text-sm text-[#3B6988] md:text-right">Experiencia y cursos desarrollados en las Fuerzas Armadas.</p>
               </div>
               <div className="grid gap-6 md:grid-cols-[0.7fr_1.3fr]">
-                <div className="rounded-2xl border border-zinc-900 bg-[#DCEAF5] p-5 sm:p-6">
-                  <p className="mt-2 text-5xl font-black tracking-tight text-[#002B49] sm:text-6xl">33</p>
+                <div className="rounded-2xl border border-[#002B49] bg-[#002B49] p-5 text-white shadow-sm transition duration-300 hover:-translate-y-1 hover:border-[#FF6B00] hover:shadow-lg sm:p-6">
+                  <p className="mt-2 text-5xl font-black tracking-tight text-[#FF6B00] sm:text-6xl">33</p>
                   <p className="font-black uppercase">años en las FF. AA.</p>
-                  <p className="mt-3 text-sm leading-6 text-zinc-700">
+                  <p className="mt-3 text-sm leading-6 text-[#DCEAF5]">
                     Miembro activo de las Fuerzas Armadas durante 33 años, con formación en mantenimiento, operación y seguridad.
                   </p>
                 </div>
                 <div>
-                  <h3 className="mb-3 font-mono text-xs font-bold uppercase tracking-wider text-zinc-600">Cursos y especializaciones</h3>
+                  <h3 className="mb-3 font-mono text-xs font-bold uppercase tracking-wider text-[#3B6988]">Cursos y especializaciones</h3>
                   <ul className="grid gap-2 sm:grid-cols-2">
                     {[
                       'Mantenimiento V escalón de obús estadounidense de 155 mm',
@@ -1453,7 +1685,7 @@ export default function App() {
                       'Mantenimiento VI escalón del Oerlikon',
                       'Pedagogía avanzada con herramientas digitales'
                     ].map((curso) => (
-                      <li key={curso} className="flex items-start gap-3 rounded-xl border border-zinc-300 p-3 text-sm font-bold leading-5">
+                      <li key={curso} className="flex items-start gap-3 rounded-xl border border-[#B8CCD9] bg-[#EAF2F8] p-3 text-sm font-bold leading-5 text-[#002B49] shadow-sm transition duration-300 hover:-translate-y-0.5 hover:border-[#FF6B00] hover:bg-[#FFF7F0] hover:shadow-md">
                         <span className="mt-1 h-2 w-2 shrink-0 rounded-full bg-[#FF6B00]" />
                         {curso}
                       </li>
@@ -1463,15 +1695,15 @@ export default function App() {
               </div>
             </section>
 
-            <section className="border-t border-zinc-900 px-5 py-7 sm:px-8 md:px-10">
+            <section className="border-t border-[#9BB5C7] bg-[#EAF2F8] px-5 py-7 sm:px-8 md:px-10">
               <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
                 <div className="flex items-center gap-3">
-                  <span className="rounded-full bg-zinc-950 px-3 py-1 font-mono text-xs font-black text-white">06</span>
+                  <span className="rounded-full border border-[#FF6B00] bg-[#002B49] px-3 py-1 font-mono text-xs font-black text-white">06</span>
                   <h2 className="text-2xl font-black uppercase tracking-tight sm:text-3xl">Certificaciones profesionales</h2>
                 </div>
-                <p className="max-w-xs text-sm text-zinc-600 md:text-right">Cursos y certificados de formación profesional.</p>
+                <p className="max-w-xs text-sm text-[#3B6988] md:text-right">Cursos y certificados de formación profesional.</p>
               </div>
-              <ul className="grid gap-x-8 md:grid-cols-2">
+              <ul className="grid gap-3 md:grid-cols-2">
                 {[
                   ['Prevención de riesgos ergonómicos', 'ISSFA · 10 horas · diciembre de 2023', 'prevencion-riesgos-ergonomicos.pdf'],
                   ['Prevención del consumo de alcohol y drogas', 'ISSFA · octubre de 2023', 'prevencion-alcohol-drogas.pdf'],
@@ -1489,18 +1721,18 @@ export default function App() {
                   ['Gestión interna de residuos en establecimientos de salud', 'Ministerio de Salud Pública · 4 horas · julio de 2023', 'gestion-residuos-salud.pdf'],
                   ['II Curso Internacional de Inspecciones de Seguridad y Salud en el Trabajo', '40 horas · julio de 2024', 'curso-internacional-inspecciones-seguridad.pdf']
                 ].map(([certificado, detalle, archivo], indice) => (
-                  <li key={archivo} className="flex gap-3 border-t border-zinc-300 py-4">
-                    <span className="pt-0.5 font-mono text-xs font-black text-[#3B6988]">{String(indice + 1).padStart(2, '0')}</span>
+                  <li key={archivo} className="flex gap-3 rounded-2xl border border-[#B8CCD9] bg-white p-4 shadow-sm transition duration-300 hover:-translate-y-1 hover:border-[#FF6B00] hover:bg-[#FFF7F0] hover:shadow-lg">
+                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#002B49] font-mono text-xs font-black text-white">{String(indice + 1).padStart(2, '0')}</span>
                     <div className="min-w-0 flex-1">
-                      <h3 className="text-sm font-black leading-snug">{certificado}</h3>
-                      <p className="mt-1 text-xs leading-relaxed text-zinc-600">{detalle}</p>
+                      <h3 className="text-sm font-black leading-snug text-[#002B49]">{certificado}</h3>
+                      <p className="mt-1 text-xs leading-relaxed text-[#3B6988]">{detalle}</p>
                       <a
                         href={`/certificados/${archivo}`}
                         target="_blank"
                         rel="noreferrer"
                         aria-label={`Abrir certificado: ${certificado}`}
                         title="Abrir documento PDF"
-                        className="mt-2 inline-flex h-8 w-8 items-center justify-center rounded-full border border-zinc-300 text-[#3B6988] transition hover:border-[#FF6B00] hover:bg-[#FFF7F0] hover:text-[#002B49]"
+                        className="mt-2 inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#3B6988] bg-[#DCEAF5] text-[#002B49] transition hover:-translate-y-0.5 hover:border-[#FF6B00] hover:bg-[#FF6B00] hover:shadow-sm"
                       >
                         <FileText size={15} />
                       </a>
@@ -1510,14 +1742,14 @@ export default function App() {
               </ul>
             </section>
 
-            <footer className="m-4 rounded-[1.5rem] bg-zinc-950 px-5 py-8 text-white sm:m-6 sm:px-8 md:px-10">
-              <span className="inline-flex rounded-full border border-white/40 px-3 py-1 font-mono text-[10px] font-bold uppercase">// Conectemos</span>
+            <footer className="m-4 rounded-[1.5rem] bg-[#002B49] px-5 py-8 text-white shadow-lg sm:m-6 sm:px-8 md:px-10">
+              <span className="inline-flex rounded-full border border-[#FF6B00] bg-[#073759] px-3 py-1 font-mono text-[10px] font-bold uppercase text-[#DCEAF5]">// Conectemos</span>
               <div className="mt-4 grid gap-5 md:grid-cols-[1fr_auto] md:items-end">
                 <div>
                   <h2 className="max-w-2xl text-3xl font-black uppercase leading-[0.98] tracking-tight sm:text-4xl">
                     El conocimiento cobra valor cuando se convierte en soluciones.
                   </h2>
-                  <p className="mt-3 max-w-xl text-sm leading-6 text-zinc-300">
+                  <p className="mt-3 max-w-xl text-sm leading-6 text-[#DCEAF5]">
                     Combino 33 años de trayectoria, aprendizaje continuo y formación tecnológica para liderar, innovar e investigar con propósito y aportar valor a cada proyecto.
                   </p>
                 </div>
@@ -1525,7 +1757,7 @@ export default function App() {
                   href="https://wa.me/593987755784?text=Hola%20Felix,%20vengo%20desde%20felixcoque.dev"
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center justify-center gap-2 rounded-full bg-white px-5 py-3 text-sm font-bold text-zinc-950 transition hover:bg-zinc-200"
+                  className="inline-flex items-center justify-center gap-2 rounded-full bg-[#FF6B00] px-5 py-3 text-sm font-bold text-[#002B49] transition hover:-translate-y-0.5 hover:bg-[#E55F00] hover:shadow-md"
                 >
                   Conversemos por WhatsApp <ArrowRight size={15} />
                 </a>

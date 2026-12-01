@@ -2,7 +2,26 @@
 **Plataforma:** Sistema de Simulación Académica (`felixcoque-simuladores.vercel.app`)
 **Autor:** Félix Coque  
 **Stack Tecnológico:** React + Vite + Tailwind CSS + Python + Vercel Blob
-**Última actualización:** 30 de noviembre de 2026  
+**Última actualización:** 1 de diciembre de 2026
+
+## Enlaces principales
+
+| Recurso | Enlace |
+| :--- | :--- |
+| Repositorio del proyecto en GitHub | [github.com/Felix19731978/felixcoque-simuladores](https://github.com/Felix19731978/felixcoque-simuladores) |
+| Panel de Vercel | [vercel.com/felix19731978](https://vercel.com/felix19731978) |
+| Sitio publicado para compartir con tus compañeros | [felixcoque-simuladores.vercel.app](https://felixcoque-simuladores.vercel.app/) |
+
+**Comparte con tus compañeros únicamente el enlace del sitio publicado.** El repositorio es para el código y el panel de Vercel es para administrar los despliegues.
+
+### Últimas acciones — 1 de diciembre de 2026
+
+* Se corrigió la pregunta 11 de **Inteligencia Artificial COFE**, que en la web mostraba por error `26/11/26, 23:22 Crear Test` en lugar de su enunciado.
+* La corrección y los bancos regenerados se publicaron en GitHub en el commit `e936666` (`Corregir extracción y publicar bancos actualizados`).
+* Se comprobó el JavaScript servido por el sitio publicado: contiene la pregunta correcta sobre el modelo REAS y ya no contiene el texto erróneo.
+* La versión publicada incluye **66 bancos y 9.649 preguntas**. Pasaron las **12 pruebas del conversor** y la compilación de producción.
+* Se organizó el portafolio para mostrar **Daypo COFE** como un proyecto independiente con su propio directorio de 66 tests, buscador y filtros. Los proyectos futuros se agregan como tarjetas separadas en **Proyectos**.
+* Se agregó un contador global de visitas visible en Inicio y en la barra lateral, atendido por la función de Vercel `api/visitas.js` y CounterAPI v2.
 
 ---
 
@@ -69,10 +88,15 @@ Todo el contenido académico y militar se alimenta de `src/data/bancos.json`. Pa
 ### Reglas Estrictas de Categorización
 | Categoría (`categoria`) | Valores Permitidos en `semestre` | Valor de `orden` recomendado |
 | :--- | :--- | :--- |
-| **`"UNEMI"`** | `"Propedéutico"`, `"1.º Semestre"`, `"2.º Semestre"`, etc. | `1` (Propedéutico), `2` (2.º Semestre)... |
-| **`"MILITAR"`** | `"Inspectoria"`, `"CAM Cursos"`, `"Leyes Reglamentos"`, `"COFE"` | `10` en adelante |
+| **`"UNEMI"`** | `"Propedéutico"`, `"1.º Semestre"`, `"2.º Semestre"`, etc. | `0` (Propedéutico), `1` (1.º), `2` (2.º)... |
+| **`"MILITAR"`** | `"Inspectoria"`, `"CAM Cursos"`, `"Leyes Reglamentos"`, `"COFE"` | `100` en adelante |
 
 > **⚠️ Nota crítica:** El filtro dinámico de semestres (`semestresDisponibles` en `App.jsx`) agrupa los valores de `semestre` filtrando primero por `categoria`. Si un módulo militar aparece al seleccionar `UNEMI`, significa que su campo `"categoria"` en `bancos.json` está mal etiquetado como `"UNEMI"`.
+
+### Orden del catálogo y preguntas de Inicio
+En **Simuladores**, los bancos UNEMI se muestran por nivel descendente: décimo, noveno, octavo y así hasta primero; **Propedéutico** queda al final de la secuencia académica. El rótulo **Examen Complexivo** se interpreta como décimo semestre. Los bancos militares se agrupan después de los universitarios. Solo aparecen tarjetas para bancos que ya existen: actualmente hay 66 bancos y los niveles sin contenido todavía no muestran tarjetas vacías. Al agregar bancos de noveno o décimo con su rótulo correspondiente, aparecerán automáticamente antes de los de octavo.
+
+La pregunta destacada de **Inicio** rota por una selección fija de ocho reactivos breves y relevantes, uno por cada nivel actualmente representado: del octavo semestre al segundo y Propedéutico. Cada reactivo conserva el texto, las opciones y la respuesta correcta de su banco original; al pulsarlo se abre esa pregunta en el simulador correspondiente.
 
 ---
 
@@ -99,11 +123,27 @@ El conversor identifica el semestre a partir de la ruta: reconoce nombres que co
    ```powershell
    python convertidor.py
    ```
-3. Revisa el resultado en la terminal: cada PDF procesado debe informar su categoría, semestre y cantidad de preguntas. El conversor omite los PDF de los que no logra extraer preguntas.
+3. Revisa el resultado en la terminal: cada PDF procesado debe informar su categoría, semestre y cantidad de preguntas. Los avisos `Pregunta omitida con 0/1 opciones` y `Pregunta de relación omitida sin pares` indican contenido que no se pudo representar con seguridad; revisa esos casos en el PDF original antes de considerar completo el banco.
 4. Comprueba `src/data/bancos.json`: cada nuevo banco debe tener `categoria: "UNEMI"`, el semestre correcto y preguntas. Las respuestas se guardan en `correctas` como índices que empiezan en cero (`0` = primera opción, `1` = segunda).
-5. Inicia la vista local con `npm run dev`, abre la dirección indicada por Vite y entra en **Simuladores**. Selecciona la categoría **UNEMI** y el semestre correspondiente. Si el servidor ya estaba abierto y no refleja el JSON nuevo, deténlo con `Ctrl + C` y vuelve a ejecutar `npm run dev`.
+5. Ejecuta las pruebas del conversor:
+   ```powershell
+   python -m unittest discover -s tests -v
+   ```
+6. Inicia la vista local con `npm run dev`, abre la dirección indicada por Vite y entra en **Simuladores**. Selecciona la categoría **UNEMI** y el semestre correspondiente. Si el servidor ya estaba abierto y no refleja el JSON nuevo, deténlo con `Ctrl + C` y vuelve a ejecutar `npm run dev`.
 
-> **Importante:** cada ejecución de `convertidor.py` vuelve a generar y sobrescribe todo `src/data/bancos.json` a partir de los PDF encontrados en `pdfs/`; no procesa únicamente los archivos nuevos. Si el JSON contiene bancos agregados manualmente que no están representados por esos PDF, guarda una copia antes de ejecutar el conversor.
+> **Importante:** cada ejecución de `convertidor.py` vuelve a generar todo `src/data/bancos.json` a partir de los PDF encontrados en `pdfs/`; no procesa únicamente los archivos nuevos. Escribe primero un archivo temporal y reemplaza el JSON solo al completar la conversión, para que Vite no lea un archivo incompleto y para conservar la versión anterior si falla la escritura. Si el JSON contiene bancos agregados manualmente que no están representados por esos PDF, guarda una copia antes de ejecutar el conversor.
+
+### Revisión de preguntas cortadas entre páginas
+El conversor descarta encabezados y pies de página de Daypo, conserva enunciados que continúan en la página siguiente y procesa relaciones distribuidas entre páginas cuando puede recuperar sus columnas y asociaciones. Si faltan opciones o las asociaciones no se pueden leer con certeza, omite ese reactivo y muestra un aviso en la terminal; no completa respuestas por suposición. Las relaciones omitidas deben contrastarse con el PDF fuente antes de publicarlas.
+
+En la última regeneración se procesaron **66 PDF y 9.649 preguntas**. La auditoría encontró cero preguntas de opción múltiple con menos de dos opciones, cero respuestas fuera del rango de opciones, cero relaciones incompletas en el JSON y cero encabezados o pies de página conservados como enunciados. El registro mostró seis avisos que requieren revisión de la fuente:
+
+* Cinco ejercicios de relación de **Gestión de Proyectos Informáticos** quedaron omitidos porque sus tablas se cortan entre páginas y no se pudieron reconstruir todas las asociaciones.
+* Un ejercicio numérico de **Probabilidad y Estadística** quedó omitido porque solicita una respuesta escrita y no contiene opciones de selección.
+
+Antes de publicar una regeneración, revisa todos los avisos y resuelve los casos desde el PDF original. Un reactivo omitido por falta de datos no se considera corregido aunque el resto del banco pase la validación estructural.
+
+En **Inteligencia Artificial**, el conversor ahora busca las imágenes desde la página del enunciado hasta la página donde comienzan sus opciones, y une con la opción anterior los bloques sin marcador que continúan al inicio de la página siguiente. En la última revisión, las **29 imágenes de contenido** del PDF que superan el umbral de extracción (50 × 30 puntos) quedaron vinculadas; **29 de 160 preguntas (18,1 %)** muestran una imagen. Ese porcentaje describe cuántas preguntas llevan imagen, no cuántas imágenes se perdieron. También se verificó la pregunta del código del sistema experto con su imagen y la del grafo con cuatro opciones completas.
 
 ### Publicar los bancos en la web
 La aplicación importa `src/data/bancos.json` al compilar. Por eso, agregar los PDF a la carpeta no actualiza por sí solo el sitio publicado: debes incluir en GitHub el JSON regenerado y los archivos fuente necesarios.
@@ -132,6 +172,9 @@ La interfaz está migrando hacia una estética institucional limpia basada en lo
 * **Fondo General de Aplicación:** `#F4F7FA`
   * *Uso:* Lienzo base de la plataforma en modo claro (estilo portal SGA+).
 * **Superficie de Tarjetas:** `#FFFFFF` con borde `#D8E2EB`.
+
+### Aplicación de la paleta en “Sobre mí”
+La página de perfil comparte la identidad visual de UNEMI / SGA+: encabezados azul petróleo (`#002B49`), superficies alternadas en azul muy claro (`#EAF2F8`) y fondo general `#F4F7FA`. El naranja (`#FF6B00`) se reserva para acentos, botones y estados *hover*. Las tarjetas de formación, áreas, herramientas, trayectoria y certificados tienen elevación y sombra suaves al pasar el cursor; en dispositivos táctiles se conserva el diseño sin depender del *hover*.
 
 ### Manejo de Imágenes Estáticas
 * Cualquier archivo guardado en `public/` se sirve directamente en la raíz del dominio.
@@ -167,6 +210,8 @@ Se requiere tener **Node.js/npm** instalado y las dependencias disponibles en `n
 
 Una vez publicados los cambios y completado el despliegue de Vercel, el enlace estará actualizado. La dirección local `http://localhost:5173/` solo funciona en tu computadora y no se debe compartir.
 
+La vista previa al compartir muestra el título **SISTEMA DE SIMULACIÓN ACADÉMICA**. Las aplicaciones de mensajería pueden guardar en caché una vista previa anterior; después del despliegue, comparte el enlace en un mensaje nuevo para comprobar el título actualizado.
+
 Para compartir un test específico, abre **Simuladores**, pulsa el menú de tres puntos de la tarjeta y selecciona **Copiar enlace**. Envía ese enlace; al abrirlo, el compañero irá directamente al cuestionario de ese simulador. Asegúrate de publicar primero el banco para que el enlace esté disponible en la web.
 
 ### Panel de administración de Vercel
@@ -177,44 +222,67 @@ La página **Sobre mí** se implementa en `src/App.jsx`. El perfil ahora present
 
 La sección profesional incluye los 33 años en las FF. AA., los cursos militares, el curso de **Pedagogía avanzada con herramientas digitales** y los certificados. Los accesos a PDF se muestran como botones con ícono para evitar la etiqueta repetida “Ver certificado”. Las cualidades destacadas son **Liderar, Innovar e Investigar**, y el cierre del perfil utiliza un mensaje sobre convertir el conocimiento en soluciones.
 
+La página aplica la paleta institucional UNEMI / SGA+ con encabezados azul petróleo, fondos azul claro y acentos naranjas. Las tarjetas de áreas, herramientas, formación, trayectoria y certificados responden al pasar el cursor con una elevación discreta, borde naranja y sombra; los enlaces y botones también destacan visualmente.
+
 ### Subir o cambiar la fotografía de perfil
 La carga publica la imagen para todos los visitantes mediante **Vercel Blob**. No basta con seleccionar un archivo en el navegador: se necesita habilitar el almacenamiento y proteger la operación con una contraseña administrativa.
 
-1. Entra al [panel de Vercel](https://vercel.com/felix19731978), abre el proyecto `felixcoque-simuladores` y ve a **Storage**.
-2. Crea un almacén **Blob** con acceso **Public** y conéctalo al proyecto, al menos en el entorno **Production**. Al conectar el almacén, habilita la variable `BLOB_READ_WRITE_TOKEN` para ese entorno.
-3. En **Settings → Environment Variables**, agrega `PROFILE_UPLOAD_PASSWORD` con una contraseña aleatoria de al menos 24 caracteres. Configúrala en el entorno Production y no la escribas en el código ni la compartas públicamente.
-4. Publica el proyecto y espera a que el despliegue termine. En **Sobre mí**, pulsa **Cambiar fotografía**, selecciona una imagen JPG, PNG o WebP de hasta 4 MB, escribe la contraseña configurada y pulsa **Guardar y publicar foto**.
-5. La nueva foto reemplaza la anterior y queda visible para todos. Para cambiarla otra vez, repite el proceso.
+1. Entra al [panel de Vercel](https://vercel.com/felix19731978), abre `felixcoque-simuladores` y confirma en **Storage** que el almacén Blob tenga acceso **Public** y esté conectado al proyecto.
+2. En **Settings → Environment Variables**, confirma que `BLOB_READ_WRITE_TOKEN` esté disponible para Production. Esta variable la proporciona la conexión con Blob; no la copies como contraseña.
+3. En el mismo panel, crea o edita `PROFILE_UPLOAD_PASSWORD` como tipo **Secret** y entorno **Production**. Usa una contraseña única, aleatoria y de al menos 32 caracteres, sin espacios ni acentos. Guárdala en un lugar privado; Vercel no permite volver a mostrar el valor secreto después de guardarlo.
+4. Después de agregar o cambiar la variable, ve a **Deployments** → despliegue más reciente de Production → **… → Redeploy**. Confirma Production y espera el estado **Ready** para que la función use la configuración nueva.
+5. Abre el sitio publicado [felixcoque-simuladores.vercel.app](https://felixcoque-simuladores.vercel.app/), no `localhost`. En **Sobre mí → Cambiar fotografía**, pulsa **Seleccionar archivo** y elige una imagen JPG/JPEG, PNG o WebP de hasta 4 MB. Verifica que aparezca el nombre del archivo, escribe `PROFILE_UPLOAD_PASSWORD` y pulsa **Guardar y publicar foto**. La nueva foto reemplaza la anterior y queda visible para todos.
 
-La ruta `api/profile-photo.js` valida la contraseña, el tamaño y el formato de la imagen antes de guardarla. El botón de carga no funcionará hasta que Blob esté conectado, `BLOB_READ_WRITE_TOKEN` esté habilitada y `PROFILE_UPLOAD_PASSWORD` esté configurada. `npm run dev` inicia solo Vite y no ejecuta esta API; para probar la carga localmente, vincula el proyecto con Vercel, conecta el almacén al entorno Development, descarga las variables con `npx vercel env pull .env.local` y utiliza `npx vercel dev`. El archivo `.env.local` está excluido de Git; no lo publiques.
+La ruta `api/profile-photo.js` valida la contraseña, el tamaño y el formato de la imagen antes de guardarla. El formulario local en `npm run dev` no puede ejecutar esta API; por eso la carga debe hacerse desde el dominio publicado. Para probar en local se necesita `npx vercel dev` y variables del entorno Development; `.env.local` está excluido de Git y nunca debe publicarse.
+
+#### Si la carga de foto muestra un error
+* **“Selecciona un archivo”:** el selector muestra “Ningún archivo seleccionado”; vuelve a **Seleccionar archivo** y elige el archivo real. Una vista previa de la foto actual no significa que se haya elegido un archivo nuevo.
+* **“La carga requiere que Vercel Blob esté configurado”:** comprueba que abriste el dominio publicado y no `localhost`, que Blob esté conectado y que el despliegue esté **Ready**.
+* **“La contraseña no es válida”:** comprueba que estás usando exactamente el valor de `PROFILE_UPLOAD_PASSWORD` configurado en Production. Si lo olvidaste, reemplázalo en Vercel, guarda y vuelve a desplegar. No uses `BLOB_READ_WRITE_TOKEN` ni una clave de otra plataforma como contraseña.
+* Si una clave API o contraseña se pegó por error en otra variable o se compartió en una captura, cámbiala o revócala también en el servicio que la emitió. No envíes contraseñas, tokens, códigos 2FA ni códigos de recuperación por chat.
+
+### Directorio Daypo en Proyectos
+**Proyectos** es el catálogo de recursos y aplicaciones, separado del contenido de cada proyecto. Su tarjeta **Daypo COFE (66)** abre un directorio dedicado con enlaces organizados por semestre o categoría, búsqueda y botones **Abrir en Daypo**. Para incorporar otro proyecto en el futuro, agrega una tarjeta independiente en el catálogo, en vez de mezclar sus enlaces con Daypo.
+
+Los 66 enlaces públicos se mantienen en `src/data/daypo.json`. Cada elemento usa `id`, `materia`, `categoria`, `grupo` y `url`. El buscador encuentra materias y grupos; cada URL debe apuntar al test individual de Daypo.
+
+### Configurar el contador global de visitas
+El total se registra en un contador público de CounterAPI v2. La función `api/visitas.js` incrementa el contador al cargar la aplicación y devuelve el total; la clave API se conserva en el servidor y no se incluye en el JavaScript del navegador. La cifra se ve en Inicio y en el panel `cofe.exe` de la barra lateral.
+
+1. Crea una cuenta y un contador público llamado `visitas` en CounterAPI. Copia el nombre de tu workspace y genera una clave API desde el panel de CounterAPI.
+2. En Vercel, abre **Settings → Environment Variables** y agrega `COUNTERAPI_WORKSPACE` con el nombre del workspace y `COUNTERAPI_API_KEY` como **Secret**, ambos para **Production**. La clave API es obligatoria para CounterAPI v2; no la compartas por chat ni la pongas en archivos del frontend.
+3. Publica el código que contiene `api/visitas.js` y espera a que el despliegue de Production quede **Ready**. Si las variables se cambiaron después del despliegue, vuelve a desplegar para aplicarlas.
+4. Para probar en local, usa `npx vercel dev` con las mismas variables; `npm run dev` no ejecuta las rutas de `api/` y por tanto no puede mostrar un total real.
+
+El número representa cargas de la aplicación de todos los dispositivos, no personas únicas verificadas. Recargas repetidas y visitas automatizadas también pueden incrementar el total; CounterAPI puede tardar un breve tiempo en reflejar un incremento.
 
 ### Comandos Estándar de Publicación
 Ejecutar en la terminal integrada de Visual Studio Code (`Ctrl + ñ`):
 
-Antes del commit, abre **Control de código fuente** en VS Code y prepara solo los archivos de la actualización que deseas publicar. Para los cambios del perfil, incluye `src/App.jsx`, `api/profile-photo.js`, `package.json`, `package-lock.json`, este manual y los PDF de `public/certificados/`. Para actualizar bancos, incluye además los PDF fuente, `src/data/bancos.json` y las imágenes nuevas de `public/imagenes_preguntas/`. No uses **Stage All** si hay otros cambios pendientes que no quieras publicar.
+Antes del commit, abre **Control de código fuente** en VS Code y prepara solo los archivos de la actualización que deseas publicar. Para un cambio visual de “Sobre mí”, normalmente basta con `src/App.jsx` y este manual. Incluye `api/profile-photo.js`, `api/visitas.js`, `package.json`, `package-lock.json` o los PDF de `public/certificados/` solo si también forman parte de la actualización. Para actualizar bancos, incluye `src/data/bancos.json` y las imágenes nuevas de `public/imagenes_preguntas/`; para cambiar el directorio Daypo, incluye `src/data/daypo.json`. No uses **Stage All** si hay otros cambios pendientes que no quieras publicar; no agregues `desktop.ini`.
 
 ```powershell
-# 1. Revisar los cambios que se van a publicar
+# 1. Revisar los cambios y validar el proyecto
 git status
+npm run lint
+npm run build
 
-# 2. Crear el commit con un mensaje descriptivo
+# 2. Crear el commit después de preparar los archivos correctos en Control de código fuente
 git commit -m "Actualizar perfil profesional y plataforma"
 
-# 3. Subir la rama main a GitHub
-git -c credential.helper= push origin main
+# 3. La primera vez, publicar y vincular main; después usar git push origin main
+git push -u origin main
 ```
 
-Después de que Vercel termine el despliegue (normalmente **15 a 45 segundos**), visita `https://felixcoque-simuladores.vercel.app/` y recarga con **`Ctrl + F5`** para ver la versión publicada.
+En VS Code también se puede usar **Control de código fuente → … → “Pull”, “Push” → Insertar**. Si Git pregunta si deseas publicar `main`, confirma. Inicia sesión en GitHub con la cuenta propietaria del repositorio mediante el navegador y Git Credential Manager; no escribas un token en la URL remota. Tras el *push*, ve a **Deployments** en Vercel y espera a que el despliegue de Production muestre **Ready**. Luego abre `https://felixcoque-simuladores.vercel.app/` y recarga con **`Ctrl + F5`**.
 
 ### Solución a Problemas Frecuentes (Troubleshooting)
 1. **Error `Permission denied` o `403` al hacer `git push`:**
-   * Windows intenta usar una cuenta antigua guardada en el Administrador de Credenciales. Usa siempre el prefijo `git -c credential.helper= push origin main` o actualiza la URL remota con tu Personal Access Token (`ghp_...`):
-     ```powershell
-     git remote set-url origin https://TU_USUARIO:TU_TOKEN@github.com/TU_USUARIO/TU_REPO.git
-     ```
+   * Confirma que VS Code y Git Credential Manager estén autenticados con una cuenta que tenga permiso de escritura en el repositorio. Si Windows conserva una cuenta antigua, abre **Administrador de credenciales → Credenciales de Windows → Credenciales genéricas** y quita únicamente la entrada GitHub correspondiente a esa cuenta; luego vuelve a iniciar sesión desde el navegador.
+   * No pegues tokens en el chat, el código, ni en la URL de `git remote`; evita comandos que desactiven el gestor de credenciales.
 2. **Los cambios no se ven en la web tras hacer `push`:**
-   * Vercel tarda entre **15 y 30 segundos** en compilar.
-   * Si la compilación falló por un error de sintaxis en `App.jsx` o `bancos.json`, revísalo en el panel de *Deployments* de Vercel.
+   * Revisa **Deployments** y espera a que el despliegue de Production indique **Ready**. Si cambiaste variables de entorno, redepliega el último despliegue Production para aplicar los valores actuales.
+   * Si la compilación falló por un error de sintaxis en `App.jsx` o `bancos.json`, revisa los *Build Logs* en Vercel.
    * Fuerza la limpieza de caché en el navegador presionando **`Ctrl + F5`** (o `Ctrl + Shift + R`).
 3. **Los cambios locales no se suben:**
    * Verifica en `git status` que el JSON generado y los PDF nuevos estén preparados para el commit. Si editaste archivos en VS Code, guárdalos con **`Ctrl + S`**.
@@ -229,6 +297,7 @@ Después de que Vercel termine el despliegue (normalmente **15 a 45 segundos**),
 * [x] **Lógica de Filtros:** Implementación de `semestresDisponibles` filtrado dinámicamente por `filtroCategoria` y reseteo automático (`setFiltroSemestre('TODOS')`) al cambiar de categoría.
 * [x] **Vistas independientes:** Inicio usa la imagen actualizada con transparencia; Simuladores conserva `/computadora.jpeg` y el catálogo.
 * [x] **Inicio Interactivo:** Banda informativa animada, una pregunta destacada a la vez que se ajusta a varias líneas y pausa su rotación al pasar el cursor o enfocarla, además de accesos rápidos con contadores dinámicos. Al pulsarla se abre el cuestionario en esa posición con su respuesta correcta.
+* [x] **Orden académico y preguntas breves:** El catálogo ordena los bancos UNEMI desde el semestre más alto disponible hasta Propedéutico; Inicio rota ocho preguntas seleccionadas de los bancos actuales.
 * [x] **Portada UNEMI:** Hero azul petróleo con la nueva imagen transparente sobre fondo azul UNEMI y un borde blanco fino; los botones de módulos activos responden al pasar el cursor y al usar el teclado.
 * [x] **Ajuste del hero de Simuladores:** Imagen `/computadora.jpeg` en formato panorámico 16:10, limitada a 28 rem de ancho y centrada junto al texto para reducir la altura y el espacio vacío del banner.
 * [x] **Consulta de cuestionarios:** Selector de simulador con opciones para practicar o revisar preguntas y respuestas correctas en modo de solo lectura.
@@ -236,9 +305,11 @@ Después de que Vercel termine el despliegue (normalmente **15 a 45 segundos**),
 * [x] **Nuevos bancos de segundo semestre:** Incorporados Matemáticas Discretas COFE (40 preguntas) y Probabilidad y Estadística COFE (32 preguntas), junto con sus imágenes; aparecen en el catálogo y en la rotación de preguntas de Inicio.
 * [x] **Despliegue:** Pipeline funcional entre local -> GitHub (`main`) -> Vercel.
 * [x] **Perfil profesional:** Lema, nombre enmarcado, especialidades, herramientas adicionales, formación militar y frase de cierre actualizados.
+* [x] **Identidad visual de “Sobre mí”:** Paleta UNEMI / SGA+ con superficies alternadas y estados interactivos de elevación, borde y sombra en tarjetas.
 * [x] **Certificados del perfil:** Accesos con ícono a los certificados PDF, sin etiquetas repetidas.
-* [x] **Administración de foto de perfil:** Formulario de carga con validación y almacenamiento Vercel Blob; requiere configurar el almacén y la contraseña de entorno antes de usarlo.
-* [x] **Documentación de Vercel:** Se agregó el panel de administración `https://vercel.com/felix19731978` y las instrucciones de carga/cambio de la foto.
+* [x] **Administración de foto de perfil:** Formulario de carga con validación y almacenamiento Vercel Blob; variables de Production configuradas y último redeploy en estado Ready.
+* [x] **Documentación de Vercel:** Se actualizaron el panel de administración, la configuración de foto, la solución de errores y los pasos seguros de autenticación GitHub.
+* [ ] **Prueba final de foto:** La carga real con la contraseña vigente aún debe confirmarse desde el dominio público; nunca compartir la contraseña ni capturas que la muestren.
 
 ### ✅ Ajustes Aplicados y Pendientes de Publicación
 * [x] **1. Auditoría de `src/data/bancos.json`:**
@@ -247,7 +318,16 @@ Después de que Vercel termine el despliegue (normalmente **15 a 45 segundos**),
   * La vista Simuladores utiliza `/computadora.jpeg` en un marco panorámico 16:10, con `max-w-[28rem]`, `object-cover` y borde naranja (`border-4 border-[#FF6B00]`), para evitar que la imagen se estire a la altura completa del banner.
 * [x] **3. Migración Completa de Paleta UNEMI / SGA+ (`src/App.jsx`):**
   * Actualizados el fondo general, Hero Banner, etiqueta y botones de acento, navegación activa y tarjetas blancas con bordes superiores institucionales (`#002B49`, `#FF6B00`, `#3B6988`, `#5293B8`).
-* [ ] **4. Configurar y probar la carga de foto:**
-  * Crear el almacén Vercel Blob público, conectar `BLOB_READ_WRITE_TOKEN` y definir `PROFILE_UPLOAD_PASSWORD` en el panel. Las instrucciones detalladas están en la Sección 5.
-* [ ] **5. Validación Final y Difusión:**
-  * Ejecutar `git push`, verificar en dispositivo móvil y computadora con `Ctrl + F5`, y compartir el enlace público con los compañeros.
+* [x] **4. Rediseño de “Sobre mí”:**
+  * Aplicada la paleta institucional con secciones alternadas y estados *hover* en tarjetas, herramientas, formación y certificados.
+* [x] **5. Manual y seguridad de publicación:**
+  * Actualizados los pasos de la foto, el redeploy de Production y la autenticación GitHub; eliminadas las instrucciones de pegar tokens en la URL o desactivar el gestor de credenciales.
+* [x] **6. Orden del catálogo y selección de Inicio:**
+  * Los semestres UNEMI se ordenan de mayor a menor, los bancos militares quedan agrupados al final y la página Inicio muestra ocho preguntas concisas enlazadas a sus bancos y respuestas originales.
+* [x] **7. Vista previa al compartir:** El título social se configura como **SISTEMA DE SIMULACIÓN ACADÉMICA COFE** en Open Graph y Twitter Cards.
+* [x] **8. Reparación, auditoría y publicación de los bancos:**
+  * El conversor filtra encabezados/pies de página de Daypo, conserva enunciados entre páginas, enlaza imágenes y solo clasifica como relación una instrucción que comienza con “Relacione” o “Empareje”. La regeneración produjo 66 bancos y 9.649 preguntas; las 12 pruebas del conversor pasaron.
+  * En Inteligencia Artificial COFE se corrigió la pregunta 11, que había incorporado como enunciado la fecha y el botón “Crear Test” del PDF. El banco actualizado y sus recursos se publicaron en `main` con el commit `e936666`; se confirmó que el contenido incorrecto ya no está en el bundle público.
+  * La validación estructural no encontró preguntas de opción múltiple con menos de dos opciones, respuestas fuera de rango, relaciones incompletas guardadas ni imágenes referenciadas inexistentes. Quedan seis avisos de origen que deben revisarse en los PDF: cinco relaciones de Gestión de Proyectos Informáticos y un ejercicio sin opciones de Probabilidad y Estadística.
+* [ ] **9. Pendientes:**
+  * Revisar esos seis casos directamente contra sus PDF fuente antes de afirmar que todos los cuestionarios están completos. La carga real de foto aún requiere una prueba exitosa desde el sitio público.

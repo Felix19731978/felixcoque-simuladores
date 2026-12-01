@@ -1,0 +1,464 @@
+[
+  {
+    "id": "practicas-laborales-i-cofe",
+    "materia": "Prácticas Laborales I",
+    "categoria": "UNEMI",
+    "grupo": "Octavo semestre",
+    "url": "https://www.daypo.com/practicas-laborales-i-cofe.html"
+  },
+  {
+    "id": "inteligencia-artificial-cofe",
+    "materia": "Inteligencia Artificial",
+    "categoria": "UNEMI",
+    "grupo": "Octavo semestre",
+    "url": "https://www.daypo.com/inteligencia-artificial-cofe.html"
+  },
+  {
+    "id": "computacion-forense-cofe",
+    "materia": "Computación Forense",
+    "categoria": "UNEMI",
+    "grupo": "Octavo semestre",
+    "url": "https://www.daypo.com/computacion-forense-cofe.html"
+  },
+  {
+    "id": "deontologia-cofe",
+    "materia": "Deontología",
+    "categoria": "UNEMI",
+    "grupo": "Octavo semestre",
+    "url": "https://www.daypo.com/deontologia-cofe.html"
+  },
+  {
+    "id": "auditoria-ti-cofe",
+    "materia": "Auditoría TI",
+    "categoria": "UNEMI",
+    "grupo": "Octavo semestre",
+    "url": "https://www.daypo.com/auditoria-ti-cofe.html"
+  },
+  {
+    "id": "emprendimiento-e-innovacion-cofe",
+    "materia": "Emprendimiento e Innovación",
+    "categoria": "UNEMI",
+    "grupo": "Octavo semestre",
+    "url": "https://www.daypo.com/emprendimiento-e-innovacion-cofe.html"
+  },
+  {
+    "id": "escalabilidad-redes-cofe",
+    "materia": "Escalabilidad de Redes",
+    "categoria": "UNEMI",
+    "grupo": "Séptimo semestre",
+    "url": "https://www.daypo.com/escalabilidad-redes-cofe.html"
+  },
+  {
+    "id": "practicas-servicio-comunitario-cofe",
+    "materia": "Prácticas de Servicio Comunitario",
+    "categoria": "UNEMI",
+    "grupo": "Séptimo semestre",
+    "url": "https://www.daypo.com/practicas-servicio-comunitario-cofe.html"
+  },
+  {
+    "id": "administracion-organizacion-empresarial-cofe",
+    "materia": "Administración y Organización Empresarial",
+    "categoria": "UNEMI",
+    "grupo": "Séptimo semestre",
+    "url": "https://www.daypo.com/administracion-organizacion-empresarial-cofe.html"
+  },
+  {
+    "id": "gestion-proyectos-informaticos-cofe",
+    "materia": "Gestión de Proyectos Informáticos",
+    "categoria": "UNEMI",
+    "grupo": "Séptimo semestre",
+    "url": "https://www.daypo.com/gestion-proyectos-informaticos-cofe.html"
+  },
+  {
+    "id": "inteligencia-negocios-cofe",
+    "materia": "Inteligencia de Negocios",
+    "categoria": "UNEMI",
+    "grupo": "Séptimo semestre",
+    "url": "https://www.daypo.com/inteligencia-negocios-cofe.html"
+  },
+  {
+    "id": "seguridad-informatica-cofe",
+    "materia": "Seguridad Informática",
+    "categoria": "UNEMI",
+    "grupo": "Séptimo semestre",
+    "url": "https://www.daypo.com/seguridad-informatica-cofe.html"
+  },
+  {
+    "id": "desarrollo-aplicaciones-web-cofe",
+    "materia": "Desarrollo de Aplicaciones Web",
+    "categoria": "UNEMI",
+    "grupo": "Sexto semestre",
+    "url": "https://www.daypo.com/desarrollo-aplicaciones-web-cofe.html"
+  },
+  {
+    "id": "mineria-datos-cofe",
+    "materia": "Minería de Datos",
+    "categoria": "UNEMI",
+    "grupo": "Sexto semestre",
+    "url": "https://www.daypo.com/mineria-datos-cofe.html"
+  },
+  {
+    "id": "tecnologias-conmutacion-enrutamiento-cofe",
+    "materia": "Tecnologías de Conmutación y Enrutamiento",
+    "categoria": "UNEMI",
+    "grupo": "Sexto semestre",
+    "url": "https://www.daypo.com/tecnologias-conmutacion-enrutamiento-cofe.html"
+  },
+  {
+    "id": "ingenieria-software-ii-cofe",
+    "materia": "Ingeniería de Software II",
+    "categoria": "UNEMI",
+    "grupo": "Sexto semestre",
+    "url": "https://www.daypo.com/ingenieria-software-ii-cofe.html"
+  },
+  {
+    "id": "diseno-investigacion-cofe",
+    "materia": "Diseño de Investigación",
+    "categoria": "UNEMI",
+    "grupo": "Sexto semestre",
+    "url": "https://www.daypo.com/diseno-investigacion-cofe.html"
+  },
+  {
+    "id": "liderazgo-cofe",
+    "materia": "Liderazgo",
+    "categoria": "UNEMI",
+    "grupo": "Sexto semestre",
+    "url": "https://www.daypo.com/liderazgo-cofe.html"
+  },
+  {
+    "id": "gestion-bases-datos-cofe",
+    "materia": "Gestión de Bases de Datos",
+    "categoria": "UNEMI",
+    "grupo": "Quinto semestre",
+    "url": "https://www.daypo.com/gestion-bases-datos-cofe.html"
+  },
+  {
+    "id": "interfaces-multimedias-cofe",
+    "materia": "Interfaces y Multimedias",
+    "categoria": "UNEMI",
+    "grupo": "Quinto semestre",
+    "url": "https://www.daypo.com/interfaces-multimedias-cofe.html"
+  },
+  {
+    "id": "ingenieria-sofware-i-cofe",
+    "materia": "Ingeniería de Software I",
+    "categoria": "UNEMI",
+    "grupo": "Quinto semestre",
+    "url": "https://www.daypo.com/ingenieria-sofware-i-cofe.html"
+  },
+  {
+    "id": "tecnologia-para-web-cofe",
+    "materia": "Tecnología para la Web",
+    "categoria": "UNEMI",
+    "grupo": "Quinto semestre",
+    "url": "https://www.daypo.com/tecnologia-para-web-cofe.html"
+  },
+  {
+    "id": "redes-computadoras-cofe",
+    "materia": "Redes de Computadoras",
+    "categoria": "UNEMI",
+    "grupo": "Quinto semestre",
+    "url": "https://www.daypo.com/redes-computadoras-cofe.html"
+  },
+  {
+    "id": "administracion-sistemas-operativos-cofe",
+    "materia": "Administración de Sistemas Operativos",
+    "categoria": "UNEMI",
+    "grupo": "Quinto semestre",
+    "url": "https://www.daypo.com/administracion-sistemas-operativos-cofe.html"
+  },
+  {
+    "id": "sistemas-bases-datos-cofe",
+    "materia": "Sistemas de Bases de Datos",
+    "categoria": "UNEMI",
+    "grupo": "Cuarto semestre",
+    "url": "https://www.daypo.com/sistemas-bases-datos-cofe.html"
+  },
+  {
+    "id": "interaccion-humano-computador-cofe",
+    "materia": "Interacción Humano Computador",
+    "categoria": "UNEMI",
+    "grupo": "Cuarto semestre",
+    "url": "https://www.daypo.com/interaccion-humano-computador-cofe.html"
+  },
+  {
+    "id": "metodos-numericos-cofe",
+    "materia": "Métodos Numéricos",
+    "categoria": "UNEMI",
+    "grupo": "Cuarto semestre",
+    "url": "https://www.daypo.com/metodos-numericos-cofe.html"
+  },
+  {
+    "id": "comunicacion-datos-cofe",
+    "materia": "Comunicación de Datos",
+    "categoria": "UNEMI",
+    "grupo": "Cuarto semestre",
+    "url": "https://www.daypo.com/comunicacion-datos-cofe.html"
+  },
+  {
+    "id": "sistemas-operativos-cofe",
+    "materia": "Sistemas Operativos",
+    "categoria": "UNEMI",
+    "grupo": "Cuarto semestre",
+    "url": "https://www.daypo.com/sistemas-operativos-cofe.html"
+  },
+  {
+    "id": "realidad-nacional-geopolitica-cofe",
+    "materia": "Realidad Nacional y Geopolítica",
+    "categoria": "UNEMI",
+    "grupo": "Cuarto semestre",
+    "url": "https://www.daypo.com/realidad-nacional-geopolitica-cofe.html"
+  },
+  {
+    "id": "estructura-datos-cofe",
+    "materia": "Estructura de Datos",
+    "categoria": "UNEMI",
+    "grupo": "Tercer semestre",
+    "url": "https://www.daypo.com/estructura-datos-cofe.html"
+  },
+  {
+    "id": "sistemas-digitales-cofe",
+    "materia": "Sistemas Digitales",
+    "categoria": "UNEMI",
+    "grupo": "Tercer semestre",
+    "url": "https://www.daypo.com/sistemas-digitales-cofe.html"
+  },
+  {
+    "id": "ecuaciones-diferenciales-cofe",
+    "materia": "Ecuaciones Diferenciales",
+    "categoria": "UNEMI",
+    "grupo": "Tercer semestre",
+    "url": "https://www.daypo.com/ecuaciones-diferenciales-cofe.html"
+  },
+  {
+    "id": "apreciacion-arte-cultura-cofe",
+    "materia": "Apreciación del Arte y Cultura",
+    "categoria": "UNEMI",
+    "grupo": "Tercer semestre",
+    "url": "https://www.daypo.com/apreciacion-arte-cultura-cofe.html"
+  },
+  {
+    "id": "metodos-tecnicas-investigacion-cofe",
+    "materia": "Métodos y Técnicas de Investigación",
+    "categoria": "UNEMI",
+    "grupo": "Tercer semestre",
+    "url": "https://www.daypo.com/metodos-tecnicas-investigacion-cofe.html"
+  },
+  {
+    "id": "arquitectura-computador-cofe",
+    "materia": "Arquitectura del Computador",
+    "categoria": "UNEMI",
+    "grupo": "Tercer semestre",
+    "url": "https://www.daypo.com/arquitectura-computador-cofe.html"
+  },
+  {
+    "id": "matematicas-discretas-cofe",
+    "materia": "Matemáticas Discretas",
+    "categoria": "UNEMI",
+    "grupo": "Segundo semestre",
+    "url": "https://www.daypo.com/matematicas-discretas-cofe.html"
+  },
+  {
+    "id": "probabilidad-cofe",
+    "materia": "Probabilidad y Estadística",
+    "categoria": "UNEMI",
+    "grupo": "Segundo semestre",
+    "url": "https://www.daypo.com/probabilidad-cofe.html"
+  },
+  {
+    "id": "electricidad-magnetismo-cofe",
+    "materia": "Electricidad y Magnetismo",
+    "categoria": "UNEMI",
+    "grupo": "Segundo semestre",
+    "url": "https://www.daypo.com/electricidad-magnetismo-cofe.html"
+  },
+  {
+    "id": "programacion-orientada-objetos-cofe",
+    "materia": "Programación Orientada a Objetos",
+    "categoria": "UNEMI",
+    "grupo": "Segundo semestre",
+    "url": "https://www.daypo.com/programacion-orientada-objetos-cofe.html"
+  },
+  {
+    "id": "epistemologia-cofe",
+    "materia": "Epistemología",
+    "categoria": "UNEMI",
+    "grupo": "Segundo semestre",
+    "url": "https://www.daypo.com/epistemologia-cofe.html"
+  },
+  {
+    "id": "ofimatica-cofe",
+    "materia": "Ofimática",
+    "categoria": "MILITAR",
+    "grupo": "Examen de módulos",
+    "url": "https://www.daypo.com/ofimatica-cofe.html"
+  },
+  {
+    "id": "propedeutico-unidades-3-4-cofe",
+    "materia": "Propedéutico Unidades 3-4",
+    "categoria": "UNEMI",
+    "grupo": "Propedéutico",
+    "url": "https://www.daypo.com/propedeutico-unidades-3-4-cofe.html"
+  },
+  {
+    "id": "inspectoria-cartilla-genero-cofe",
+    "materia": "Cartilla de Género",
+    "categoria": "MILITAR",
+    "grupo": "Inspectoría",
+    "url": "https://www.daypo.com/inspectoria-cartilla-genero-cofe.html"
+  },
+  {
+    "id": "inspectoria-disciplina-militar-cofe",
+    "materia": "Disciplina Militar",
+    "categoria": "MILITAR",
+    "grupo": "Inspectoría",
+    "url": "https://www.daypo.com/inspectoria-disciplina-militar-cofe.html"
+  },
+  {
+    "id": "inspectoria-compras-publicas-cofe",
+    "materia": "Compras Públicas",
+    "categoria": "MILITAR",
+    "grupo": "Inspectoría",
+    "url": "https://www.daypo.com/inspectoria-compras-publicas-cofe.html"
+  },
+  {
+    "id": "inspectoria-historia-militar-ecuador-mundo-cofe",
+    "materia": "Historia Militar del Ecuador y el Mundo",
+    "categoria": "MILITAR",
+    "grupo": "Inspectoría",
+    "url": "https://www.daypo.com/inspectoria-historia-militar-ecuador-mundo-cofe.html"
+  },
+  {
+    "id": "inspectoria-sistema-integrado-seguridad-cofe",
+    "materia": "Sistema Integrado de Seguridad",
+    "categoria": "MILITAR",
+    "grupo": "Inspectoría",
+    "url": "https://www.daypo.com/inspectoria-sistema-integrado-seguridad-cofe.html"
+  },
+  {
+    "id": "inspectoria-codigo-organico-integral-penal-coip-cofe",
+    "materia": "Código Orgánico Integral Penal (COIP)",
+    "categoria": "MILITAR",
+    "grupo": "Inspectoría",
+    "url": "https://www.daypo.com/inspectoria-codigo-organico-integral-penal-coip-cofe.html"
+  },
+  {
+    "id": "inspectoria-derecho-operaciones-militares-cofe",
+    "materia": "Derecho a las Operaciones Militares",
+    "categoria": "MILITAR",
+    "grupo": "Inspectoría",
+    "url": "https://www.daypo.com/inspectoria-derecho-operaciones-militares-cofe.html"
+  },
+  {
+    "id": "inspectoria-leyes-transito-cofe",
+    "materia": "Leyes de Tránsito",
+    "categoria": "MILITAR",
+    "grupo": "Inspectoría",
+    "url": "https://www.daypo.com/inspectoria-leyes-transito-cofe.html"
+  },
+  {
+    "id": "leyes-transito-para-motociclistas-cofe",
+    "materia": "Leyes de Tránsito para Motociclistas",
+    "categoria": "MILITAR",
+    "grupo": "Leyes y reglamentos",
+    "url": "https://www.daypo.com/leyes-transito-para-motociclistas-cofe.html"
+  },
+  {
+    "id": "seminario-compras-publicas-cofe",
+    "materia": "Seminario de Compras Públicas",
+    "categoria": "MILITAR",
+    "grupo": "Compras públicas",
+    "url": "https://www.daypo.com/seminario-compras-publicas-cofe.html"
+  },
+  {
+    "id": "historia-militar-cam-xxiii-cofe",
+    "materia": "Historia Militar CAM XXIII",
+    "categoria": "MILITAR",
+    "grupo": "CAM XXIII",
+    "url": "https://www.daypo.com/historia-militar-cam-xxiii-cofe.html"
+  },
+  {
+    "id": "liderazgo-cam-xxiii-cofe",
+    "materia": "Liderazgo CAM XXIII",
+    "categoria": "MILITAR",
+    "grupo": "CAM XXIII",
+    "url": "https://www.daypo.com/liderazgo-cam-xxiii-cofe.html"
+  },
+  {
+    "id": "samtc-cam-xxiii-cofe",
+    "materia": "SAMTC CAM XXIII",
+    "categoria": "MILITAR",
+    "grupo": "CAM XXIII",
+    "url": "https://www.daypo.com/samtc-cam-xxiii-cofe.html"
+  },
+  {
+    "id": "plt-cam-xxiii-cofe",
+    "materia": "PLT CAM XXIII",
+    "categoria": "MILITAR",
+    "grupo": "CAM XXIII",
+    "url": "https://www.daypo.com/plt-cam-xxiii-cofe.html"
+  },
+  {
+    "id": "historia-militar-cam-xxii-cofe",
+    "materia": "Historia Militar CAM XXII",
+    "categoria": "MILITAR",
+    "grupo": "CAM XXII",
+    "url": "https://www.daypo.com/historia-militar-cam-xxii-cofe.html"
+  },
+  {
+    "id": "liderazgo-militar-cam-xxii-cofe",
+    "materia": "Liderazgo Militar CAM XXII",
+    "categoria": "MILITAR",
+    "grupo": "CAM XXII",
+    "url": "https://www.daypo.com/liderazgo-militar-cam-xxii-cofe.html"
+  },
+  {
+    "id": "plt-cam-xxii-cofe",
+    "materia": "PLT CAM XXII",
+    "categoria": "MILITAR",
+    "grupo": "CAM XXII",
+    "url": "https://www.daypo.com/plt-cam-xxii-cofe.html"
+  },
+  {
+    "id": "samtc-cam-xxii-cofe",
+    "materia": "SAMTC CAM XXII",
+    "categoria": "MILITAR",
+    "grupo": "CAM XXII",
+    "url": "https://www.daypo.com/samtc-cam-xxii-cofe.html"
+  },
+  {
+    "id": "banco-preguntas-subm-sgos-cofe",
+    "materia": "Banco de Preguntas de SUBM-SGOS",
+    "categoria": "MILITAR",
+    "grupo": "Cultura general militar",
+    "url": "https://www.daypo.com/banco-preguntas-subm-sgos-cofe.html"
+  },
+  {
+    "id": "samtc-cam-xxi-cofe",
+    "materia": "SAMTC CAM XXI",
+    "categoria": "MILITAR",
+    "grupo": "CAM XXI",
+    "url": "https://www.daypo.com/samtc-cam-xxi-cofe.html"
+  },
+  {
+    "id": "historia-cam-xxi-cofe",
+    "materia": "Historia CAM XXI",
+    "categoria": "MILITAR",
+    "grupo": "CAM XXI",
+    "url": "https://www.daypo.com/historia-cam-xxi-cofe.html"
+  },
+  {
+    "id": "liderazgo-cam-xxi-cofe",
+    "materia": "Liderazgo CAM XXI",
+    "categoria": "MILITAR",
+    "grupo": "CAM XXI",
+    "url": "https://www.daypo.com/liderazgo-cam-xxi-cofe.html"
+  },
+  {
+    "id": "plt-cam-xxi-cofe",
+    "materia": "PLT CAM XXI",
+    "categoria": "MILITAR",
+    "grupo": "CAM XXI",
+    "url": "https://www.daypo.com/plt-cam-xxi-cofe.html"
+  }
+]
