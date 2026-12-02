@@ -164,6 +164,8 @@ export default function App() {
   const [errorRecordPersonal, setErrorRecordPersonal] = useState('');
   const [estadoRegistroProgreso, setEstadoRegistroProgreso] = useState('');
   const [calificacionesSimuladores, setCalificacionesSimuladores] = useState({});
+  const [busquedaDashboard, setBusquedaDashboard] = useState('');
+  const [ordenDashboard, setOrdenDashboard] = useState('semestre');
   const [calificandoSimuladorId, setCalificandoSimuladorId] = useState(null);
   const [errorCalificacionesSimulador, setErrorCalificacionesSimulador] = useState('');
   const [cargandoCalificacionSimulador, setCargandoCalificacionSimulador] = useState(false);
@@ -363,6 +365,45 @@ export default function App() {
       window.removeEventListener('focus', cargarEstadisticasGlobales);
     };
   }, [vista, intentoCargarEstadisticas]);
+
+  useEffect(() => {
+    if ((vista !== 'simuladores' && vista !== 'dashboard') || !idVotanteDaypo || simuladores.length === 0) {
+      return undefined;
+    }
+    let cancelado = false;
+
+    const cargarCalificacionesSimuladores = async () => {
+      try {
+        const parametros = new URLSearchParams({
+          visitorId: idVotanteDaypo,
+          ids: simuladores.map((sim) => sim.id).join(','),
+          type: 'simulador'
+        });
+        const response = await fetch(`/api/daypo-calificaciones?${parametros}`, { cache: 'no-store' });
+        const contentType = response.headers.get('content-type') ?? '';
+        if (!contentType.includes('application/json')) return;
+
+        const data = await response.json();
+        if (!response.ok || !data.calificaciones || typeof data.calificaciones !== 'object') return;
+
+        if (!cancelado) {
+          setCalificacionesSimuladores((actuales) => ({
+            ...actuales,
+            ...data.calificaciones
+          }));
+        }
+      } catch (error) {
+        console.error('No se pudieron cargar las valoraciones de los simuladores:', error);
+      }
+    };
+
+    void cargarCalificacionesSimuladores();
+    window.addEventListener('focus', cargarCalificacionesSimuladores);
+    return () => {
+      cancelado = true;
+      window.removeEventListener('focus', cargarCalificacionesSimuladores);
+    };
+  }, [vista, idVotanteDaypo, simuladores]);
 
   useEffect(() => {
     if (vista !== 'daypo' || !idVotanteDaypo) return undefined;
@@ -593,7 +634,6 @@ export default function App() {
     setEstadoRegistroProgreso('');
     setErrorRecordPersonal('');
     setErrorCalificacionesSimulador('');
-    setCalificacionesSimuladores({});
     setMensajeCompartirSimulador('');
     try {
       const mejorResultado = Number(window.localStorage.getItem(`${CLAVE_RECORD_SIMULADOR}:${sim.id}`));
@@ -1556,6 +1596,28 @@ export default function App() {
                           {sim.categoria} • {sim.semestre}
                         </span>
                         <div className="flex items-center gap-2">
+                          {(() => {
+                            const valSim = calificacionesSimuladores[sim.id];
+                            const tieneVotos = valSim && valSim.cantidad > 0;
+                            return (
+                              <span
+                                title={tieneVotos
+                                  ? `Valoración comunitaria: ${valSim.promedio.toFixed(1)} / 5 (${valSim.cantidad} ${valSim.cantidad === 1 ? 'voto' : 'votos'})`
+                                  : 'Sin valoraciones aún'}
+                                className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 font-mono text-[11px] font-bold ${
+                                  tieneVotos
+                                    ? 'border-amber-500 bg-amber-50 text-amber-900'
+                                    : 'border-zinc-300 bg-white/80 text-zinc-500'
+                                }`}
+                              >
+                                <Star
+                                  size={12}
+                                  className={tieneVotos ? 'fill-amber-400 text-amber-500' : 'text-zinc-400'}
+                                />
+                                {tieneVotos ? `${valSim.promedio.toFixed(1)} (${valSim.cantidad})` : '—'}
+                              </span>
+                            );
+                          })()}
                           <span className="text-xs font-bold font-mono">{sim.preguntas.length} preguntas</span>
                           <div className="relative" data-simulador-menu>
                             <button
@@ -1974,6 +2036,155 @@ export default function App() {
                 </div>
               </div>
             </div>
+
+            {/* LISTADO GENERAL DE SIMULADORES Y VALORACIONES TIPO DAYPO */}
+            <section className="bg-white border-4 border-zinc-900 rounded-2xl p-5 md:p-6 shadow-[5px_5px_0px_#18181b] space-y-4">
+              <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b-2 border-zinc-900 pb-4">
+                <div>
+                  <p className="text-xs font-mono text-[#3B6988] uppercase font-bold">CATÁLOGO Y VALORACIÓN COMUNITARIA</p>
+                  <h2 className="text-xl md:text-2xl font-black tracking-tight text-[#002B49]">
+                    SIMULADORES REGISTRADOS ({simuladores.length})
+                  </h2>
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <div className="relative">
+                    <Search className="absolute left-3 top-2.5 text-zinc-500" size={15} />
+                    <input
+                      type="text"
+                      placeholder="Filtrar simulador..."
+                      value={busquedaDashboard}
+                      onChange={(e) => setBusquedaDashboard(e.target.value)}
+                      className="rounded-xl border-2 border-zinc-900 bg-[#F4F7FA] pl-8 pr-3 py-1.5 text-xs font-mono font-bold focus:outline-none"
+                    />
+                  </div>
+                  <select
+                    value={ordenDashboard}
+                    onChange={(e) => setOrdenDashboard(e.target.value)}
+                    aria-label="Ordenar tabla de simuladores"
+                    className="rounded-xl border-2 border-zinc-900 bg-[#F4F7FA] px-3 py-1.5 text-xs font-mono font-bold focus:outline-none cursor-pointer"
+                  >
+                    <option value="semestre">Orden: Semestre</option>
+                    <option value="valoracion">Orden: Mejor valoración ⭐</option>
+                    <option value="preguntas">Orden: Más preguntas</option>
+                    <option value="nombre">Orden: Nombre (A–Z)</option>
+                  </select>
+                </div>
+              </div>
+
+              {(() => {
+                const consultaDash = busquedaDashboard.trim().toLowerCase();
+                const listaDashboard = simuladores
+                  .filter((sim) =>
+                    !consultaDash
+                    || sim.titulo.toLowerCase().includes(consultaDash)
+                    || String(sim.semestre || '').toLowerCase().includes(consultaDash)
+                    || String(sim.categoria || '').toLowerCase().includes(consultaDash)
+                  )
+                  .slice()
+                  .sort((a, b) => {
+                    if (ordenDashboard === 'valoracion') {
+                      const valA = calificacionesSimuladores[a.id]?.promedio ?? 0;
+                      const valB = calificacionesSimuladores[b.id]?.promedio ?? 0;
+                      if (valB !== valA) return valB - valA;
+                      const cantA = calificacionesSimuladores[a.id]?.cantidad ?? 0;
+                      const cantB = calificacionesSimuladores[b.id]?.cantidad ?? 0;
+                      if (cantB !== cantA) return cantB - cantA;
+                    } else if (ordenDashboard === 'preguntas') {
+                      return b.preguntas.length - a.preguntas.length;
+                    } else if (ordenDashboard === 'nombre') {
+                      return a.titulo.localeCompare(b.titulo, 'es');
+                    }
+                    return compararPorSemestreDescendente(a, b);
+                  });
+
+                return (
+                  <div className="overflow-x-auto rounded-xl border-2 border-zinc-900">
+                    <table className="w-full text-left border-collapse text-xs">
+                      <thead>
+                        <tr className="bg-[#002B49] text-white font-mono uppercase text-[11px]">
+                          <th className="py-3 px-4">{listaDashboard.length} Simuladores</th>
+                          <th className="py-3 px-3">Semestre / Área</th>
+                          <th className="py-3 px-3 text-center">Val.</th>
+                          <th className="py-3 px-3 text-center">Preg.</th>
+                          <th className="py-3 px-4 text-right">Acción</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-zinc-200">
+                        {listaDashboard.map((sim, idx) => {
+                          const val = calificacionesSimuladores[sim.id];
+                          const tieneVotos = val && val.cantidad > 0;
+                          return (
+                            <tr
+                              key={sim.id}
+                              className={`${idx % 2 === 0 ? 'bg-white' : 'bg-[#F8FAFC]'} hover:bg-[#FFF7F0] transition`}
+                            >
+                              <td className="py-3 px-4">
+                                <button
+                                  type="button"
+                                  onClick={() => setSimuladorParaElegir(sim)}
+                                  className="text-left font-black text-[#002B49] hover:text-[#FF6B00] hover:underline uppercase cursor-pointer"
+                                >
+                                  {sim.titulo}
+                                </button>
+                                <p className="text-[11px] font-mono text-zinc-500 mt-0.5">{sim.subtitulo}</p>
+                              </td>
+                              <td className="py-3 px-3 whitespace-nowrap font-mono font-bold text-zinc-700">
+                                {sim.categoria} • {sim.semestre}
+                              </td>
+                              <td className="py-3 px-3 whitespace-nowrap text-center font-mono font-bold">
+                                {tieneVotos ? (
+                                  <span
+                                    title={`${val.promedio.toFixed(1)} / 5 (${val.cantidad} ${val.cantidad === 1 ? 'voto' : 'votos'})`}
+                                    className="inline-flex items-center gap-1 rounded-full bg-amber-100 border border-amber-400 px-2.5 py-0.5 text-amber-950"
+                                  >
+                                    {val.promedio.toFixed(1)}
+                                    <Star size={13} className="fill-amber-400 text-amber-500" />
+                                    <span className="text-[10px] text-zinc-600">({val.cantidad})</span>
+                                  </span>
+                                ) : (
+                                  <span className="inline-flex items-center gap-1 text-zinc-400" title="Sin votos todavía">
+                                    — <Star size={13} className="text-zinc-300" />
+                                  </span>
+                                )}
+                              </td>
+                              <td className="py-3 px-3 whitespace-nowrap text-center font-mono font-black text-[#002B49]">
+                                {sim.preguntas.length}
+                              </td>
+                              <td className="py-3 px-4 whitespace-nowrap text-right">
+                                <div className="inline-flex items-center gap-1.5">
+                                  <button
+                                    type="button"
+                                    onClick={() => abrirCuestionario(sim)}
+                                    title="Ver cuestionario"
+                                    className="rounded-lg border border-zinc-900 bg-white px-2.5 py-1 font-mono text-[11px] font-bold hover:bg-zinc-100 cursor-pointer"
+                                  >
+                                    Ver
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => setSimuladorParaElegir(sim)}
+                                    className="rounded-lg bg-[#002B49] px-3 py-1 font-mono text-[11px] font-bold text-white hover:bg-[#FF6B00] hover:text-[#002B49] transition cursor-pointer"
+                                  >
+                                    Practicar
+                                  </button>
+                                </div>
+                              </td>
+                            </tr>
+                          );
+                        })}
+                        {listaDashboard.length === 0 && (
+                          <tr>
+                            <td colSpan={5} className="py-6 text-center font-mono text-zinc-500">
+                              No hay simuladores que coincidan con "{busquedaDashboard}".
+                            </td>
+                          </tr>
+                        )}
+                      </tbody>
+                    </table>
+                  </div>
+                );
+              })()}
+            </section>
           </div>
         )}
 
