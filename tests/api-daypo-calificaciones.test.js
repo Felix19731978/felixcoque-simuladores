@@ -96,6 +96,84 @@ test('guarda o cambia el voto y devuelve el promedio actualizado', async (t) => 
   });
 });
 
+test('mantiene las calificaciones de simuladores internos separadas de Daypo', async (t) => {
+  let requestBody;
+  prepararConfiguracion(t, async (_url, options) => {
+    requestBody = JSON.parse(options.body);
+    return new Response(JSON.stringify({ result: [1, 5, 5] }), {
+      status: 200,
+      headers: { 'Content-Type': 'application/json' }
+    });
+  });
+
+  const response = await POST(new Request('https://example.com/api/daypo-calificaciones', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      id: ID_TEST,
+      rating: 5,
+      visitorId: ID_VOTANTE,
+      type: 'simulador'
+    })
+  }));
+
+  assert.equal(response.status, 200);
+  assert.equal(requestBody[3], `cofe:simulador:calificaciones:${ID_TEST}`);
+  assert.equal(requestBody[4].startsWith(`cofe:simulador:calificaciones:${ID_TEST}:voto:`), true);
+  assert.deepEqual(await response.json(), {
+    calificacion: { promedio: 5, cantidad: 1, miCalificacion: 5 }
+  });
+});
+
+test('lee las calificaciones globales del simulador con un espacio de claves independiente', async (t) => {
+  let requestBody;
+  prepararConfiguracion(t, async (_url, options) => {
+    requestBody = JSON.parse(options.body);
+    return new Response(JSON.stringify({ result: ['{"sum":4,"count":1}', '4'] }), {
+      status: 200,
+      headers: { 'Content-Type': 'application/json' }
+    });
+  });
+
+  const parametros = new URLSearchParams({
+    visitorId: ID_VOTANTE,
+    ids: ID_TEST,
+    type: 'simulador'
+  });
+  const response = await GET(new Request(`https://example.com/api/daypo-calificaciones?${parametros}`));
+
+  assert.equal(response.status, 200);
+  assert.equal(requestBody[1], `cofe:simulador:calificaciones:${ID_TEST}`);
+  assert.equal(requestBody[2].startsWith(`cofe:simulador:calificaciones:${ID_TEST}:voto:`), true);
+  assert.deepEqual(await response.json(), {
+    calificaciones: {
+      [ID_TEST]: { promedio: 4, cantidad: 1, miCalificacion: 4 }
+    }
+  });
+});
+
+test('rechaza tipos de calificación desconocidos antes de consultar Redis', async (t) => {
+  let fetchInvocado = false;
+  prepararConfiguracion(t, async () => {
+    fetchInvocado = true;
+    throw new Error('No debe ejecutarse');
+  });
+
+  const response = await POST(new Request('https://example.com/api/daypo-calificaciones', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      id: ID_TEST,
+      rating: 5,
+      visitorId: ID_VOTANTE,
+      type: 'toString'
+    })
+  }));
+
+  assert.equal(response.status, 400);
+  assert.equal(fetchInvocado, false);
+});
+
 test('rechaza calificaciones fuera del catálogo o del rango de estrellas', async (t) => {
   let fetchInvocado = false;
   prepararConfiguracion(t, async () => {

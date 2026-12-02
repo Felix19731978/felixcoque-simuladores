@@ -1,9 +1,18 @@
 import { createHash } from 'node:crypto';
 import enlacesDaypo from '../src/data/daypo.json' with { type: 'json' };
+import bancosGenerados from '../src/data/bancos.json' with { type: 'json' };
 import { ejecutarComandoUpstash, obtenerConfiguracionUpstash } from '../server/upstash.js';
 
-const IDS_DAYPO = new Set(enlacesDaypo.map((enlace) => enlace.id));
-const PREFIJO_CLAVE = 'cofe:daypo:calificaciones';
+const CATALOGOS_CALIFICABLES = {
+  daypo: {
+    ids: new Set(enlacesDaypo.map((enlace) => enlace.id)),
+    prefijo: 'cofe:daypo:calificaciones'
+  },
+  simulador: {
+    ids: new Set(bancosGenerados.map((simulador) => simulador.id)),
+    prefijo: 'cofe:simulador:calificaciones'
+  }
+};
 const SCRIPT_CALIFICAR = `
 local rating = tonumber(ARGV[1])
 local raw = redis.call('GET', KEYS[1])
@@ -68,14 +77,20 @@ const crearResumenCalificacion = (suma, cantidad, miCalificacion) => {
   };
 };
 
-const leerIdsSolicitados = (url) => {
+const obtenerCatalogo = (tipo) => (
+  Object.prototype.hasOwnProperty.call(CATALOGOS_CALIFICABLES, tipo)
+    ? CATALOGOS_CALIFICABLES[tipo]
+    : null
+);
+
+const leerIdsSolicitados = (url, catalogo) => {
   const parametro = url.searchParams.get('ids');
-  const ids = parametro ? parametro.split(',') : enlacesDaypo.map((enlace) => enlace.id);
+  const ids = parametro ? parametro.split(',') : [...catalogo.ids];
   if (
     ids.length < 1
-    || ids.length > IDS_DAYPO.size
+    || ids.length > catalogo.ids.size
     || new Set(ids).size !== ids.length
-    || ids.some((id) => !IDS_DAYPO.has(id))
+    || ids.some((id) => !catalogo.ids.has(id))
   ) {
     return null;
   }
@@ -91,17 +106,19 @@ export async function GET(request) {
   }
 
   const url = new URL(request.url);
+  const tipo = url.searchParams.get('type') ?? 'daypo';
+  const catalogo = obtenerCatalogo(tipo);
   const identificadorVotante = url.searchParams.get('visitorId');
-  const ids = leerIdsSolicitados(url);
-  if (!esIdentificadorVotanteValido(identificadorVotante) || !ids) {
+  const ids = catalogo ? leerIdsSolicitados(url, catalogo) : null;
+  if (!catalogo || !esIdentificadorVotanteValido(identificadorVotante) || !ids) {
     return jsonResponse({ error: 'La consulta de calificaciones contiene datos inválidos.' }, 400);
   }
 
   try {
     const hashVotante = obtenerHashVotante(identificadorVotante);
     const claves = ids.flatMap((id) => [
-      `${PREFIJO_CLAVE}:${id}`,
-      `${PREFIJO_CLAVE}:${id}:voto:${hashVotante}`
+      `${catalogo.prefijo}:${id}`,
+      `${catalogo.prefijo}:${id}:voto:${hashVotante}`
     ]);
     const resultado = await ejecutarComandoUpstash(configuracion, '', ['MGET', ...claves]);
     if (!Array.isArray(resultado.result) || resultado.result.length !== claves.length) {
@@ -128,8 +145,8 @@ export async function GET(request) {
 
     return jsonResponse({ calificaciones });
   } catch (error) {
-    console.error('No se pudieron leer las calificaciones de Daypo.', error);
-    return jsonResponse({ error: 'No se pudieron cargar las calificaciones de Daypo.' }, 502);
+    console.error(`No se pudieron leer las calificaciones de ${tipo}.`, error);
+    return jsonResponse({ error: `No se pudieron cargar las calificaciones de ${tipo}.` }, 502);
   }
 }
 
@@ -148,9 +165,10 @@ export async function POST(request) {
     return jsonResponse({ error: 'La calificación enviada no es JSON válido.' }, 400);
   }
 
-  const { id, rating, visitorId } = datos ?? {};
+  const { id, rating, visitorId, type = 'daypo' } = datos ?? {};
+  const catalogo = obtenerCatalogo(type);
   if (
-    !IDS_DAYPO.has(id)
+    !catalogo?.ids.has(id)
     || !esIdentificadorVotanteValido(visitorId)
     || !Number.isSafeInteger(rating)
     || rating < 1
@@ -165,8 +183,8 @@ export async function POST(request) {
       'EVAL',
       SCRIPT_CALIFICAR,
       2,
-      `${PREFIJO_CLAVE}:${id}`,
-      `${PREFIJO_CLAVE}:${id}:voto:${hashVotante}`,
+      `${catalogo.prefijo}:${id}`,
+      `${catalogo.prefijo}:${id}:voto:${hashVotante}`,
       rating
     ]);
     const valores = resultado.result;
@@ -178,7 +196,7 @@ export async function POST(request) {
       calificacion: crearResumenCalificacion(valores[1], valores[0], valores[2])
     });
   } catch (error) {
-    console.error('No se pudo guardar la calificación de Daypo.', error);
-    return jsonResponse({ error: 'No se pudo guardar la calificación de Daypo.' }, 502);
+    console.error(`No se pudo guardar la calificación de ${type}.`, error);
+    return jsonResponse({ error: `No se pudo guardar la calificación de ${type}.` }, 502);
   }
 }

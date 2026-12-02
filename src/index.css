@@ -15,3 +15,31 @@
     animation: none;
   }
 }
+
+@media print {
+  body * {
+    visibility: hidden !important;
+  }
+
+  .reporte-simulador,
+  .reporte-simulador * {
+    visibility: visible !important;
+  }
+
+  .reporte-simulador {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    padding: 0 !important;
+    color: #18181b;
+    background: white;
+  }
+
+  .reporte-simulador details:not([open]) > ol {
+    display: block !important;
+  }
+
+  .no-impresion {
+    display: none !important;
+  }
+}
