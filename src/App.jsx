@@ -35,13 +35,32 @@ const SIMULADORES_INICIALES = [
 
 const ESTADISTICAS_INICIALES = { completados: 0, evaluadas: 0, aciertos: 0 };
 const CLAVE_VOTANTE_DAYPO = 'felixcoque:daypo-votante:v1';
+const CLAVE_RECORD_SIMULADOR = 'felixcoque:record-simulador:v1';
 const PATRON_UUID = /^[a-f\d]{8}-(?:[a-f\d]{4}-){3}[a-f\d]{12}$/i;
+const CARITAS_CALIFICACION = ['😞', '😕', '😐', '🙂', '🤩'];
 
 const combinarEstadisticas = (actuales, recibidas) => ({
   completados: Math.max(actuales.completados, recibidas.completados),
   evaluadas: Math.max(actuales.evaluadas, recibidas.evaluadas),
   aciertos: Math.max(actuales.aciertos, recibidas.aciertos)
 });
+
+const formatearDuracion = (segundos) =>
+  `${Math.floor(segundos / 60)}:${String(segundos % 60).padStart(2, '0')}`;
+
+const obtenerTextoRespuesta = (pregunta, respuesta) => {
+  if (respuesta === undefined || respuesta === null) return 'Sin responder';
+  if (pregunta.tipo === 'relacionar' && pregunta.relacion) {
+    const relaciones = pregunta.relacion.izquierda.map((texto, indice) => {
+      const opcion = pregunta.relacion.derecha[Number(respuesta[indice])];
+      return `${texto} → ${opcion ?? 'Sin seleccionar'}`;
+    });
+    return relaciones.join(' · ');
+  }
+  const indices = Array.isArray(respuesta) ? respuesta : [respuesta];
+  if (indices.length === 0) return 'Sin responder';
+  return indices.map((indice) => pregunta.opciones[Number(indice)] ?? 'Opción no disponible').join(' · ');
+};
 
 const seleccionarPreguntasAleatorias = (preguntas, cantidad) => {
   const mezcladas = [...preguntas];
@@ -119,6 +138,8 @@ export default function App() {
   const [stats, setStats] = useState(ESTADISTICAS_INICIALES);
   const [errorEstadisticas, setErrorEstadisticas] = useState('');
   const [cargandoEstadisticas, setCargandoEstadisticas] = useState(true);
+  const [estadisticasCargadas, setEstadisticasCargadas] = useState(false);
+  const [intentoCargarEstadisticas, setIntentoCargarEstadisticas] = useState(0);
   const [idVotanteDaypo] = useState(obtenerIdentificadorVotanteDaypo);
   const [errorCalificacionesDaypo, setErrorCalificacionesDaypo] = useState(
     idVotanteDaypo ? '' : 'No se pudieron habilitar las calificaciones en este navegador.'
@@ -138,6 +159,16 @@ export default function App() {
   const [comprobadasEstudio, setComprobadasEstudio] = useState({});
   const [finalizado, setFinalizado] = useState(false);
   const [tiempoRestante, setTiempoRestante] = useState(0);
+  const [tiempoTranscurrido, setTiempoTranscurrido] = useState(0);
+  const [mejorResultadoPersonal, setMejorResultadoPersonal] = useState(0);
+  const [errorRecordPersonal, setErrorRecordPersonal] = useState('');
+  const [estadoRegistroProgreso, setEstadoRegistroProgreso] = useState('');
+  const [calificacionesSimuladores, setCalificacionesSimuladores] = useState({});
+  const [calificandoSimuladorId, setCalificandoSimuladorId] = useState(null);
+  const [errorCalificacionesSimulador, setErrorCalificacionesSimulador] = useState('');
+  const [cargandoCalificacionSimulador, setCargandoCalificacionSimulador] = useState(false);
+  const [mensajeCompartirSimulador, setMensajeCompartirSimulador] = useState('');
+  const inicioSimuladorRef = useRef(0);
   const [fotoPerfilUrl, setFotoPerfilUrl] = useState('');
   const [fotoPerfilArchivo, setFotoPerfilArchivo] = useState(null);
   const [fotoPerfilVistaPrevia, setFotoPerfilVistaPrevia] = useState('');
@@ -158,6 +189,60 @@ export default function App() {
   const [calificacionHoverDaypo, setCalificacionHoverDaypo] = useState({ id: '', valor: 0 });
   const [visitas, setVisitas] = useState(null);
   const [errorContadorVisitas, setErrorContadorVisitas] = useState('');
+
+  // Terminal cofe.exe y modo administrador oculto
+  const CLAVE_ADMIN_TERMINAL = 'cofe2026';
+  const [comandoTerminal, setComandoTerminal] = useState('');
+  const [salidaTerminal, setSalidaTerminal] = useState('');
+  const [modoAdminActivo, setModoAdminActivo] = useState(false);
+
+  const descargarArchivoJson = (nombreArchivo, datos) => {
+    const blob = new Blob([JSON.stringify(datos, null, 2)], { type: 'application/json;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const enlace = document.createElement('a');
+    enlace.href = url;
+    enlace.download = nombreArchivo;
+    document.body.appendChild(enlace);
+    enlace.click();
+    enlace.remove();
+    URL.revokeObjectURL(url);
+  };
+
+  const ejecutarComandoTerminal = (event) => {
+    event.preventDefault();
+    const entrada = comandoTerminal.trim();
+    if (!entrada) return;
+    const partes = entrada.split(/\s+/);
+    const cmd = partes[0].toLowerCase();
+
+    if (cmd === 'clear') {
+      setSalidaTerminal('');
+    } else if (cmd === 'help') {
+      setSalidaTerminal('Comandos: status, clear');
+    } else if (cmd === 'status') {
+      setSalidaTerminal(`unemi: ok • ${simuladores.length} bancos activos`);
+    } else if (cmd === 'admin') {
+      if (partes[1] === CLAVE_ADMIN_TERMINAL) {
+        setModoAdminActivo(true);
+        setSalidaTerminal('Acceso concedido: descarga de bancos habilitada.');
+      } else {
+        setSalidaTerminal('Permiso denegado.');
+      }
+    } else if (cmd === 'salir' || cmd === 'logout') {
+      setModoAdminActivo(false);
+      setSalidaTerminal('Sesión cerrada.');
+    } else if (cmd === 'exportar' && partes[1] === 'todo') {
+      if (!modoAdminActivo) {
+        setSalidaTerminal('Comando no reconocido.');
+      } else {
+        descargarArchivoJson('bancos-cofe-completo.json', simuladores);
+        setSalidaTerminal(`Exportados ${simuladores.length} bancos.`);
+      }
+    } else {
+      setSalidaTerminal(`cofe.exe: '${cmd}' no reconocido.`);
+    }
+    setComandoTerminal('');
+  };
 
   const gruposDaypo = [...new Set(enlacesDaypo.map((enlace) => enlace.grupo))];
   const consultaDaypo = busquedaDaypo.trim().normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('es');
@@ -250,6 +335,7 @@ export default function App() {
 
         if (!cancelado) {
           setStats((actuales) => combinarEstadisticas(actuales, data.stats));
+          setEstadisticasCargadas(true);
           setErrorEstadisticas('');
         }
       } catch (error) {
@@ -276,7 +362,7 @@ export default function App() {
       clearInterval(intervalo);
       window.removeEventListener('focus', cargarEstadisticasGlobales);
     };
-  }, [vista]);
+  }, [vista, intentoCargarEstadisticas]);
 
   useEffect(() => {
     if (vista !== 'daypo' || !idVotanteDaypo) return undefined;
@@ -321,12 +407,87 @@ export default function App() {
   }, [vista, idVotanteDaypo]);
 
   useEffect(() => {
+    if (vista !== 'jugando' || !finalizado || !simActivo || !idVotanteDaypo) return undefined;
+    let cancelado = false;
+
+    const cargarCalificacionSimulador = async () => {
+      setCargandoCalificacionSimulador(true);
+      try {
+        const parametros = new URLSearchParams({
+          visitorId: idVotanteDaypo,
+          ids: simActivo.id,
+          type: 'simulador'
+        });
+        const response = await fetch(`/api/daypo-calificaciones?${parametros}`, { cache: 'no-store' });
+        const contentType = response.headers.get('content-type') ?? '';
+        if (!contentType.includes('application/json')) {
+          throw new Error('Las calificaciones compartidas requieren la web desplegada con Vercel.');
+        }
+
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || 'No se pudo cargar la valoración del simulador.');
+        const calificacion = data.calificaciones?.[simActivo.id];
+        if (
+          !calificacion
+          || !Number.isFinite(calificacion.promedio)
+          || calificacion.promedio < 0
+          || calificacion.promedio > 5
+          || !Number.isSafeInteger(calificacion.cantidad)
+          || calificacion.cantidad < 0
+          || (calificacion.miCalificacion !== null
+            && (!Number.isSafeInteger(calificacion.miCalificacion)
+              || calificacion.miCalificacion < 1
+              || calificacion.miCalificacion > 5))
+        ) {
+          throw new Error('El servicio devolvió una valoración de simulador inválida.');
+        }
+
+        if (!cancelado) {
+          setCalificacionesSimuladores((actuales) => ({
+            ...actuales,
+            [simActivo.id]: calificacion
+          }));
+          setErrorCalificacionesSimulador('');
+        }
+      } catch (error) {
+        console.error('No se pudo cargar la valoración del simulador:', error);
+        if (!cancelado) {
+          setErrorCalificacionesSimulador(error instanceof Error
+            ? error.message
+            : 'No se pudo cargar la valoración del simulador.');
+        }
+      } finally {
+        if (!cancelado) setCargandoCalificacionSimulador(false);
+      }
+    };
+
+    void cargarCalificacionSimulador();
+    return () => {
+      cancelado = true;
+    };
+  }, [vista, finalizado, simActivo, idVotanteDaypo]);
+
+  useEffect(() => {
     if (vista !== 'jugando' || !temporizadorActivo || finalizado || tiempoRestante <= 0) return;
     const timer = setInterval(() => {
       setTiempoRestante((prev) => Math.max(0, prev - 1));
     }, 1000);
     return () => clearInterval(timer);
   }, [vista, temporizadorActivo, finalizado, tiempoRestante]);
+
+  useEffect(() => {
+    if (vista === 'jugando' && !finalizado && !inicioSimuladorRef.current) {
+      inicioSimuladorRef.current = Date.now();
+    }
+  }, [vista, finalizado, simActivo?.id]);
+
+  useEffect(() => {
+    if (vista !== 'jugando' || finalizado || !inicioSimuladorRef.current) return undefined;
+    const timer = setInterval(() => {
+      setTiempoTranscurrido(Math.floor((Date.now() - inicioSimuladorRef.current) / 1000));
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [vista, finalizado, simActivo?.id]);
 
   useEffect(() => {
     if (vista === 'jugando' && temporizadorActivo && !finalizado && tiempoRestante === 0) {
@@ -417,6 +578,7 @@ export default function App() {
 
   const iniciarSimulador = (sim, esExamen, activarTemporizador = esExamen) => {
     finalizacionRegistradaRef.current = false;
+    inicioSimuladorRef.current = 0;
     setSimActivo(sim);
     setSimuladorParaElegir(null);
     setSimuladorParaConfigurar(null);
@@ -427,6 +589,20 @@ export default function App() {
     setComprobadasEstudio({});
     setFinalizado(false);
     setTiempoRestante(sim.preguntas.length * 60);
+    setTiempoTranscurrido(0);
+    setEstadoRegistroProgreso('');
+    setErrorRecordPersonal('');
+    setErrorCalificacionesSimulador('');
+    setCalificacionesSimuladores({});
+    setMensajeCompartirSimulador('');
+    try {
+      const mejorResultado = Number(window.localStorage.getItem(`${CLAVE_RECORD_SIMULADOR}:${sim.id}`));
+      setMejorResultadoPersonal(Number.isFinite(mejorResultado) ? Math.min(100, Math.max(0, mejorResultado)) : 0);
+    } catch (error) {
+      console.error('No se pudo leer el récord personal del simulador:', error);
+      setMejorResultadoPersonal(0);
+      setErrorRecordPersonal('No se pudo cargar el récord guardado en este navegador.');
+    }
     setVista('jugando');
   };
 
@@ -527,6 +703,20 @@ export default function App() {
     simActivo.preguntas.forEach((p, idx) => {
       if (esPreguntaCorrecta(p, respuestasUsuario[idx])) aciertosRun++;
     });
+    const duracionRun = tiempoTranscurrido;
+    const porcentajeRun = Math.round((aciertosRun / simActivo.preguntas.length) * 100);
+    setTiempoTranscurrido(duracionRun);
+    setEstadoRegistroProgreso('guardando');
+    if (porcentajeRun > mejorResultadoPersonal) {
+      setMejorResultadoPersonal(porcentajeRun);
+      try {
+        window.localStorage.setItem(`${CLAVE_RECORD_SIMULADOR}:${simActivo.id}`, String(porcentajeRun));
+        setErrorRecordPersonal('');
+      } catch (error) {
+        console.error('No se pudo guardar el récord personal del simulador:', error);
+        setErrorRecordPersonal('No se pudo guardar el récord en este navegador.');
+      }
+    }
     setFinalizado(true);
 
     const registrarResultadoGlobal = async () => {
@@ -560,10 +750,13 @@ export default function App() {
         }
 
         setStats((actuales) => combinarEstadisticas(actuales, data.stats));
+        setEstadisticasCargadas(true);
         setErrorEstadisticas('');
+        setEstadoRegistroProgreso('guardado');
       } catch (error) {
         console.error('No se pudo registrar el resultado compartido:', error);
         setErrorEstadisticas(error instanceof Error ? error.message : 'No se pudo registrar el resultado compartido.');
+        setEstadoRegistroProgreso('error');
       }
     };
 
@@ -606,6 +799,78 @@ export default function App() {
       setErrorCalificacionesDaypo(error instanceof Error ? error.message : 'No se pudo guardar tu calificación.');
     } finally {
       setCalificandoDaypoId(null);
+    }
+  };
+
+  const calificarSimulador = async (id, rating) => {
+    if (!idVotanteDaypo || calificandoSimuladorId) return;
+    setCalificandoSimuladorId(id);
+
+    try {
+      const response = await fetch('/api/daypo-calificaciones', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id, rating, visitorId: idVotanteDaypo, type: 'simulador' })
+      });
+      const contentType = response.headers.get('content-type') ?? '';
+      if (!contentType.includes('application/json')) {
+        throw new Error('Las calificaciones compartidas requieren la web desplegada con Vercel.');
+      }
+
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || 'No se pudo guardar tu valoración.');
+      if (
+        !data.calificacion
+        || !Number.isFinite(data.calificacion.promedio)
+        || data.calificacion.promedio < 0
+        || data.calificacion.promedio > 5
+        || !Number.isSafeInteger(data.calificacion.cantidad)
+        || data.calificacion.cantidad < 1
+        || data.calificacion.miCalificacion !== rating
+      ) {
+        throw new Error('El servicio devolvió una valoración de simulador inválida.');
+      }
+
+      setCalificacionesSimuladores((actuales) => ({ ...actuales, [id]: data.calificacion }));
+      setErrorCalificacionesSimulador('');
+    } catch (error) {
+      console.error('No se pudo guardar la valoración del simulador:', error);
+      setErrorCalificacionesSimulador(error instanceof Error
+        ? error.message
+        : 'No se pudo guardar tu valoración.');
+    } finally {
+      setCalificandoSimuladorId(null);
+    }
+  };
+
+  const compartirSimulador = async (canal) => {
+    if (!simActivo) return;
+    const url = new URL(window.location.href);
+    url.searchParams.set('simulador', simActivo.id);
+    const enlace = url.toString();
+    const texto = `Practiqué ${simActivo.titulo} en felixcoque.dev.`;
+
+    if (canal === 'facebook') {
+      window.open(`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(enlace)}`, '_blank', 'noopener,noreferrer');
+      setMensajeCompartirSimulador('Se abrió Facebook para compartir el simulador.');
+      return;
+    }
+
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: simActivo.titulo, text: texto, url: enlace });
+        setMensajeCompartirSimulador('Enlace compartido.');
+      } else if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(enlace);
+        setMensajeCompartirSimulador('Enlace copiado. Pégalo en Instagram para compartirlo.');
+      } else {
+        window.prompt('Copia este enlace para compartir el simulador en Instagram:', enlace);
+        setMensajeCompartirSimulador('Puedes copiar el enlace y pegarlo en Instagram.');
+      }
+    } catch (error) {
+      if (error instanceof Error && error.name === 'AbortError') return;
+      console.error('No se pudo compartir el simulador:', error);
+      setMensajeCompartirSimulador('No se pudo compartir automáticamente. Copia el enlace desde el menú del simulador.');
     }
   };
 
@@ -652,6 +917,37 @@ export default function App() {
   const pregActual = simActivo?.preguntas[indicePregunta];
   const respuestasCorrectasActuales = pregActual?.correctas || [pregActual?.correcta ?? 0];
   const yaComprobada = !modoExamen && comprobadasEstudio[indicePregunta];
+  const obtenerEstadoPregunta = (pregunta, indice) => {
+    const respuesta = respuestasUsuario[indice];
+    const respondida = pregunta.tipo === 'multiple'
+      ? Array.isArray(respuesta) && respuesta.length > 0
+      : pregunta.tipo === 'relacionar'
+        ? respuesta && Object.keys(respuesta).length > 0
+        : respuesta !== undefined && respuesta !== null;
+    if (!respondida) return 'pendiente';
+    const evaluada = finalizado || (!modoExamen && comprobadasEstudio[indice]);
+    if (!evaluada) return 'respondida';
+    return esPreguntaCorrecta(pregunta, respuesta) ? 'correcta' : 'incorrecta';
+  };
+  const preguntasRespondidas = simActivo?.preguntas.filter((pregunta, indice) =>
+    obtenerEstadoPregunta(pregunta, indice) !== 'pendiente'
+  ).length ?? 0;
+  const preguntasSinResponder = (simActivo?.preguntas.length ?? 0) - preguntasRespondidas;
+  const preguntasIncorrectas = simActivo?.preguntas.filter((pregunta, indice) =>
+    obtenerEstadoPregunta(pregunta, indice) === 'incorrecta'
+  ).length ?? 0;
+  const aciertosFinales = simActivo?.preguntas.filter((pregunta, indice) =>
+    esPreguntaCorrecta(pregunta, respuestasUsuario[indice])
+  ).length ?? 0;
+  const porcentajeFinal = simActivo?.preguntas.length
+    ? Math.round((aciertosFinales / simActivo.preguntas.length) * 100)
+    : 0;
+  const calificacionFinal = simActivo?.preguntas.length
+    ? (aciertosFinales / simActivo.preguntas.length) * 10
+    : 0;
+  const calificacionComunitariaSimulador = simActivo
+    ? calificacionesSimuladores[simActivo.id]
+    : null;
   const cantidadTotalConfigurada = simuladorParaConfigurar?.preguntas.length ?? 0;
   const cantidadIngresada = Number(cantidadPreguntasPractica);
   const cantidadPersonalizadaValida = Number.isInteger(cantidadIngresada)
@@ -838,7 +1134,22 @@ export default function App() {
                     : `${visitas.toLocaleString('es-EC')} visitas`}
                 </span>
               </p>
-              <p className="pt-2 text-zinc-950 font-bold">felix@cofe:~$ <span className="animate-pulse">▋</span></p>
+              {salidaTerminal && (
+                <p className="pt-1 text-[10px] font-bold text-indigo-800 break-words">{salidaTerminal}</p>
+              )}
+              <form onSubmit={ejecutarComandoTerminal} className="pt-2 flex items-center gap-1 text-zinc-950 font-bold">
+                <label htmlFor="cofe-terminal-input" className="shrink-0">felix@cofe:~$</label>
+                <input
+                  id="cofe-terminal-input"
+                  type="text"
+                  value={comandoTerminal}
+                  onChange={(e) => setComandoTerminal(e.target.value)}
+                  autoComplete="off"
+                  spellCheck="false"
+                  aria-label="Terminal cofe.exe"
+                  className="min-w-0 flex-1 bg-transparent font-mono text-xs font-bold text-zinc-950 focus:outline-none"
+                />
+              </form>
             </div>
           </div>
         </div>
@@ -1031,7 +1342,11 @@ export default function App() {
               {[
                 { label: 'SIMULADORES', value: simuladores.length, color: 'text-[#002B49]' },
                 { label: 'PREGUNTAS DISPONIBLES', value: preguntasTotales.toLocaleString('es-EC'), color: 'text-[#3B6988]' },
-                { label: 'SIMULACROS COMPLETADOS', value: stats.completados, color: 'text-[#FF6B00]' }
+                {
+                  label: 'SIMULADORES INTERNOS COMPLETADOS',
+                  value: estadisticasCargadas ? stats.completados : '—',
+                  color: 'text-[#FF6B00]'
+                }
               ].map((dato) => (
                 <div key={dato.label} className="rounded-2xl border border-[#D8E2EB] bg-white px-5 py-4">
                   <p className="font-mono text-[10px] font-bold tracking-wide text-zinc-500">{dato.label}</p>
@@ -1316,6 +1631,16 @@ export default function App() {
                       >
                         <Share2 size={14} />
                       </button>
+                      {modoAdminActivo && (
+                        <button
+                          type="button"
+                          onClick={() => descargarArchivoJson(`${sim.id}.json`, sim)}
+                          title="Descargar banco con respuestas (Admin)"
+                          className="col-span-12 flex items-center justify-center gap-1.5 py-2 rounded-xl border-2 border-emerald-700 bg-emerald-50 text-emerald-900 text-xs font-mono font-bold hover:bg-emerald-100 cursor-pointer"
+                        >
+                          Descargar Banco JSON ({sim.preguntas.length} preg.)
+                        </button>
+                      )}
                     </div>
                   </div>
                 );
@@ -1370,6 +1695,28 @@ export default function App() {
                 >
                   Abrir Daypo COFE <ArrowRight size={16} />
                 </button>
+              </article>
+
+              <article className="flex min-h-64 flex-col justify-between rounded-3xl border border-[#D8E2EB] border-t-4 border-t-[#002B49] bg-white p-6 shadow-sm transition hover:-translate-y-0.5 hover:shadow-lg">
+                <div>
+                  <span className="inline-flex rounded-full bg-[#EAF2F8] px-3 py-1 font-mono text-[10px] font-bold uppercase text-[#002B49]">
+                    Inteligencia Artificial · UNEMI
+                  </span>
+                  <h2 className="mt-4 text-2xl font-black uppercase tracking-tight text-[#002B49]">
+                    ASISTENCIA-AI <span className="text-[#FF6B00]">LSTM</span>
+                  </h2>
+                  <p className="mt-2 text-sm leading-relaxed text-[#3B6988]">
+                    Plataforma de soporte académico y gestión TI con pronóstico de incidencias mediante red neuronal LSTM y asistente virtual.
+                  </p>
+                </div>
+                <a
+                  href="https://asistencia-ai-unemi.streamlit.app"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-6 inline-flex items-center justify-center gap-2 rounded-xl bg-[#002B49] px-4 py-3 text-sm font-bold text-white transition hover:bg-[#073759] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF6B00]"
+                >
+                  Abrir plataforma <ExternalLink size={16} />
+                </a>
               </article>
             </div>
           </section>
@@ -1588,12 +1935,24 @@ export default function App() {
             <div className="bg-white border-4 border-zinc-900 rounded-2xl p-6 shadow-[5px_5px_0px_#18181b]">
               <p className="text-xs font-mono text-zinc-500 uppercase font-bold">FELIXCOQUE.DEV • INFORME DE RENDIMIENTO</p>
               <h1 className="text-3xl md:text-4xl font-black tracking-tight mt-1">EL PULSO DE TU PRÁCTICA</h1>
-              <p className="text-sm text-zinc-600 mt-1">Métricas globales compartidas de todos los compañeros que completan simuladores.</p>
+              <p className="text-sm text-zinc-600 mt-1">
+                Métricas globales de quienes finalizan simuladores en esta web. Abrir o completar un test en Daypo externo no se registra aquí.
+              </p>
             </div>
             {errorEstadisticas && (
-              <p role="alert" className="rounded-xl border-2 border-amber-500 bg-amber-50 p-3 text-sm font-semibold text-amber-950">
-                {errorEstadisticas}
-              </p>
+              <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border-2 border-amber-500 bg-amber-50 p-3 text-sm font-semibold text-amber-950">
+                <span>{errorEstadisticas}</span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setCargandoEstadisticas(true);
+                    setIntentoCargarEstadisticas((intento) => intento + 1);
+                  }}
+                  className="rounded-lg border border-amber-700 px-3 py-1.5 text-xs font-bold hover:bg-amber-100"
+                >
+                  Reintentar
+                </button>
+              </div>
             )}
             {cargandoEstadisticas && (
               <p role="status" className="text-sm font-semibold text-zinc-600">Cargando estadísticas globales...</p>
@@ -1601,15 +1960,15 @@ export default function App() {
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <div className="bg-white border-4 border-zinc-900 rounded-2xl p-5 shadow-[4px_4px_0px_#18181b]">
                 <p className="text-xs font-mono text-zinc-500 uppercase font-bold">• SIMULADORES COMPLETADOS • TODOS</p>
-                <p className="text-4xl font-black mt-2">{stats.completados}</p>
+                <p className="text-4xl font-black mt-2">{estadisticasCargadas ? stats.completados : '—'}</p>
               </div>
               <div className="bg-white border-4 border-zinc-900 rounded-2xl p-5 shadow-[4px_4px_0px_#18181b]">
                 <p className="text-xs font-mono text-zinc-500 uppercase font-bold">• PREGUNTAS EVALUADAS • TODOS</p>
-                <p className="text-4xl font-black mt-2">{stats.evaluadas}</p>
+                <p className="text-4xl font-black mt-2">{estadisticasCargadas ? stats.evaluadas : '—'}</p>
               </div>
               <div className="bg-white border-4 border-zinc-900 rounded-2xl p-5 shadow-[4px_4px_0px_#18181b]">
                 <p className="text-xs font-mono text-zinc-500 uppercase font-bold">• PUNTUACIÓN GLOBAL</p>
-                <p className="text-4xl font-black mt-2">{porcentajeGlobal}%</p>
+                <p className="text-4xl font-black mt-2">{estadisticasCargadas ? `${porcentajeGlobal}%` : '—'}</p>
                 <div className="w-full bg-zinc-200 h-2.5 rounded-full mt-2.5 border border-zinc-900 overflow-hidden">
                   <div className="bg-emerald-500 h-full" style={{ width: `${porcentajeGlobal}%` }}></div>
                 </div>
@@ -2094,7 +2453,8 @@ export default function App() {
 
         {/* VISTA: SIMULADOR ACTIVO */}
         {vista === 'jugando' && simActivo && pregActual && (
-          <div className="bg-white text-zinc-900 border-4 border-zinc-900 rounded-3xl p-6 max-w-3xl mx-auto shadow-[6px_6px_0px_#18181b]">
+          <div className="simulador-sesion mx-auto grid w-full max-w-6xl gap-5 lg:grid-cols-[minmax(0,1fr)_16rem]">
+          <div className="bg-white text-zinc-900 border-4 border-zinc-900 rounded-3xl p-6 shadow-[6px_6px_0px_#18181b]">
             <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b-2 border-zinc-900">
               <div>
                 <span className="text-xs font-mono text-zinc-500 font-bold">
@@ -2103,6 +2463,9 @@ export default function App() {
                 <h2 className="text-xl font-black uppercase mt-0.5">{simActivo.titulo}</h2>
               </div>
               <div className="flex items-center gap-3">
+                <span className="flex items-center gap-1.5 px-3 py-1 rounded-lg bg-sky-50 border-2 border-zinc-900 font-mono text-sm font-bold shadow-[1.5px_1.5px_0px_#18181b]">
+                  <Clock size={15} /> {formatearDuracion(tiempoTranscurrido)}
+                </span>
                 {temporizadorActivo && !finalizado && (
                   <span className="flex items-center gap-1.5 px-3 py-1 rounded-lg bg-amber-100 border-2 border-zinc-900 font-mono text-sm font-bold shadow-[1.5px_1.5px_0px_#18181b]">
                     <Clock size={15} /> {Math.floor(tiempoRestante / 60)}:{String(tiempoRestante % 60).padStart(2, '0')}
@@ -2113,7 +2476,22 @@ export default function App() {
                 </button>
               </div>
             </div>
-
+            {(() => {
+              const aciertosEnVivo = simActivo.preguntas.filter((p, idx) =>
+                obtenerEstadoPregunta(p, idx) === 'correcta'
+              ).length;
+              const fallosEnVivo = simActivo.preguntas.filter((p, idx) =>
+                obtenerEstadoPregunta(p, idx) === 'incorrecta'
+              ).length;
+              return (
+                <div className="mt-4 grid grid-cols-2 sm:grid-cols-4 gap-2 rounded-xl border-2 border-zinc-900 bg-[#F4F7FA] px-4 py-2.5 font-mono text-xs font-black">
+                  <span>Cuestión: {finalizado ? 'FIN' : `${indicePregunta + 1}/${simActivo.preguntas.length}`}</span>
+                  <span className="text-emerald-700">Aciertos: {finalizado ? aciertosFinales : aciertosEnVivo}</span>
+                  <span className="text-red-700">Fallos: {finalizado ? preguntasIncorrectas : fallosEnVivo}</span>
+                  <span className="text-[#002B49]">Puntos: {finalizado ? aciertosFinales : aciertosEnVivo}</span>
+                </div>
+              );
+            })()}
             {!finalizado ? (
               <div className="mt-6">
                 <div className="flex justify-between text-xs font-mono text-zinc-500 mb-2 font-bold">
@@ -2248,31 +2626,245 @@ export default function App() {
                 </div>
               </div>
             ) : (
-              <div className="py-8 text-center space-y-4">
-                <h3 className="text-2xl font-black uppercase">¡SIMULACIÓN COMPLETADA!</h3>
-                <p className="text-sm text-zinc-600">Resultados de {simActivo.titulo}</p>
-                <div className="inline-block border-4 border-zinc-900 rounded-2xl px-8 py-5 bg-zinc-50 my-2 shadow-[4px_4px_0px_#18181b]">
-                  <p className="text-xs font-mono text-zinc-500 font-bold">CALIFICACIÓN SOBRE 10</p>
-                  <p className="text-5xl font-black mt-1">
-                    {((simActivo.preguntas.filter((p, i) => esPreguntaCorrecta(p, respuestasUsuario[i])).length / simActivo.preguntas.length) * 10).toFixed(2)}
+              <div className="reporte-simulador space-y-5 py-6">
+                <header className="text-center">
+                  <p className="font-mono text-xs font-bold uppercase tracking-wide text-emerald-700">Resultados del simulador</p>
+                  <h3 className="mt-1 text-2xl font-black uppercase">¡Simulación completada!</h3>
+                  <p className="mt-1 text-sm text-zinc-600">{simActivo.titulo}</p>
+                </header>
+
+                <div className="rounded-2xl border-4 border-zinc-900 bg-[#F4F7FA] p-6 text-center shadow-[4px_4px_0px_#18181b] space-y-3">
+                  <p className="text-lg md:text-xl font-black text-[#002B49]">
+                    Ha obtenido una puntuación de <span className="text-emerald-700">{aciertosFinales} puntos</span>, sobre {simActivo.preguntas.length} posibles
+                  </p>
+                  <p className="text-base md:text-lg font-extrabold text-zinc-800">
+                    El porcentaje de respuestas acertadas es del <span className="text-[#FF6B00]">{porcentajeFinal}%</span>
+                  </p>
+                  <p className="text-sm md:text-base font-bold text-zinc-700">
+                    El tiempo empleado ha sido de {tiempoTranscurrido} segundos ({formatearDuracion(tiempoTranscurrido)})
+                  </p>
+                  <p className="pt-1 font-mono text-xs font-bold text-zinc-500">
+                    Equivalente académico: {calificacionFinal.toFixed(2)} / 10
                   </p>
                 </div>
-                <div className="flex justify-center gap-3 pt-4">
+
+                <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
+                  {[
+                    ['TIEMPO', formatearDuracion(tiempoTranscurrido)],
+                    ['ACERTADAS', `${aciertosFinales} / ${simActivo.preguntas.length}`],
+                    ['INCORRECTAS', preguntasIncorrectas],
+                    ['SIN RESPONDER', preguntasSinResponder],
+                    ['RÉCORD PERSONAL', `${mejorResultadoPersonal}%`]
+                  ].map(([etiqueta, valor]) => (
+                    <div key={etiqueta} className="rounded-xl border-2 border-zinc-900 bg-white p-3 text-center">
+                      <p className="font-mono text-[10px] font-bold text-zinc-500">{etiqueta}</p>
+                      <p className="mt-1 text-xl font-black">{valor}</p>
+                    </div>
+                  ))}
+                </div>
+                <p className="text-center text-xs text-zinc-500">El récord personal se guarda únicamente en este navegador.</p>
+                {errorRecordPersonal && <p role="status" className="text-center text-xs text-amber-800">{errorRecordPersonal}</p>}
+
+                <div aria-live="polite">
+                  {estadoRegistroProgreso === 'guardando' && (
+                    <p role="status" className="rounded-lg bg-sky-50 p-3 text-center text-sm font-semibold text-sky-900">
+                      Registrando este resultado en las estadísticas globales...
+                    </p>
+                  )}
+                  {estadoRegistroProgreso === 'guardado' && (
+                    <p role="status" className="rounded-lg bg-emerald-50 p-3 text-center text-sm font-semibold text-emerald-900">
+                      Resultado registrado en las estadísticas globales.
+                    </p>
+                  )}
+                  {estadoRegistroProgreso === 'error' && (
+                    <p role="alert" className="rounded-lg bg-amber-50 p-3 text-center text-sm font-semibold text-amber-950">
+                      Este intento no pudo enviarse al Dashboard: {errorEstadisticas}
+                    </p>
+                  )}
+                </div>
+
+                <details className="rounded-xl border-2 border-zinc-300 bg-zinc-50 p-4">
+                  <summary className="cursor-pointer font-bold">
+                    Revisar respuestas y justificante ({simActivo.preguntas.length})
+                  </summary>
+                  <ol className="mt-4 space-y-3">
+                    {simActivo.preguntas.map((pregunta, indice) => {
+                      const correctas = pregunta.correctas || [pregunta.correcta ?? 0];
+                      const respuestaCorrecta = pregunta.tipo === 'relacionar'
+                        ? pregunta.relacion?.pares
+                        : pregunta.tipo === 'multiple'
+                          ? correctas
+                          : correctas[0];
+                      const explicacion = pregunta.explicacion
+                        || pregunta.justificacion
+                        || pregunta.retroalimentacion;
+                      const esCorrecta = esPreguntaCorrecta(pregunta, respuestasUsuario[indice]);
+                      const respondida = obtenerEstadoPregunta(pregunta, indice) !== 'pendiente';
+
+                      return (
+                        <li key={`${simActivo.id}-revision-${indice}`} className="rounded-lg border border-zinc-300 bg-white p-3">
+                          <p className="text-sm font-bold">
+                            {indice + 1}. {pregunta.pregunta}
+                            <span className={`ml-2 inline-flex text-xs ${
+                              !respondida ? 'text-zinc-500' : esCorrecta ? 'text-emerald-700' : 'text-red-700'
+                            }`}>
+                              {!respondida ? 'Sin responder' : esCorrecta ? 'Correcta' : 'Incorrecta'}
+                            </span>
+                          </p>
+                          <p className="mt-2 text-xs text-zinc-700">
+                            <strong>Tu respuesta:</strong> {obtenerTextoRespuesta(pregunta, respuestasUsuario[indice])}
+                          </p>
+                          <p className="mt-1 text-xs text-emerald-800">
+                            <strong>Respuesta correcta:</strong> {obtenerTextoRespuesta(pregunta, respuestaCorrecta)}
+                          </p>
+                          {explicacion ? (
+                            <p className="mt-2 text-xs text-zinc-600"><strong>Justificante:</strong> {explicacion}</p>
+                          ) : (
+                            <p className="mt-2 text-xs text-zinc-500">
+                              El banco no incluye una explicación redactada para esta pregunta; se muestra la respuesta correcta.
+                            </p>
+                          )}
+                        </li>
+                      );
+                    })}
+                  </ol>
+                </details>
+
+                <section className="rounded-xl border-2 border-zinc-900 bg-amber-50 p-4">
+                  <h4 className="font-black">¿Cómo estuvo este simulador?</h4>
+                  <p className="mt-1 text-xs text-zinc-600">
+                    Valoración comunitaria: {calificacionComunitariaSimulador
+                      ? `${calificacionComunitariaSimulador.promedio.toFixed(1)} / 5 (${calificacionComunitariaSimulador.cantidad} votos)`
+                      : cargandoCalificacionSimulador
+                        ? 'Cargando...'
+                        : errorCalificacionesSimulador
+                          ? 'No disponible en este momento'
+                          : 'Sin votos todavía'}.
+                  </p>
+                  <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="Valorar simulador">
+                    {CARITAS_CALIFICACION.map((carita, indice) => {
+                      const valor = indice + 1;
+                      return (
+                        <button
+                          key={valor}
+                          type="button"
+                          aria-label={`Valorar con ${valor} de 5`}
+                          aria-pressed={calificacionComunitariaSimulador?.miCalificacion === valor}
+                          disabled={calificandoSimuladorId === simActivo.id || !idVotanteDaypo}
+                          onClick={() => calificarSimulador(simActivo.id, valor)}
+                          className={`rounded-lg border-2 px-3 py-2 text-2xl transition disabled:cursor-wait disabled:opacity-50 ${
+                            calificacionComunitariaSimulador?.miCalificacion === valor
+                              ? 'border-amber-700 bg-amber-200'
+                              : 'border-zinc-300 bg-white hover:border-amber-600'
+                          }`}
+                        >
+                          {carita}
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <p className="mt-2 text-xs text-zinc-600">
+                    {calificacionComunitariaSimulador?.miCalificacion
+                      ? `Tu valoración: ${calificacionComunitariaSimulador.miCalificacion}/5. Puedes cambiarla.`
+                      : 'Una valoración por navegador y simulador.'}
+                  </p>
+                  {cargandoCalificacionSimulador && <p role="status" className="mt-2 text-xs">Cargando valoración comunitaria...</p>}
+                  {errorCalificacionesSimulador && <p role="alert" className="mt-2 text-xs font-semibold text-red-800">{errorCalificacionesSimulador}</p>}
+                </section>
+
+                <div className="no-impresion flex flex-wrap justify-center gap-3 pt-2">
+                  <button
+                    type="button"
+                    onClick={() => window.print()}
+                    className="flex items-center gap-2 rounded-xl border-2 border-zinc-900 bg-white px-4 py-2.5 text-xs font-bold shadow-[2px_2px_0px_#18181b] hover:bg-zinc-100"
+                  >
+                    <FileText size={15} /> Imprimir resultados
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => void compartirSimulador('facebook')}
+                    className="rounded-xl border-2 border-zinc-900 bg-[#1877F2] px-4 py-2.5 text-xs font-bold text-white shadow-[2px_2px_0px_#18181b] hover:bg-[#166FE5]"
+                  >
+                    Compartir en Facebook
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => void compartirSimulador('instagram')}
+                    className="rounded-xl border-2 border-zinc-900 bg-gradient-to-r from-[#833AB4] via-[#C13584] to-[#FCAF45] px-4 py-2.5 text-xs font-bold text-white shadow-[2px_2px_0px_#18181b]"
+                  >
+                    Compartir en Instagram
+                  </button>
+                </div>
+                {mensajeCompartirSimulador && (
+                  <p role="status" className="no-impresion text-center text-xs text-zinc-600">{mensajeCompartirSimulador}</p>
+                )}
+
+                <div className="no-impresion flex flex-wrap justify-center gap-3 pt-1">
                   <button
                     onClick={() => iniciarSimulador(simActivo, modoExamen, temporizadorActivo)}
-                    className="flex items-center gap-1.5 px-4 py-2.5 border-2 border-zinc-900 rounded-xl text-xs font-bold hover:bg-zinc-100 bg-white shadow-[2px_2px_0px_#18181b] cursor-pointer"
+                    className="flex items-center gap-1.5 rounded-xl border-2 border-zinc-900 bg-white px-4 py-2.5 text-xs font-bold shadow-[2px_2px_0px_#18181b] hover:bg-zinc-100"
                   >
-                    <RotateCcw size={14} /> Reintentar
+                    <RotateCcw size={14} /> Repetir
                   </button>
                   <button
                     onClick={() => setVista('simuladores')}
-                    className="px-5 py-2.5 border-2 border-zinc-900 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-bold shadow-[2px_2px_0px_rgba(0,0,0,0.4)] cursor-pointer"
+                    className="rounded-xl border-2 border-zinc-900 bg-zinc-900 px-5 py-2.5 text-xs font-bold text-white shadow-[2px_2px_0px_rgba(0,0,0,0.4)] hover:bg-zinc-800"
                   >
-                    Volver al Catálogo
+                    Salir al catálogo
                   </button>
                 </div>
               </div>
             )}
+          </div>
+          <aside aria-label="Cuestiones" className="h-fit rounded-2xl border-2 border-zinc-900 bg-white p-4 shadow-[4px_4px_0px_#18181b] lg:sticky lg:top-4">
+            <div className="flex items-center justify-between border-b-2 border-zinc-900 pb-2.5">
+              <h3 className="font-mono text-sm font-black uppercase">Cuestiones</h3>
+              <span className="rounded-full bg-zinc-100 px-2.5 py-0.5 font-mono text-xs font-bold">
+                {preguntasRespondidas}/{simActivo.preguntas.length}
+              </span>
+            </div>
+
+            <div className="mt-3 max-h-[55vh] divide-y divide-zinc-200 overflow-y-auto rounded-xl border border-zinc-300">
+              {simActivo.preguntas.map((pregunta, indice) => {
+                const estado = obtenerEstadoPregunta(pregunta, indice);
+                const activa = !finalizado && indicePregunta === indice;
+                return (
+                  <button
+                    key={`${simActivo.id}-pregunta-${indice}`}
+                    type="button"
+                    onClick={() => {
+                      if (!finalizado) setIndicePregunta(indice);
+                    }}
+                    className={`flex w-full items-center justify-between px-3 py-2 text-left font-mono text-xs font-bold transition ${
+                      activa
+                        ? 'bg-rose-100 text-zinc-950'
+                        : 'bg-white text-zinc-800 hover:bg-zinc-50'
+                    }`}
+                  >
+                    <span>Escoger {indice + 1}</span>
+                    <span className="text-sm font-black">
+                      {estado === 'correcta' && <span className="text-emerald-600">✓</span>}
+                      {estado === 'incorrecta' && <span className="text-red-600">✕</span>}
+                      {estado === 'respondida' && <span className="text-sky-600">●</span>}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+
+            <button
+              type="button"
+              onClick={finalizarSimulador}
+              disabled={finalizado}
+              className={`mt-3 w-full rounded-xl border-2 border-zinc-900 py-2 font-mono text-xs font-black uppercase transition ${
+                finalizado
+                  ? 'bg-rose-100 text-zinc-900'
+                  : 'bg-[#FF6B00] text-[#002B49] hover:bg-[#E55F00] cursor-pointer'
+              }`}
+            >
+              — FIN —
+            </button>
+          </aside>
           </div>
         )}
 
