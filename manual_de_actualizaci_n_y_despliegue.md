@@ -22,6 +22,8 @@
 * La versión publicada incluye **66 bancos y 9.649 preguntas**. Pasaron las **12 pruebas del conversor** y la compilación de producción.
 * Se organizó el portafolio para mostrar **Daypo COFE** como un proyecto independiente con su propio directorio de 66 tests, buscador y filtros. Los proyectos futuros se agregan como tarjetas separadas en **Proyectos**.
 * Se agregó un contador global de visitas visible en Inicio y en la barra lateral, atendido por la función de Vercel `api/visitas.js` y CounterAPI v2.
+* El Dashboard registra en Upstash Redis las finalizaciones y resultados de todos los usuarios mediante `api/progreso.js`; las tres métricas son compartidas entre compañeros.
+* El directorio Daypo muestra la ficha de sus 66 tests y permite calificar cada uno con estrellas; el promedio se comparte entre visitantes mediante Upstash Redis.
 
 ---
 
@@ -244,7 +246,9 @@ La ruta `api/profile-photo.js` valida la contraseña, el tamaño y el formato de
 ### Directorio Daypo en Proyectos
 **Proyectos** es el catálogo de recursos y aplicaciones, separado del contenido de cada proyecto. Su tarjeta **Daypo COFE (66)** abre un directorio dedicado con enlaces organizados por semestre o categoría, búsqueda y botones **Abrir en Daypo**. Para incorporar otro proyecto en el futuro, agrega una tarjeta independiente en el catálogo, en vez de mezclar sus enlaces con Daypo.
 
-Los 66 enlaces públicos se mantienen en `src/data/daypo.json`. Cada elemento usa `id`, `materia`, `categoria`, `grupo` y `url`. El buscador encuentra materias y grupos; cada URL debe apuntar al test individual de Daypo.
+Los 66 enlaces públicos y sus metadatos se mantienen en `src/data/daypo.json`: descripción, autor, fecha de creación, categoría Daypo y número de preguntas, además de materia, categoría académica, grupo y URL. El buscador encuentra materias, descripciones, autores y grupos.
+
+Cada test permite una valoración global de 1 a 5 estrellas. El voto se identifica con un UUID aleatorio guardado en el navegador; se puede cambiar después y el promedio se actualiza para todos. Sin cuentas de usuario, esto limita los votos repetidos por navegador, pero no verifica personas únicas. Las valoraciones del sitio son independientes de las que muestra Daypo.
 
 ### Configurar el contador global de visitas
 El total se registra en un contador público de CounterAPI v2. La función `api/visitas.js` incrementa el contador al cargar la aplicación y devuelve el total; la clave API se conserva en el servidor y no se incluye en el JavaScript del navegador. La cifra se ve en Inicio y en el panel `cofe.exe` de la barra lateral.
@@ -262,10 +266,21 @@ Si la página muestra que el contador requiere configuración o `/api/visitas` d
 
 Si `/api/visitas` devuelve **502** y los Runtime Logs de Vercel muestran que CounterAPI respondió **404**, revisa que `COUNTERAPI_WORKSPACE` tenga el identificador/slug que aparece en la ruta API del workspace y que `COUNTERAPI_COUNTER_SLUG` coincida exactamente con el slug del contador. Un **401** o **403** apunta a revisar la API key. Nunca compartas la clave al pedir ayuda.
 
+### Configurar las estadísticas globales y calificaciones
+Upstash Redis guarda las métricas globales del Dashboard y las calificaciones de Daypo. Las finalizaciones suman simuladores, preguntas y aciertos en una transacción atómica. Las estrellas usan una operación atómica por test y navegador, por lo que cambiar un voto actualiza el promedio sin contarlo como un segundo voto. Esta base de datos es independiente del contador de visitas de CounterAPI.
+
+1. Crea una cuenta gratuita en [Upstash](https://console.upstash.com/) e inicia una base de datos **Redis**. Elige una región cercana a los usuarios.
+2. En la página de la base de datos, copia **HTTPS REST URL** y **REST Token**. No compartas el token ni lo guardes en el frontend.
+3. En Vercel, abre el proyecto `felixcoque-simuladores` y ve a **Settings → Environment Variables**. Agrega `UPSTASH_REDIS_REST_URL` con la URL HTTPS y `UPSTASH_REDIS_REST_TOKEN` con el token; configura ambas para **Production** y marca el token como **Secret**.
+4. Cuando el código esté publicado y ambas variables estén configuradas, crea un nuevo despliegue de Production y espera a que quede **Ready**.
+5. Abre `/api/progreso` en el dominio publicado: debe responder JSON con `stats`. Si devuelve **503**, comprueba los nombres y el entorno de las variables. Si devuelve **502**, revisa en Vercel que la URL y el token correspondan a la misma base de datos.
+
+El Dashboard consulta el total al abrir Inicio o Dashboard y se actualiza cada 15 segundos mientras el panel permanece abierto. Cada finalización confirmada suma un simulador, todas las preguntas incluidas en esa práctica y sus aciertos. El total cuenta finalizaciones reportadas por el sitio; no identifica personas únicas ni puede recuperar prácticas realizadas antes de activar este registro. `api/daypo-calificaciones.js` necesita las mismas variables y comparte los votos por test. `npm run dev` no ejecuta estas rutas de API; para probarlas localmente usa `npx vercel dev`.
+
 ### Comandos Estándar de Publicación
 Ejecutar en la terminal integrada de Visual Studio Code (`Ctrl + ñ`):
 
-Antes del commit, abre **Control de código fuente** en VS Code y prepara solo los archivos de la actualización que deseas publicar. Para un cambio visual de “Sobre mí”, normalmente basta con `src/App.jsx` y este manual. Incluye `api/profile-photo.js`, `api/visitas.js`, `package.json`, `package-lock.json` o los PDF de `public/certificados/` solo si también forman parte de la actualización. Para actualizar bancos, incluye `src/data/bancos.json` y las imágenes nuevas de `public/imagenes_preguntas/`; para cambiar el directorio Daypo, incluye `src/data/daypo.json`. No uses **Stage All** si hay otros cambios pendientes que no quieras publicar; no agregues `desktop.ini`.
+Antes del commit, abre **Control de código fuente** en VS Code y prepara solo los archivos de la actualización que deseas publicar. Para un cambio visual de “Sobre mí”, normalmente basta con `src/App.jsx` y este manual. Incluye `api/profile-photo.js`, `api/visitas.js`, `api/progreso.js`, `api/daypo-calificaciones.js`, `server/upstash.js`, las pruebas `tests/api-progreso.test.js` y `tests/api-daypo-calificaciones.test.js`, `package.json`, `package-lock.json` o los PDF de `public/certificados/` solo si también forman parte de la actualización. Para actualizar bancos, incluye `src/data/bancos.json` y las imágenes nuevas de `public/imagenes_preguntas/`; para cambiar el directorio Daypo, incluye `src/data/daypo.json`. No uses **Stage All** si hay otros cambios pendientes que no quieras publicar; no agregues `desktop.ini`.
 
 ```powershell
 # 1. Revisar los cambios y validar el proyecto

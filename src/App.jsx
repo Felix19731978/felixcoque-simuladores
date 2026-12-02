@@ -2,7 +2,8 @@ import { useState, useEffect, useMemo, useRef } from 'react';
 import { 
   LayoutDashboard, LayoutGrid, List, MoreHorizontal, Settings2, Link2, BookOpen, Search, Clock,
   CheckCircle2, XCircle, RotateCcw, Upload, Play, ChevronRight, CheckSquare, 
-  Home, User, Briefcase, Share2, Moon, Sun, MapPin, X, FileText, ArrowRight, ArrowLeft, ExternalLink, Eye
+  Home, User, Briefcase, Share2, Moon, Sun, MapPin, X, FileText, ArrowRight, ArrowLeft, ExternalLink, Eye,
+  CalendarDays, ClipboardList, Star
 } from 'lucide-react';
 import bancosGenerados from './data/bancos.json';
 import enlacesDaypo from './data/daypo.json';
@@ -32,6 +33,16 @@ const SIMULADORES_INICIALES = [
   }
 ];
 
+const ESTADISTICAS_INICIALES = { completados: 0, evaluadas: 0, aciertos: 0 };
+const CLAVE_VOTANTE_DAYPO = 'felixcoque:daypo-votante:v1';
+const PATRON_UUID = /^[a-f\d]{8}-(?:[a-f\d]{4}-){3}[a-f\d]{12}$/i;
+
+const combinarEstadisticas = (actuales, recibidas) => ({
+  completados: Math.max(actuales.completados, recibidas.completados),
+  evaluadas: Math.max(actuales.evaluadas, recibidas.evaluadas),
+  aciertos: Math.max(actuales.aciertos, recibidas.aciertos)
+});
+
 const seleccionarPreguntasAleatorias = (preguntas, cantidad) => {
   const mezcladas = [...preguntas];
   for (let indice = mezcladas.length - 1; indice > 0; indice -= 1) {
@@ -48,6 +59,30 @@ const obtenerNivelAcademico = (simulador) => {
   const numero = semestre.match(/\d+/)?.[0];
   if (numero) return Number(numero);
   return semestre.toLowerCase().includes('proped') ? 0 : -1;
+};
+
+const obtenerIdentificadorVotanteDaypo = () => {
+  try {
+    let identificador = window.localStorage.getItem(CLAVE_VOTANTE_DAYPO);
+    if (!PATRON_UUID.test(identificador ?? '')) {
+      identificador = window.crypto.randomUUID();
+      window.localStorage.setItem(CLAVE_VOTANTE_DAYPO, identificador);
+    }
+    return identificador;
+  } catch (error) {
+    console.error('No se pudo preparar el identificador de calificación:', error);
+    return '';
+  }
+};
+
+const formatearFechaDaypo = (fecha) => {
+  const fechaCreacion = new Date(`${fecha}T12:00:00`);
+  if (Number.isNaN(fechaCreacion.getTime())) return fecha;
+  return fechaCreacion.toLocaleDateString('es-EC', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric'
+  });
 };
 
 const compararPorSemestreDescendente = (a, b) => obtenerNivelAcademico(b) - obtenerNivelAcademico(a);
@@ -80,8 +115,14 @@ export default function App() {
   const [vistaCatalogo, setVistaCatalogo] = useState('cuadricula');
   const [menuSimuladorAbierto, setMenuSimuladorAbierto] = useState(null);
   
-  // Estadísticas
-  const [stats, setStats] = useState({ completados: 0, evaluadas: 0, aciertos: 0 });
+  // Estadísticas globales compartidas por todos los usuarios.
+  const [stats, setStats] = useState(ESTADISTICAS_INICIALES);
+  const [errorEstadisticas, setErrorEstadisticas] = useState('');
+  const [cargandoEstadisticas, setCargandoEstadisticas] = useState(true);
+  const [idVotanteDaypo] = useState(obtenerIdentificadorVotanteDaypo);
+  const [errorCalificacionesDaypo, setErrorCalificacionesDaypo] = useState(
+    idVotanteDaypo ? '' : 'No se pudieron habilitar las calificaciones en este navegador.'
+  );
 
   // Estado del simulador activo
   const [simActivo, setSimActivo] = useState(simuladorEnlaceInicial);
@@ -102,6 +143,8 @@ export default function App() {
   const [fotoPerfilVistaPrevia, setFotoPerfilVistaPrevia] = useState('');
   const fotoPerfilVistaPreviaRef = useRef('');
   const visitaRegistradaRef = useRef(false);
+  const finalizacionRegistradaRef = useRef(false);
+  const finalizarSimuladorRef = useRef(null);
   const [contrasenaFotoPerfil, setContrasenaFotoPerfil] = useState('');
   const [editorFotoPerfilAbierto, setEditorFotoPerfilAbierto] = useState(false);
   const [subiendoFotoPerfil, setSubiendoFotoPerfil] = useState(false);
@@ -110,13 +153,16 @@ export default function App() {
   const [mensajeFotoPerfil, setMensajeFotoPerfil] = useState('');
   const [busquedaDaypo, setBusquedaDaypo] = useState('');
   const [filtroGrupoDaypo, setFiltroGrupoDaypo] = useState('TODOS');
+  const [calificacionesDaypo, setCalificacionesDaypo] = useState({});
+  const [calificandoDaypoId, setCalificandoDaypoId] = useState(null);
+  const [calificacionHoverDaypo, setCalificacionHoverDaypo] = useState({ id: '', valor: 0 });
   const [visitas, setVisitas] = useState(null);
   const [errorContadorVisitas, setErrorContadorVisitas] = useState('');
 
   const gruposDaypo = [...new Set(enlacesDaypo.map((enlace) => enlace.grupo))];
   const consultaDaypo = busquedaDaypo.trim().normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('es');
   const enlacesDaypoFiltrados = enlacesDaypo.filter((enlace) => {
-    const texto = `${enlace.materia} ${enlace.categoria} ${enlace.grupo}`
+    const texto = `${enlace.materia} ${enlace.categoria} ${enlace.grupo} ${enlace.descripcion} ${enlace.autor} ${enlace.categoriaDaypo}`
       .normalize('NFD')
       .replace(/[\u0300-\u036f]/g, '')
       .toLocaleLowerCase('es');
@@ -176,17 +222,116 @@ export default function App() {
   }, []);
 
   useEffect(() => {
+    if (vista !== 'inicio' && vista !== 'dashboard') return undefined;
+    let cancelado = false;
+
+    const cargarEstadisticasGlobales = async () => {
+      try {
+        const response = await fetch('/api/progreso', { cache: 'no-store' });
+        const contentType = response.headers.get('content-type') ?? '';
+        if (!contentType.includes('application/json')) {
+          throw new Error('Las estadísticas compartidas están disponibles en la web desplegada con Vercel.');
+        }
+
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || 'No se pudieron cargar las estadísticas compartidas.');
+        if (
+          !data.stats
+          || !Number.isSafeInteger(data.stats.completados)
+          || data.stats.completados < 0
+          || !Number.isSafeInteger(data.stats.evaluadas)
+          || data.stats.evaluadas < 0
+          || !Number.isSafeInteger(data.stats.aciertos)
+          || data.stats.aciertos < 0
+          || data.stats.aciertos > data.stats.evaluadas
+        ) {
+          throw new Error('El servicio devolvió estadísticas globales inválidas.');
+        }
+
+        if (!cancelado) {
+          setStats((actuales) => combinarEstadisticas(actuales, data.stats));
+          setErrorEstadisticas('');
+        }
+      } catch (error) {
+        console.error('No se pudieron cargar las estadísticas globales:', error);
+        if (!cancelado) {
+          setErrorEstadisticas(error instanceof Error ? error.message : 'No se pudieron cargar las estadísticas compartidas.');
+        }
+      } finally {
+        if (!cancelado) setCargandoEstadisticas(false);
+      }
+    };
+
+    void cargarEstadisticasGlobales();
+    if (vista !== 'dashboard') {
+      return () => {
+        cancelado = true;
+      };
+    }
+
+    const intervalo = setInterval(cargarEstadisticasGlobales, 15000);
+    window.addEventListener('focus', cargarEstadisticasGlobales);
+    return () => {
+      cancelado = true;
+      clearInterval(intervalo);
+      window.removeEventListener('focus', cargarEstadisticasGlobales);
+    };
+  }, [vista]);
+
+  useEffect(() => {
+    if (vista !== 'daypo' || !idVotanteDaypo) return undefined;
+    let cancelado = false;
+
+    const cargarCalificaciones = async () => {
+      try {
+        const parametros = new URLSearchParams({
+          visitorId: idVotanteDaypo,
+          ids: enlacesDaypo.map((enlace) => enlace.id).join(',')
+        });
+        const response = await fetch(`/api/daypo-calificaciones?${parametros}`, { cache: 'no-store' });
+        const contentType = response.headers.get('content-type') ?? '';
+        if (!contentType.includes('application/json')) {
+          throw new Error('Las calificaciones compartidas requieren la web desplegada con Vercel.');
+        }
+
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || 'No se pudieron cargar las calificaciones de Daypo.');
+        if (!data.calificaciones || typeof data.calificaciones !== 'object') {
+          throw new Error('El servicio devolvió calificaciones inválidas.');
+        }
+
+        if (!cancelado) {
+          setCalificacionesDaypo(data.calificaciones);
+          setErrorCalificacionesDaypo('');
+        }
+      } catch (error) {
+        console.error('No se pudieron cargar las calificaciones de Daypo:', error);
+        if (!cancelado) {
+          setErrorCalificacionesDaypo(error instanceof Error ? error.message : 'No se pudieron cargar las calificaciones de Daypo.');
+        }
+      }
+    };
+
+    void cargarCalificaciones();
+    window.addEventListener('focus', cargarCalificaciones);
+    return () => {
+      cancelado = true;
+      window.removeEventListener('focus', cargarCalificaciones);
+    };
+  }, [vista, idVotanteDaypo]);
+
+  useEffect(() => {
     if (vista !== 'jugando' || !temporizadorActivo || finalizado || tiempoRestante <= 0) return;
     const timer = setInterval(() => {
-      setTiempoRestante((prev) => {
-        if (prev <= 1) {
-          finalizarSimulador();
-          return 0;
-        }
-        return prev - 1;
-      });
+      setTiempoRestante((prev) => Math.max(0, prev - 1));
     }, 1000);
     return () => clearInterval(timer);
+  }, [vista, temporizadorActivo, finalizado, tiempoRestante]);
+
+  useEffect(() => {
+    if (vista === 'jugando' && temporizadorActivo && !finalizado && tiempoRestante === 0) {
+      finalizarSimuladorRef.current?.();
+    }
   }, [vista, temporizadorActivo, finalizado, tiempoRestante]);
 
   useEffect(() => {
@@ -271,6 +416,7 @@ export default function App() {
   }, []);
 
   const iniciarSimulador = (sim, esExamen, activarTemporizador = esExamen) => {
+    finalizacionRegistradaRef.current = false;
     setSimActivo(sim);
     setSimuladorParaElegir(null);
     setSimuladorParaConfigurar(null);
@@ -374,17 +520,98 @@ export default function App() {
   };
 
   const finalizarSimulador = () => {
+    if (!simActivo || finalizado || finalizacionRegistradaRef.current) return;
+    finalizacionRegistradaRef.current = true;
+
     let aciertosRun = 0;
     simActivo.preguntas.forEach((p, idx) => {
       if (esPreguntaCorrecta(p, respuestasUsuario[idx])) aciertosRun++;
     });
-    setStats((prev) => ({
-      completados: prev.completados + 1,
-      evaluadas: prev.evaluadas + simActivo.preguntas.length,
-      aciertos: prev.aciertos + aciertosRun
-    }));
     setFinalizado(true);
+
+    const registrarResultadoGlobal = async () => {
+      try {
+        const response = await fetch('/api/progreso', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            preguntasEvaluadas: simActivo.preguntas.length,
+            aciertos: aciertosRun
+          })
+        });
+        const contentType = response.headers.get('content-type') ?? '';
+        if (!contentType.includes('application/json')) {
+          throw new Error('No se pudo conectar con el registro global. Usa la web desplegada con Vercel.');
+        }
+
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || 'No se pudo registrar el resultado global.');
+        if (
+          !data.stats
+          || !Number.isSafeInteger(data.stats.completados)
+          || data.stats.completados < 0
+          || !Number.isSafeInteger(data.stats.evaluadas)
+          || data.stats.evaluadas < 0
+          || !Number.isSafeInteger(data.stats.aciertos)
+          || data.stats.aciertos < 0
+          || data.stats.aciertos > data.stats.evaluadas
+        ) {
+          throw new Error('El servicio devolvió estadísticas globales inválidas.');
+        }
+
+        setStats((actuales) => combinarEstadisticas(actuales, data.stats));
+        setErrorEstadisticas('');
+      } catch (error) {
+        console.error('No se pudo registrar el resultado compartido:', error);
+        setErrorEstadisticas(error instanceof Error ? error.message : 'No se pudo registrar el resultado compartido.');
+      }
+    };
+
+    void registrarResultadoGlobal();
   };
+
+  const calificarTestDaypo = async (id, rating) => {
+    if (!idVotanteDaypo || calificandoDaypoId) return;
+    setCalificandoDaypoId(id);
+
+    try {
+      const response = await fetch('/api/daypo-calificaciones', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id, rating, visitorId: idVotanteDaypo })
+      });
+      const contentType = response.headers.get('content-type') ?? '';
+      if (!contentType.includes('application/json')) {
+        throw new Error('Las calificaciones compartidas requieren la web desplegada con Vercel.');
+      }
+
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || 'No se pudo guardar tu calificación.');
+      if (
+        !data.calificacion
+        || !Number.isFinite(data.calificacion.promedio)
+        || data.calificacion.promedio < 0
+        || data.calificacion.promedio > 5
+        || !Number.isSafeInteger(data.calificacion.cantidad)
+        || data.calificacion.cantidad < 1
+        || data.calificacion.miCalificacion !== rating
+      ) {
+        throw new Error('El servicio devolvió una calificación inválida.');
+      }
+
+      setCalificacionesDaypo((actuales) => ({ ...actuales, [id]: data.calificacion }));
+      setErrorCalificacionesDaypo('');
+    } catch (error) {
+      console.error('No se pudo guardar la calificación del test:', error);
+      setErrorCalificacionesDaypo(error instanceof Error ? error.message : 'No se pudo guardar tu calificación.');
+    } finally {
+      setCalificandoDaypoId(null);
+    }
+  };
+
+  useEffect(() => {
+    finalizarSimuladorRef.current = finalizarSimulador;
+  });
 
   const handleSubirJSON = (e) => {
     const file = e.target.files[0];
@@ -1165,11 +1392,19 @@ export default function App() {
                 Daypo COFE <span className="text-[#FF6B00]">({enlacesDaypo.length})</span>
               </h1>
               <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[#D0E0EC]">
-                Busca por materia, semestre o categoría y abre el test exacto en Daypo.
+                Consulta la información de cada test, valora la práctica y abre el cuestionario en Daypo.
+              </p>
+              <p className="mt-3 max-w-2xl text-xs leading-relaxed text-[#D0E0EC]">
+                Las valoraciones son compartidas. Se usa un identificador aleatorio de este navegador, sin nombre ni cuenta, para que puedas cambiar tu voto.
               </p>
             </header>
 
             <section className="space-y-5 rounded-3xl border border-[#D8E2EB] bg-[#F4F7FA] p-4 md:p-6">
+            {errorCalificacionesDaypo && (
+              <p role="alert" className="rounded-xl border-2 border-amber-500 bg-amber-50 p-3 text-sm font-semibold text-amber-950">
+                {errorCalificacionesDaypo}
+              </p>
+            )}
             <div className="grid gap-3 rounded-2xl border border-[#D8E2EB] bg-white p-4 shadow-sm md:grid-cols-[1fr_auto]">
               <label className="relative block">
                 <span className="sr-only">Buscar tests de Daypo</span>
@@ -1215,12 +1450,21 @@ export default function App() {
 
             {enlacesDaypoFiltrados.length > 0 ? (
               <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-                {enlacesDaypoFiltrados.map((enlace) => (
-                  <article
-                    key={enlace.id}
-                    className="flex min-h-48 flex-col justify-between rounded-2xl border border-[#D8E2EB] border-t-4 border-t-[#FF6B00] bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
-                  >
-                    <div>
+                {enlacesDaypoFiltrados.map((enlace) => {
+                  const calificacion = calificacionesDaypo[enlace.id] ?? {
+                    promedio: 0,
+                    cantidad: 0,
+                    miCalificacion: null
+                  };
+                  const estrellasActivas = calificacionHoverDaypo.id === enlace.id
+                    ? calificacionHoverDaypo.valor
+                    : calificacion.miCalificacion ?? 0;
+
+                  return (
+                    <article
+                      key={enlace.id}
+                      className="flex flex-col rounded-2xl border border-[#D8E2EB] border-t-4 border-t-[#FF6B00] bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
+                    >
                       <div className="flex flex-wrap gap-2">
                         <span className="rounded-full bg-[#EAF2F8] px-2.5 py-1 font-mono text-[10px] font-bold uppercase text-[#002B49]">
                           {enlace.categoria}
@@ -1232,17 +1476,91 @@ export default function App() {
                       <h3 className="mt-4 text-base font-black uppercase leading-snug text-[#002B49]">
                         {enlace.materia}
                       </h3>
-                    </div>
-                    <a
-                      href={enlace.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="mt-5 inline-flex items-center justify-center gap-2 rounded-xl bg-[#002B49] px-4 py-2.5 text-xs font-bold text-white transition hover:bg-[#073759] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF6B00]"
-                    >
-                      Abrir en Daypo <ExternalLink size={14} />
-                    </a>
-                  </article>
-                ))}
+                      <p className="mt-2 text-sm leading-relaxed text-zinc-600">{enlace.descripcion}</p>
+
+                      <dl className="mt-4 grid grid-cols-2 gap-3 rounded-xl bg-[#F4F7FA] p-3 text-xs">
+                        <div>
+                          <dt className="font-bold uppercase tracking-wide text-zinc-500">Creado</dt>
+                          <dd className="mt-1 flex items-center gap-1.5 font-semibold text-[#002B49]">
+                            <CalendarDays size={14} /> {formatearFechaDaypo(enlace.fechaCreacion)}
+                          </dd>
+                        </div>
+                        <div>
+                          <dt className="font-bold uppercase tracking-wide text-zinc-500">Preguntas</dt>
+                          <dd className="mt-1 flex items-center gap-1.5 font-semibold text-[#002B49]">
+                            <ClipboardList size={14} /> {enlace.preguntas}
+                          </dd>
+                        </div>
+                        <div>
+                          <dt className="font-bold uppercase tracking-wide text-zinc-500">Categoría Daypo</dt>
+                          <dd className="mt-1 font-semibold text-[#002B49]">{enlace.categoriaDaypo}</dd>
+                        </div>
+                        <div>
+                          <dt className="font-bold uppercase tracking-wide text-zinc-500">Autor</dt>
+                          <dd className="mt-1 font-semibold text-[#002B49]">{enlace.autor}</dd>
+                        </div>
+                      </dl>
+
+                      <div className="mt-4 rounded-xl border border-[#D8E2EB] p-3">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <span className="text-xs font-bold text-[#002B49]">Valoración de la comunidad</span>
+                          <span className="flex items-center gap-1 text-xs font-semibold text-zinc-600">
+                            <span className="flex" aria-hidden="true">
+                              {[1, 2, 3, 4, 5].map((estrella) => (
+                                <Star
+                                  key={estrella}
+                                  size={14}
+                                  className={estrella <= Math.round(calificacion.promedio)
+                                    ? 'fill-amber-400 text-amber-500'
+                                    : 'text-zinc-300'}
+                                />
+                              ))}
+                            </span>
+                            {calificacion.cantidad > 0
+                              ? `${calificacion.promedio.toFixed(1)} (${calificacion.cantidad})`
+                              : 'Sin votos'}
+                          </span>
+                        </div>
+                        <div className="mt-2 flex items-center gap-1" role="group" aria-label={`Tu valoración para ${enlace.materia}`}>
+                          {[1, 2, 3, 4, 5].map((valor) => (
+                            <button
+                              key={valor}
+                              type="button"
+                              aria-label={`Calificar ${enlace.materia} con ${valor} ${valor === 1 ? 'estrella' : 'estrellas'}`}
+                              aria-pressed={calificacion.miCalificacion === valor}
+                              disabled={!idVotanteDaypo || calificandoDaypoId !== null}
+                              onMouseEnter={() => setCalificacionHoverDaypo({ id: enlace.id, valor })}
+                              onMouseLeave={() => setCalificacionHoverDaypo({ id: '', valor: 0 })}
+                              onFocus={() => setCalificacionHoverDaypo({ id: enlace.id, valor })}
+                              onBlur={() => setCalificacionHoverDaypo({ id: '', valor: 0 })}
+                              onClick={() => void calificarTestDaypo(enlace.id, valor)}
+                              className="rounded p-1 text-amber-500 transition hover:bg-amber-50 disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#FF6B00]"
+                            >
+                              <Star
+                                size={20}
+                                className={valor <= estrellasActivas ? 'fill-amber-400 text-amber-500' : 'text-zinc-300'}
+                              />
+                            </button>
+                          ))}
+                          <span className="ml-1 text-[11px] text-zinc-500">
+                            {calificacion.miCalificacion
+                              ? `Tu voto: ${calificacion.miCalificacion}/5 · puedes cambiarlo`
+                              : 'Califica este test'}
+                          </span>
+                        </div>
+                      </div>
+
+                      <a
+                        href={enlace.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="mt-5 inline-flex items-center justify-center gap-2 rounded-xl bg-[#002B49] px-4 py-2.5 text-xs font-bold text-white transition hover:bg-[#073759] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF6B00]"
+                      >
+                        Abrir en Daypo <ExternalLink size={14} />
+                      </a>
+                    </article>
+                  );
+                })}
               </div>
             ) : (
               <div className="rounded-2xl border border-dashed border-[#8AA7BB] bg-white p-8 text-center">
@@ -1270,15 +1588,23 @@ export default function App() {
             <div className="bg-white border-4 border-zinc-900 rounded-2xl p-6 shadow-[5px_5px_0px_#18181b]">
               <p className="text-xs font-mono text-zinc-500 uppercase font-bold">FELIXCOQUE.DEV • INFORME DE RENDIMIENTO</p>
               <h1 className="text-3xl md:text-4xl font-black tracking-tight mt-1">EL PULSO DE TU PRÁCTICA</h1>
-              <p className="text-sm text-zinc-600 mt-1">Métricas en tiempo real de tus simuladores universitarios y militares.</p>
+              <p className="text-sm text-zinc-600 mt-1">Métricas globales compartidas de todos los compañeros que completan simuladores.</p>
             </div>
+            {errorEstadisticas && (
+              <p role="alert" className="rounded-xl border-2 border-amber-500 bg-amber-50 p-3 text-sm font-semibold text-amber-950">
+                {errorEstadisticas}
+              </p>
+            )}
+            {cargandoEstadisticas && (
+              <p role="status" className="text-sm font-semibold text-zinc-600">Cargando estadísticas globales...</p>
+            )}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <div className="bg-white border-4 border-zinc-900 rounded-2xl p-5 shadow-[4px_4px_0px_#18181b]">
-                <p className="text-xs font-mono text-zinc-500 uppercase font-bold">• SIMULADORES COMPLETADOS</p>
+                <p className="text-xs font-mono text-zinc-500 uppercase font-bold">• SIMULADORES COMPLETADOS • TODOS</p>
                 <p className="text-4xl font-black mt-2">{stats.completados}</p>
               </div>
               <div className="bg-white border-4 border-zinc-900 rounded-2xl p-5 shadow-[4px_4px_0px_#18181b]">
-                <p className="text-xs font-mono text-zinc-500 uppercase font-bold">• PREGUNTAS EVALUADAS</p>
+                <p className="text-xs font-mono text-zinc-500 uppercase font-bold">• PREGUNTAS EVALUADAS • TODOS</p>
                 <p className="text-4xl font-black mt-2">{stats.evaluadas}</p>
               </div>
               <div className="bg-white border-4 border-zinc-900 rounded-2xl p-5 shadow-[4px_4px_0px_#18181b]">
