@@ -89,6 +89,14 @@ const formatearSubgrupo = (valor) => {
 const limpiarNombreSimulador = (titulo) =>
   String(titulo || '').replace(/^\d+[_\-\s]+/, '').replace(/_/g, ' ').trim();
 
+const esCategoriaMilitar = (cat) => String(cat || '').toUpperCase().startsWith('MILITAR');
+
+const coincideCategoria = (sim, filtro) => {
+  if (filtro === 'TODOS') return true;
+  if (filtro === 'MILITAR') return esCategoriaMilitar(sim.categoria);
+  return sim.categoria === filtro;
+};
+
 const obtenerNivelAcademico = (simulador) => {
   if (simulador.categoria !== 'UNEMI') return -1;
   const textoSemestre = String(simulador.subcategoria || simulador.semestre || '')
@@ -311,7 +319,7 @@ export default function App() {
   const semestresDisponibles = Array.from(
     new Map(
       simuladores
-        .filter((s) => (filtroCategoria === 'TODOS' || s.categoria === filtroCategoria) && obtenerSubgrupo(s))
+        .filter((s) => coincideCategoria(s, filtroCategoria) && obtenerSubgrupo(s))
         .slice()
         .sort(compararPorSemestreDescendente)
         .map((s) => [obtenerSubgrupo(s), obtenerSubgrupo(s)])
@@ -991,7 +999,7 @@ export default function App() {
   const simuladoresFiltrados = simuladores
     .filter((s) => {
       const subgrupo = obtenerSubgrupo(s);
-      const coincideCat = filtroCategoria === 'TODOS' || s.categoria === filtroCategoria;
+      const coincideCat = coincideCategoria(s, filtroCategoria);
       const coincideSemestre = filtroSemestre === 'TODOS' || subgrupo === filtroSemestre;
       const coincideTexto = limpiarNombreSimulador(s.titulo).toLowerCase().includes(busqueda.toLowerCase()) || 
                             formatearSubgrupo(subgrupo).toLowerCase().includes(busqueda.toLowerCase()) ||
@@ -1539,7 +1547,7 @@ export default function App() {
                     </div>
                     <span className="flex items-center gap-2">
                       <span className="px-2 py-1 rounded bg-amber-500/20 text-amber-300 text-base font-bold transition-colors group-hover:bg-[#FF6B00] group-hover:text-[#002B49]">
-                        {simuladores.filter((s) => s.categoria === 'MILITAR').length}
+                        {simuladores.filter((s) => esCategoriaMilitar(s.categoria)).length}
                       </span>
                       <ArrowRight size={14} aria-hidden="true" className="text-[#9FC6DA] opacity-70 transition-all group-hover:translate-x-1 group-hover:text-[#FF6B00] group-hover:opacity-100" />
                     </span>
