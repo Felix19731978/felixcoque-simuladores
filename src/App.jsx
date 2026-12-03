@@ -279,6 +279,8 @@ export default function App() {
 
     fetch('/api/simulador-visitas', {
       method: 'POST',
+      keepalive: true,
+      cache: 'no-store',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ id: simId })
     })
@@ -299,8 +301,11 @@ export default function App() {
       });
   };
 
-  const obtenerVisitasSimulador = (sim) =>
-    Number(visitasLocalesSimulador[sim.id]) || 0;
+  const obtenerVisitasSimulador = (sim) => {
+    const visitasRegistradas = Number(visitasLocalesSimulador[sim.id]) || 0;
+    const votosPrevios = Number(calificacionesSimuladores[sim.id]?.cantidad) || 0;
+    return Math.max(visitasRegistradas, votosPrevios);
+  };
 
   const descargarArchivoJson = (nombreArchivo, datos) => {
     const blob = new Blob([JSON.stringify(datos, null, 2)], { type: 'application/json;charset=utf-8' });
@@ -514,12 +519,15 @@ export default function App() {
   }, [vista, idVotanteDaypo, simuladores]);
 
   useEffect(() => {
-    if (vista !== 'simuladores' && vista !== 'dashboard') return undefined;
+    if (vista !== 'simuladores' && vista !== 'dashboard' && vista !== 'inicio') return undefined;
     let cancelado = false;
 
     const cargarVisitasGlobalesSimuladores = async () => {
       try {
-        const response = await fetch('/api/simulador-visitas', { cache: 'no-store' });
+        const response = await fetch(`/api/simulador-visitas?t=${Date.now()}`, {
+          cache: 'no-store',
+          headers: { 'Cache-Control': 'no-cache' }
+        });
         const contentType = response.headers.get('content-type') ?? '';
         if (!contentType.includes('application/json')) return;
 
@@ -544,9 +552,11 @@ export default function App() {
     };
 
     void cargarVisitasGlobalesSimuladores();
+    const intervalo = setInterval(cargarVisitasGlobalesSimuladores, 15000);
     window.addEventListener('focus', cargarVisitasGlobalesSimuladores);
     return () => {
       cancelado = true;
+      clearInterval(intervalo);
       window.removeEventListener('focus', cargarVisitasGlobalesSimuladores);
     };
   }, [vista]);
