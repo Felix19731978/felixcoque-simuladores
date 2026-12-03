@@ -1,9 +1,8 @@
 # 📘 Manual Técnico de Arquitectura, Mantenimiento y Despliegue
 
-**Plataforma:** Sistema de Simulación Académica (`felixcoque-simuladores.vercel.app`) y Ecosistema de Proyectos (`felixcoque.dev`)
-**Autor:** Félix Coque
-
-**Stack Tecnológico:** React + Vite + Tailwind CSS + Python + Streamlit + Vercel Blob
+**Plataforma:** Sistema de Simulación Académica (`felixcoque-simuladores.vercel.app`) y Ecosistema de Proyectos (`felixcoque.dev`)  
+**Autor:** Félix Coque  
+**Stack Tecnológico:** React + Vite + Tailwind CSS + Python + Streamlit + Vercel Blob + Upstash Redis  
 **Última actualización:** 2 de diciembre de 2026
 
 ## Enlaces principales
@@ -23,13 +22,15 @@
 
 ### Últimas acciones — 2 de diciembre de 2026
 
-* Se desplegó en la nube la aplicación **ASISTENCIA-AI** (*Pronóstico de incidencias con una red LSTM — Grupo 5*) en [asistencia-ai-unemi.streamlit.app](https://asistencia-ai-unemi.streamlit.app/) desde el repositorio privado `Felix19731978/asistencia-ai-unemi`.
+* **Refinamiento visual del Dashboard (`src/App.jsx`):** Se mejoró el contraste tipográfico de los encabezados superiores de la vista **Dashboard**, resaltando el título **Rendimiento académico** en tamaño de alto impacto (`2.5rem–3.1rem`) con sombra de contraste y ajustando la etiqueta **DESEMPEÑO GLOBAL** en naranja institucional (`#FF6B00`), manteniendo el degradado azul UNEMI (`#002B49` a `#073759`) y la responsividad en escritorio y móvil.
 
-* Se refactorizó `smtp_config.py` para soportar una arquitectura híbrida de credenciales: usa el Administrador de credenciales de Windows (`keyring`) en desarrollo local y `st.secrets` en Streamlit Community Cloud.
+* **Despliegue de ASISTENCIA-AI:** Se desplegó en la nube la aplicación **ASISTENCIA-AI** (*Pronóstico de incidencias con una red LSTM — Grupo 5*) en [asistencia-ai-unemi.streamlit.app](https://asistencia-ai-unemi.streamlit.app/) desde el repositorio privado `Felix19731978/asistencia-ai-unemi`.
 
-* Se configuraron los secretos `SMTP_USER` (`soportecnicogrupo5@gmail.com`) y `SMTP_PASSWORD` (contraseña de aplicación de 16 letras de Google) en Streamlit Cloud, dejando operativo el envío de PIN de recuperación de contraseña.
+* **Arquitectura híbrida SMTP (`smtp_config.py`):** Se refactorizó el manejo de credenciales para usar el Administrador de credenciales de Windows (`keyring`) en desarrollo local y `st.secrets` en Streamlit Community Cloud.
 
-* Se documentó la política de persistencia en la nube frente a movimientos de carpetas locales o formateo de disco, y se integró **ASISTENCIA-AI LSTM** como tarjeta independiente dentro del catálogo **Proyectos** en `felixcoque.dev` (`src/App.jsx`), verificando su funcionamiento en producción.
+* **Secretos en producción:** Se configuraron `SMTP_USER` (`soportecnicogrupo5@gmail.com`) y `SMTP_PASSWORD` (contraseña de aplicación de 16 letras de Google) en Streamlit Cloud, dejando operativo el envío de PIN de recuperación de contraseña.
+
+* **Integración en el portafolio:** Se integró **ASISTENCIA-AI LSTM** como tarjeta independiente dentro del catálogo **Proyectos** en `felixcoque.dev` (`src/App.jsx`), verificando su funcionamiento en producción.
 
 ### Acciones previas — 1 de diciembre de 2026
 
@@ -53,7 +54,7 @@
 
 ## 1. Arquitectura del Proyecto y Estructura de Archivos
 
-El proyecto sigue una arquitectura *Single-Page Application* (SPA) ligera y desacoplada, donde la interfaz y la lógica residen en React y los bancos de preguntas se consumen desde un archivo estático JSON.
+El proyecto sigue una arquitectura *Single-Page Application* (SPA) ligera y desacoplada, donde la interfaz y la lógica residen en React y los bancos de preguntas se consumen desde archivos estáticos JSON.
 
 ```
 proyecto-simuladores/
@@ -63,19 +64,25 @@ proyecto-simuladores/
 │   ├── Imagen_inicio.jpeg         # Imagen original actualizada para la portada de Inicio
 │   ├── Imagen_inicio_transparente.png # Versión integrada en el Hero de Inicio
 │   └── computadora.jpeg           # Imagen principal del Hero Banner
-├── api/
-│   └── profile-photo.js           # Consulta y actualización protegida de la foto de perfil
+├── api/                           # Funciones Serverless ejecutadas en Vercel
+│   ├── profile-photo.js           # Consulta y actualización protegida de la foto de perfil
+│   ├── visitas.js                 # Contador global de visitas (CounterAPI v2)
+│   ├── progreso.js                # Estadísticas globales del Dashboard (Upstash Redis)
+│   └── daypo-calificaciones.js    # Valoraciones comunitarias con estrellas (Upstash Redis)
+├── server/
+│   └── upstash.js                 # Cliente y operaciones atómicas de Redis
 ├── src/
 │   ├── data/
-│   │   └── bancos.json            # Base de datos maestra de simuladores y reactivos
+│   │   ├── bancos.json            # Base de datos maestra de simuladores y reactivos
+│   │   └── daypo.json             # Directorio público de los 66 tests de Daypo COFE
 │   ├── App.jsx                    # Componente monolítico: Estado, filtros, UI y motor de examen
 │   ├── index.css                  # Importación de Tailwind CSS y estilos base
 │   └── main.jsx                   # Punto de entrada de React
+├── tests/                         # Pruebas automatizadas del conversor y endpoints API
 ├── convertidor.py                 # Script ETL en Python para convertir PDFs a JSON
-├── manual_de_actualizaci_n_y_despliegue.md # Este documento técnico
+├── manual_t_cnico_de_arquitectura_mantenimiento_y_despliegue.md # Este documento técnico
 ├── package.json                   # Dependencias (lucide-react, tailwindcss, vite, @vercel/blob)
 └── vite.config.js                 # Configuración del empaquetador Vite
-
 ```
 
 ## 2. Gestión de Datos y Estructura de `bancos.json`
@@ -139,7 +146,6 @@ pdfs/
     │   └── <test>.pdf
     └── 8_Octavo_Semestre/
         └── <test>.pdf
-
 ```
 
 El conversor identifica el semestre a partir de la ruta: reconoce nombres que contengan `2_`, `SEGUNDO` o `2DO`; `3_`, `TERCER` o `3ER`; y `8_`, `OCTAVO` o `8VO`. Si no reconoce el nombre, el banco se clasifica como `General UNEMI`. Utiliza nombres de archivo descriptivos y únicos, porque el identificador de cada banco se genera a partir del nombre del PDF.
@@ -196,21 +202,21 @@ Si un banco no aparece, confirma que el PDF esté dentro de `pdfs/`, que el nomb
 
 ## 4. Guía de Diseño e Identidad Visual (Paleta UNEMI / SGA+)
 
-La interfaz está migrando hacia una estética institucional limpia basada en los colores oficiales de **UNEMI / SGA+**:
+La interfaz mantiene una estética institucional limpia basada en los colores oficiales de **UNEMI / SGA+**:
 
 ### Tokens de Color (Tailwind CSS)
 
 * **Azul Marino / Petróleo Institucional (Primario):** `#002B49`
 
-  * *Uso:* Fondo del Hero Banner, botones activos de navegación, encabezados y tipografía principal en modo claro.
+  * *Uso:* Fondo de los Hero Banners (Inicio, Simuladores y Dashboard), botones activos de navegación, encabezados y tipografía principal en modo claro.
 
 * **Azul Petróleo Secundario (Superficies elevadas):** `#073759`
 
-  * *Uso:* Tarjetas internas dentro del Hero Banner (`MÓDULOS ACTIVOS`) y estados *hover* en modo oscuro.
+  * *Uso:* Degradados de encabezados, tarjetas internas dentro del Hero Banner (`MÓDULOS ACTIVOS`) y estados *hover* en modo oscuro.
 
 * **Naranja Institucional (Acento / Call-to-Action):** `#FF6B00` (Hover: `#E55F00`)
 
-  * *Uso:* Botón principal (`SIMULACRO ALEATORIO`), etiquetas destacadas, indicadores activos e íconos principales.
+  * *Uso:* Botón principal (`SIMULACRO ALEATORIO`), etiquetas destacadas (`DESEMPEÑO GLOBAL`), indicadores activos e íconos principales.
 
 * **Azul Acero / Celeste Institucional:** `#3B6988` y `#5293B8`
 
@@ -222,9 +228,11 @@ La interfaz está migrando hacia una estética institucional limpia basada en lo
 
 * **Superficie de Tarjetas:** `#FFFFFF` con borde `#D8E2EB`.
 
-### Aplicación de la paleta en “Sobre mí”
+### Aplicación de la paleta en “Sobre mí” y “Dashboard”
 
-La página de perfil comparte la identidad visual de UNEMI / SGA+: encabezados azul petróleo (`#002B49`), superficies alternadas en azul muy claro (`#EAF2F8`) y fondo general `#F4F7FA`. El naranja (`#FF6B00`) se reserva para acentos, botones y estados *hover*. Las tarjetas de formación, áreas, herramientas, trayectoria y certificados tienen elevación y sombra suaves al pasar el cursor; en dispositivos táctiles se conserva el diseño sin depender del *hover*.
+* **Sobre mí:** Encabezados azul petróleo (`#002B49`), superficies alternadas en azul muy claro (`#EAF2F8`) y fondo general `#F4F7FA`. El naranja (`#FF6B00`) se reserva para acentos, botones y estados *hover*. Las tarjetas de formación, áreas, herramientas, trayectoria y certificados tienen elevación y sombra suaves al pasar el cursor; en dispositivos táctiles se conserva el diseño sin depender del *hover*.
+
+* **Dashboard:** Encabezado con degradado azul institucional (`from-[#002B49] via-[#033252] to-[#073759]`), etiqueta superior naranja (`#FF6B00`) y título principal en blanco con alto contraste tipográfico (`text-[2.5rem] sm:text-[3.1rem] font-black drop-shadow-[0_2px_10px_rgba(0,0,0,0.28)]`).
 
 ### Manejo de Imágenes Estáticas
 
@@ -238,7 +246,33 @@ La página de perfil comparte la identidad visual de UNEMI / SGA+: encabezados a
 
 ## 5. Control de Versiones (Git) y Despliegue Continuo (Vercel)
 
-El repositorio está conectado a GitHub y vinculado a Vercel mediante integración continua (CI/CD). Cada `push` a la rama `main` dispara una compilación (`npm run build`) y actualización automática en producción.
+El repositorio está conectado a GitHub y vinculado a Vercel mediante integración continua (**CI/CD**).
+
+### ¿Qué es y cómo se llama esta acción de actualización?
+
+En desarrollo web e ingeniería de software, el proceso de subir tus cambios locales hacia internet se llama **Despliegue Continuo (CI/CD)** o **Publicación a Producción (*Deploy*)** mediante control de versiones con **Git**.
+
+Cuando descargas un archivo nuevo (por ejemplo `App-v5.jsx`), lo renombras a `App.jsx` y lo reemplazas en `src/`, ese cambio existe **solo en tu computadora**. Para que se refleje en el dominio público (`felixcoque.dev`), se ejecutan tres pasos:
+
+1. **Preparación (`git add`):** Seleccionas los archivos modificados que deseas incluir en la actualización.
+
+2. **Confirmación (`git commit`):** Guardas una "fotografía" o punto de control de esos cambios con un mensaje descriptivo.
+
+3. **Publicación / Sincronización (`git push`):** Envías la actualización desde tu computadora hacia **GitHub**. Al recibirla, **Vercel** detecta el cambio automáticamente, ejecuta `npm run build` y actualiza tu sitio web público en menos de un minuto.
+
+### ¿Cuándo debes ejecutar estos comandos?
+
+Debes ejecutar este flujo **únicamente cuando quieras publicar cambios nuevos de código o datos en internet**.
+
+* **✅ Sí debes hacerlo cuando:**
+  * Reemplazas o editas `src/App.jsx` (cambios visuales, nuevos botones, textos o lógica).
+  * Actualizas los bancos de preguntas (`src/data/bancos.json` o `src/data/daypo.json`).
+  * Agregas nuevos certificados PDF en `public/certificados/` o imágenes en `public/`.
+  * Modificas funciones del servidor en `api/` o actualizas este manual.
+
+* **❌ No necesitas hacerlo cuando:**
+  * Solo estás probando cambios en tu computadora con `npm run dev` (puedes guardar `App.jsx` varias veces mientras pruebas en local y hacer un único `git push` al final cuando todo esté listo).
+  * Los usuarios interactúan con la web (votan estrellas, suman visitas o completan simuladores), ya que esos datos se guardan automáticamente en Upstash Redis y CounterAPI sin modificar archivos del repositorio.
 
 ### Vista previa local antes de publicar
 
@@ -274,11 +308,9 @@ Para compartir un test específico, abre **Simuladores**, pulsa el menú de tres
 
 ### Cambios del perfil profesional
 
-La página **Sobre mí** se implementa en `src/App.jsx`. El perfil ahora presenta el nombre en un marco con interacción al pasar el cursor; el lema **“Solo venciéndote, vencerás”**; las especialidades **Perito informático** y **Ciberseguridad**; y las herramientas Python, Django, PostgreSQL, SQL, JavaScript, HTML/CSS, Git/GitHub, Linux, n8n, Google Analytics y Visual Studio Code (VS Code).
+La página **Sobre mí** se implementa en `src/App.jsx`. El perfil presenta el nombre en un marco con interacción al pasar el cursor; el lema **“Solo venciéndote, vencerás”**; las especialidades **Perito informático** y **Ciberseguridad**; y las herramientas Python, Django, PostgreSQL, SQL, JavaScript, HTML/CSS, Git/GitHub, Linux, n8n, Google Analytics y Visual Studio Code (VS Code).
 
 La sección profesional incluye los 33 años en las FF. AA., los cursos militares, el curso de **Pedagogía avanzada con herramientas digitales** y los certificados. Los accesos a PDF se muestran como botones con ícono para evitar la etiqueta repetida “Ver certificado”. Las cualidades destacadas son **Liderar, Innovar e Investigar**, y el cierre del perfil utiliza un mensaje sobre convertir el conocimiento en soluciones.
-
-La página aplica la paleta institucional UNEMI / SGA+ con encabezados azul petróleo, fondos azul claro y acentos naranjas. Las tarjetas de áreas, herramientas, formación, trayectoria y certificados responden al pasar el cursor con una elevación discreta, borde naranja y sombra; los enlaces y botones también destacan visualmente.
 
 ### Subir o cambiar la fotografía de perfil
 
@@ -352,28 +384,31 @@ Upstash Redis guarda las métricas globales del Dashboard y las calificaciones d
 
 El Dashboard consulta el total al abrir Inicio o Dashboard y se actualiza cada 15 segundos mientras el panel permanece abierto. Cada finalización confirmada de un simulador de esta web suma una práctica, todas las preguntas incluidas y sus aciertos. Abrir o completar una prueba en Daypo.com no envía datos a esta web y no aumenta ese total; tampoco se pueden recuperar prácticas realizadas antes de activar el registro. `api/daypo-calificaciones.js` usa las mismas variables para ambos tipos de valoración, sin configuración adicional. El informe del simulador muestra la respuesta correcta; solo puede mostrar una explicación redactada si el banco de preguntas incluye ese contenido. `npm run dev` no ejecuta estas rutas de API; para probarlas localmente usa `npx vercel dev`.
 
-### Comandos Estándar de Publicación
+### Comandos Estándar de Publicación (Paso a Paso)
 
-Ejecutar en la terminal integrada de Visual Studio Code (`Ctrl + ñ`):
+Ejecutar en la terminal integrada de Visual Studio Code (`Ctrl + ñ`) o PowerShell dentro de `F:\SIMULADORES`:
 
 Antes del commit, abre **Control de código fuente** en VS Code y prepara solo los archivos de la actualización que deseas publicar. Para un cambio visual o de proyectos en `src/App.jsx`, normalmente basta con `src/App.jsx`, `src/index.css` y este manual. Incluye `api/profile-photo.js`, `api/visitas.js`, `api/progreso.js`, `api/daypo-calificaciones.js`, `server/upstash.js`, las pruebas `tests/api-progreso.test.js` y `tests/api-daypo-calificaciones.test.js`, `package.json`, `package-lock.json` o los PDF de `public/certificados/` solo si también forman parte de la actualización. Para actualizar bancos, incluye `src/data/bancos.json` y las imágenes nuevas de `public/imagenes_preguntas/`; para cambiar el directorio Daypo, incluye `src/data/daypo.json`. No uses **Stage All** si hay otros cambios pendientes que no quieras publicar; no agregues `desktop.ini`.
 
 > **Nota sobre VS Code:** Es normal que el panel *Problemas* muestre advertencias de estilo o reglas de ESLint en archivos `.jsx` extensos. Mientras `npm run build` finalice sin errores (`✓ built in ...`), la compilación de producción es válida y segura para subir a GitHub.
 
 ```powershell
-# 1. Revisar los cambios y validar el proyecto
+# 1. Revisar los cambios y validar que la compilación no tenga errores
 git status
 npm run lint
 npm run build
 
-# 2. Crear el commit después de preparar los archivos correctos en Control de código fuente
-git commit -m "Actualizar portafolio y proyectos"
+# 2. Preparar los archivos actualizados (ejemplo para interfaz y manual)
+git add src/App.jsx manual_t_cnico_de_arquitectura_mantenimiento_y_despliegue.md
 
-# 3. La primera vez, publicar y vincular main; después usar git push origin main
-git push -u origin main
+# 3. Crear el commit con un mensaje descriptivo
+git commit -m "Actualizar encabezados Dashboard y manual técnico"
+
+# 4. Publicar hacia GitHub (dispara el despliegue automático en Vercel)
+git push origin main
 ```
 
-En VS Code también se puede usar **Control de código fuente → … → “Pull”, “Push” → Insertar**. Si Git pregunta si deseas publicar `main`, confirma. Inicia sesión en GitHub con la cuenta propietaria del repositorio mediante el navegador y Git Credential Manager; no escribas un token en la URL remota. Tras el *push*, ve a **Deployments** en Vercel y espera a que el despliegue de Production muestre **Ready**. Luego abre `https://felixcoque-simuladores.vercel.app/` y recarga con **`Ctrl + F5`**.
+En VS Code también se puede usar **Control de código fuente (`Ctrl + Shift + G`) → Confirmar (Commit) → Sincronizar cambios (Sync Changes / Push)**. Si Git pregunta si deseas publicar `main`, confirma. Inicia sesión en GitHub con la cuenta propietaria del repositorio mediante el navegador y Git Credential Manager; no escribas un token en la URL remota. Tras el *push*, ve a **Deployments** en Vercel y espera a que el despliegue de Production muestre **Ready**. Luego abre `https://felixcoque-simuladores.vercel.app/` y recarga con **`Ctrl + F5`**.
 
 ### Solución a Problemas Frecuentes (Troubleshooting)
 
@@ -450,7 +485,7 @@ Para enlazar **ASISTENCIA-AI** dentro de la sección **Proyectos** de `felixcoqu
 
 * **Independencia de la nube:** Tanto Vercel (`felixcoque.dev`) como Streamlit Community Cloud (`asistencia-ai-unemi.streamlit.app`) ejecutan las aplicaciones desde GitHub y mantienen sus propias variables de entorno (`Environment Variables` y `Secrets`). Mover las carpetas locales en Windows o formatear el disco duro **no afecta** la disponibilidad de las aplicaciones publicadas ni borra los secretos ya guardados en la nube.
 
-* **Escalabilidad de nuevos cuestionarios y proyectos:** Cualquier aumento de cuestionarios (`bancos.json`) o mejoras en el código se propagan automáticamente a producción con `git add .`, `git commit -m "..."` y `git push origin main`.
+* **Escalabilidad de nuevos cuestionarios y proyectos:** Cualquier aumento de cuestionarios (`bancos.json`) o mejoras en el código se propagan automáticamente a producción con `git add`, `git commit -m "..."` y `git push origin main`.
 
 * **Recuperación ante formateo de PC:** Antes de formatear el equipo, respalda externamente los archivos excluidos en `.gitignore` (bases de datos locales de prueba `.db`/`.sqlite`, PDFs fuente no subidos o `.env.local`). En una PC nueva, basta con clonar los repositorios mediante `git clone` y recrear el entorno virtual o `node_modules`.
 
@@ -491,6 +526,8 @@ Para enlazar **ASISTENCIA-AI** dentro de la sección **Proyectos** de `felixcoqu
 * [x] **Documentación de Vercel:** Se actualizaron el panel de administración, la configuración de foto, la solución de errores y los pasos seguros de autenticación GitHub.
 
 * [x] **Despliegue de ASISTENCIA-AI en Streamlit Cloud:** Aplicación publicada en [asistencia-ai-unemi.streamlit.app](https://asistencia-ai-unemi.streamlit.app/), `smtp_config.py` adaptado para lectura dual (`st.secrets` / `keyring`) y recuperación de contraseña por PIN verificada con éxito en producción.
+
+* [x] **Refinamiento visual de encabezados del Dashboard:** Contraste tipográfico mejorado en **Rendimiento académico** y etiqueta **DESEMPEÑO GLOBAL** en `src/App.jsx`.
 
 ### ✅ Ajustes Aplicados y Pendientes de Publicación
 
@@ -536,7 +573,11 @@ Para enlazar **ASISTENCIA-AI** dentro de la sección **Proyectos** de `felixcoqu
 
   * Agregada la tarjeta independiente de **ASISTENCIA-AI LSTM** (`https://asistencia-ai-unemi.streamlit.app/`) dentro de la sección **Proyectos** de `felixcoque.dev` (`src/App.jsx`) y verificada en producción.
 
-* [ ] **11. Pendientes:**
+* [x] **11. Documentación de flujo CI/CD (`git push`) y ajustes de Dashboard (2 de diciembre de 2026):**
+
+  * Incorporada la explicación sobre Despliegue Continuo (CI/CD), cuándo ejecutar `git add / commit / push` y los cambios tipográficos de la vista Dashboard.
+
+* [ ] **12. Pendientes:**
 
   * Revisar los seis casos pendientes directamente contra sus PDF fuente antes de afirmar que todos los cuestionarios están completos.
 
