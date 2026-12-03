@@ -40,13 +40,13 @@ export async function GET() {
   }
 
   try {
-    const resultados = await ejecutarComandoUpstash(configuracion, '/multi-exec', [
-      ['HGETALL', CLAVE_VISITAS_HASH],
-      ['GET', CLAVE_VISITAS_GLOBAL]
+    const [respHash, respGlobal] = await Promise.all([
+      ejecutarComandoUpstash(configuracion, '', ['HGETALL', CLAVE_VISITAS_HASH]),
+      ejecutarComandoUpstash(configuracion, '', ['GET', CLAVE_VISITAS_GLOBAL])
     ]);
 
-    const visitas = parsearMapaVisitas(resultados?.[0]?.result);
-    const globalRaw = Number(resultados?.[1]?.result ?? 0);
+    const visitas = parsearMapaVisitas(respHash?.result);
+    const globalRaw = Number(respGlobal?.result ?? 0);
     const visitasGlobales = Number.isSafeInteger(globalRaw) && globalRaw >= 0 ? globalRaw : 0;
 
     return jsonResponse({ visitas, visitasGlobales });

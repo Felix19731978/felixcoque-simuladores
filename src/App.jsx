@@ -38,7 +38,6 @@ const SIMULADORES_INICIALES = [
 const ESTADISTICAS_INICIALES = { completados: 0, evaluadas: 0, aciertos: 0 };
 const CLAVE_VOTANTE_DAYPO = 'felixcoque:daypo-votante:v1';
 const CLAVE_RECORD_SIMULADOR = 'felixcoque:record-simulador:v1';
-const CLAVE_VISITAS_SIMULADOR = 'felixcoque:visitas-simulador:v1';
 const PATRON_UUID = /^[a-f\d]{8}-(?:[a-f\d]{4}-){3}[a-f\d]{12}$/i;
 const CARITAS_CALIFICACION = ['😞', '😕', '😐', '🙂', '🤩'];
 
@@ -229,13 +228,7 @@ export default function App() {
   const [calificacionesSimuladores, setCalificacionesSimuladores] = useState({});
   const [busquedaDashboard, setBusquedaDashboard] = useState('');
   const [ordenDashboard, setOrdenDashboard] = useState('semestre');
-  const [visitasLocalesSimulador, setVisitasLocalesSimulador] = useState(() => {
-    try {
-      return JSON.parse(window.localStorage.getItem(CLAVE_VISITAS_SIMULADOR) || '{}');
-    } catch {
-      return {};
-    }
-  });
+  const [visitasLocalesSimulador, setVisitasLocalesSimulador] = useState({});
   const [calificandoSimuladorId, setCalificandoSimuladorId] = useState(null);
   const [errorCalificacionesSimulador, setErrorCalificacionesSimulador] = useState('');
   const [cargandoCalificacionSimulador, setCargandoCalificacionSimulador] = useState(false);
@@ -269,15 +262,7 @@ export default function App() {
   const [modoAdminActivo, setModoAdminActivo] = useState(false);
 
   const registrarVisitaSimulador = (simId) => {
-    setVisitasLocalesSimulador((prev) => {
-      const actualizado = { ...prev, [simId]: (prev[simId] || 0) + 1 };
-      try {
-        window.localStorage.setItem(CLAVE_VISITAS_SIMULADOR, JSON.stringify(actualizado));
-      } catch {}
-      return actualizado;
-    });
-
-    fetch('/api/simulador-visitas', {
+    fetch(`/api/simulador-visitas?t=${Date.now()}`, {
       method: 'POST',
       keepalive: true,
       cache: 'no-store',
@@ -287,16 +272,10 @@ export default function App() {
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
         if (data && Number.isSafeInteger(data.visitas)) {
-          setVisitasLocalesSimulador((prev) => {
-            const actualizado = {
-              ...prev,
-              [simId]: Math.max(Number(prev[simId]) || 0, data.visitas)
-            };
-            try {
-              window.localStorage.setItem(CLAVE_VISITAS_SIMULADOR, JSON.stringify(actualizado));
-            } catch {}
-            return actualizado;
-          });
+          setVisitasLocalesSimulador((prev) => ({
+            ...prev,
+            [simId]: data.visitas
+          }));
         }
       })
       .catch((error) => {
@@ -400,11 +379,9 @@ export default function App() {
 
     const registrarVisita = async () => {
       try {
-        const response = await fetch(`/api/simulador-visitas?t=${Date.now()}`, {
+        const response = await fetch(`/api/visitas?t=${Date.now()}`, {
           method: 'POST',
-          cache: 'no-store',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ tipo: 'global' })
+          cache: 'no-store'
         });
         const contentType = response.headers.get('content-type') ?? '';
         if (!contentType.includes('application/json')) {
@@ -413,8 +390,8 @@ export default function App() {
 
         const data = await response.json();
         if (!response.ok) throw new Error(data.error || 'No se pudo actualizar el contador de visitas.');
-        if (Number.isSafeInteger(data.visitasGlobales) && data.visitasGlobales >= 0) {
-          setVisitas(data.visitasGlobales);
+        if (Number.isSafeInteger(data.visitas) && data.visitas >= 0) {
+          setVisitas(data.visitas);
         }
       } catch (error) {
         console.error('No se pudo actualizar el contador global de visitas:', error);
@@ -542,17 +519,11 @@ export default function App() {
         if (!response.ok || !data.visitas || typeof data.visitas !== 'object') return;
 
         if (!cancelado) {
-          if (Number.isSafeInteger(data.visitasGlobales) && data.visitasGlobales >= 0) {
-            setVisitas((actual) => Math.max(Number(actual) || 0, data.visitasGlobales));
-          }
           setVisitasLocalesSimulador((actuales) => {
             const combinado = { ...actuales };
             for (const [id, totalNube] of Object.entries(data.visitas)) {
-              combinado[id] = Math.max(Number(actuales[id]) || 0, Number(totalNube) || 0);
+              combinado[id] = Number(totalNube) || 0;
             }
-            try {
-              window.localStorage.setItem(CLAVE_VISITAS_SIMULADOR, JSON.stringify(combinado));
-            } catch {}
             return combinado;
           });
         }
