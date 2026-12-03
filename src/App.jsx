@@ -155,6 +155,31 @@ const PREGUNTAS_DESTACADAS_INICIO = [
   { simuladorId: 'proped-utico-unidades-3-4-cofe', indicePregunta: 6, texto: '¿Qué hace Psicología?' }
 ];
 
+const PROYECTOS_CATALOGO = [
+  {
+    id: 'daypo-cofe',
+    etiqueta: 'Directorio académico',
+    titulo: 'Daypo COFE',
+    destacado: `(${enlacesDaypo.length})`,
+    descripcion: 'Tests ordenados por semestre y categoría, con buscador para abrir cada cuestionario en Daypo.',
+    textoBoton: 'Abrir Daypo COFE',
+    bordeColor: 'border-t-[#FF6B00]',
+    etiquetaClase: 'bg-[#FFF1E6] text-[#7A3500]',
+    vistaInterna: 'daypo'
+  },
+  {
+    id: 'asistencia-ai-lstm',
+    etiqueta: 'Inteligencia Artificial · UNEMI',
+    titulo: 'ASISTENCIA-AI',
+    destacado: 'LSTM',
+    descripcion: 'Plataforma de soporte académico y gestión TI con pronóstico de incidencias mediante red neuronal LSTM y asistente virtual.',
+    textoBoton: 'Abrir plataforma',
+    bordeColor: 'border-t-[#002B49]',
+    etiquetaClase: 'bg-[#EAF2F8] text-[#002B49]',
+    urlExterna: 'https://asistencia-ai-unemi.streamlit.app'
+  }
+];
+
 export default function App() {
   const simuladorEnlaceId = new URLSearchParams(window.location.search).get('simulador');
   const simuladorEnlaceInicial = bancosGenerados.find((sim) => sim.id === simuladorEnlaceId) ?? null;
@@ -1186,13 +1211,18 @@ export default function App() {
             </button>
             <button
               onClick={() => setVista('proyectos')}
-              className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-full text-xs font-bold font-mono transition cursor-pointer ${
+              className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-full text-xs font-bold font-mono transition cursor-pointer ${
                 vista === 'proyectos' || vista === 'daypo'
                   ? 'bg-[#002B49] text-white border border-[#FF6B00]'
                   : modoOscuro ? 'hover:bg-zinc-800 text-zinc-300' : 'hover:bg-zinc-200/70 text-zinc-800'
               }`}
             >
-              <Briefcase size={16} className={vista === 'proyectos' || vista === 'daypo' ? 'text-[#FF6B00]' : ''} /> Proyectos
+              <span className="flex items-center gap-3">
+                <Briefcase size={16} className={vista === 'proyectos' || vista === 'daypo' ? 'text-[#FF6B00]' : ''} /> Proyectos
+              </span>
+              <span className="text-[10px] px-2 py-0.5 rounded-full bg-amber-400 text-zinc-950 font-black">
+                {PROYECTOS_CATALOGO.length}
+              </span>
             </button>
             <button
               onClick={() => setVista('sobre-mi')}
@@ -1849,49 +1879,50 @@ export default function App() {
               </p>
             </header>
 
-            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-              <article className="flex min-h-64 flex-col justify-between rounded-3xl border border-[#D8E2EB] border-t-4 border-t-[#FF6B00] bg-white p-6 shadow-sm transition hover:-translate-y-0.5 hover:shadow-lg">
-                <div>
-                  <span className="inline-flex rounded-full bg-[#FFF1E6] px-3 py-1 font-mono text-[10px] font-bold uppercase text-[#7A3500]">
-                    Directorio académico
-                  </span>
-                  <h2 className="mt-4 text-2xl font-black uppercase tracking-tight text-[#002B49]">
-                    Daypo COFE <span className="text-[#FF6B00]">({enlacesDaypo.length})</span>
-                  </h2>
-                  <p className="mt-2 text-sm leading-relaxed text-[#3B6988]">
-                    Tests ordenados por semestre y categoría, con buscador para abrir cada cuestionario en Daypo.
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setVista('daypo')}
-                  className="mt-6 inline-flex items-center justify-center gap-2 rounded-xl bg-[#002B49] px-4 py-3 text-sm font-bold text-white transition hover:bg-[#073759] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF6B00]"
-                >
-                  Abrir Daypo COFE <ArrowRight size={16} />
-                </button>
-              </article>
+            <div className="flex items-center justify-between">
+              <h2 className="text-lg font-black tracking-tight uppercase font-mono">
+                PROYECTOS DISPONIBLES ({PROYECTOS_CATALOGO.length})
+              </h2>
+            </div>
 
-              <article className="flex min-h-64 flex-col justify-between rounded-3xl border border-[#D8E2EB] border-t-4 border-t-[#002B49] bg-white p-6 shadow-sm transition hover:-translate-y-0.5 hover:shadow-lg">
-                <div>
-                  <span className="inline-flex rounded-full bg-[#EAF2F8] px-3 py-1 font-mono text-[10px] font-bold uppercase text-[#002B49]">
-                    Inteligencia Artificial · UNEMI
-                  </span>
-                  <h2 className="mt-4 text-2xl font-black uppercase tracking-tight text-[#002B49]">
-                    ASISTENCIA-AI <span className="text-[#FF6B00]">LSTM</span>
-                  </h2>
-                  <p className="mt-2 text-sm leading-relaxed text-[#3B6988]">
-                    Plataforma de soporte académico y gestión TI con pronóstico de incidencias mediante red neuronal LSTM y asistente virtual.
-                  </p>
-                </div>
-                <a
-                  href="https://asistencia-ai-unemi.streamlit.app"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="mt-6 inline-flex items-center justify-center gap-2 rounded-xl bg-[#002B49] px-4 py-3 text-sm font-bold text-white transition hover:bg-[#073759] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF6B00]"
+            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+              {PROYECTOS_CATALOGO.map((proyecto) => (
+                <article
+                  key={proyecto.id}
+                  className={`flex min-h-64 flex-col justify-between rounded-3xl border border-[#D8E2EB] border-t-4 ${proyecto.bordeColor} bg-white p-6 shadow-sm transition hover:-translate-y-0.5 hover:shadow-lg`}
                 >
-                  Abrir plataforma <ExternalLink size={16} />
-                </a>
-              </article>
+                  <div>
+                    <span className={`inline-flex rounded-full px-3 py-1 font-mono text-[10px] font-bold uppercase ${proyecto.etiquetaClase}`}>
+                      {proyecto.etiqueta}
+                    </span>
+                    <h2 className="mt-4 text-2xl font-black uppercase tracking-tight text-[#002B49]">
+                      {proyecto.titulo}{' '}
+                      {proyecto.destacado && <span className="text-[#FF6B00]">{proyecto.destacado}</span>}
+                    </h2>
+                    <p className="mt-2 text-sm leading-relaxed text-[#3B6988]">
+                      {proyecto.descripcion}
+                    </p>
+                  </div>
+                  {proyecto.vistaInterna ? (
+                    <button
+                      type="button"
+                      onClick={() => setVista(proyecto.vistaInterna)}
+                      className="mt-6 inline-flex items-center justify-center gap-2 rounded-xl bg-[#002B49] px-4 py-3 text-sm font-bold text-white transition hover:bg-[#073759] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF6B00] cursor-pointer"
+                    >
+                      {proyecto.textoBoton} <ArrowRight size={16} />
+                    </button>
+                  ) : (
+                    <a
+                      href={proyecto.urlExterna}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="mt-6 inline-flex items-center justify-center gap-2 rounded-xl bg-[#002B49] px-4 py-3 text-sm font-bold text-white transition hover:bg-[#073759] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF6B00]"
+                    >
+                      {proyecto.textoBoton} <ExternalLink size={16} />
+                    </a>
+                  )}
+                </article>
+              ))}
             </div>
           </section>
         )}
