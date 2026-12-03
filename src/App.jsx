@@ -16,6 +16,8 @@ const SIMULADORES_INICIALES = [
     subtitulo: '7.º SEMESTRE • BANCO DE DEMOSTRACIÓN',
     categoria: 'UNEMI',
     semestre: '7.º Semestre',
+    subcategoria: 'Septimo Semestre',
+    vistas: 348,
     preguntas: [
       {
         tipo: 'unica',
@@ -36,6 +38,7 @@ const SIMULADORES_INICIALES = [
 const ESTADISTICAS_INICIALES = { completados: 0, evaluadas: 0, aciertos: 0 };
 const CLAVE_VOTANTE_DAYPO = 'felixcoque:daypo-votante:v1';
 const CLAVE_RECORD_SIMULADOR = 'felixcoque:record-simulador:v1';
+const CLAVE_VISITAS_SIMULADOR = 'felixcoque:visitas-simulador:v1';
 const PATRON_UUID = /^[a-f\d]{8}-(?:[a-f\d]{4}-){3}[a-f\d]{12}$/i;
 const CARITAS_CALIFICACION = ['😞', '😕', '😐', '🙂', '🤩'];
 
@@ -71,13 +74,40 @@ const seleccionarPreguntasAleatorias = (preguntas, cantidad) => {
   return mezcladas.slice(0, cantidad);
 };
 
+const obtenerSubgrupo = (simulador) => simulador?.subcategoria || simulador?.semestre || '';
+
+const formatearSubgrupo = (valor) => {
+  const texto = String(valor || '').trim();
+  const mapaMilitar = {
+    CAM_Cursos: 'CAM Cursos',
+    Inspectoria: 'Inspectoría',
+    Leyes_Reglamentos: 'Leyes y Reglamentos'
+  };
+  return mapaMilitar[texto] || texto.replace(/_/g, ' ');
+};
+
+const limpiarNombreSimulador = (titulo) =>
+  String(titulo || '').replace(/^\d+[_\-\s]+/, '').replace(/_/g, ' ').trim();
+
 const obtenerNivelAcademico = (simulador) => {
   if (simulador.categoria !== 'UNEMI') return -1;
-  const semestre = String(simulador.semestre || '');
-  if (semestre.toLowerCase().includes('complexivo')) return 10;
-  const numero = semestre.match(/\d+/)?.[0];
-  if (numero) return Number(numero);
-  return semestre.toLowerCase().includes('proped') ? 0 : -1;
+  const textoSemestre = String(simulador.subcategoria || simulador.semestre || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase();
+
+  if (textoSemestre.includes('decimo') || textoSemestre.includes('10') || textoSemestre.includes('complexivo')) return 10;
+  if (textoSemestre.includes('noveno') || textoSemestre.includes('9')) return 9;
+  if (textoSemestre.includes('octavo') || textoSemestre.includes('8')) return 8;
+  if (textoSemestre.includes('septimo') || textoSemestre.includes('7')) return 7;
+  if (textoSemestre.includes('sexto') || textoSemestre.includes('6')) return 6;
+  if (textoSemestre.includes('quinto') || textoSemestre.includes('5')) return 5;
+  if (textoSemestre.includes('cuarto') || textoSemestre.includes('4')) return 4;
+  if (textoSemestre.includes('tercer') || textoSemestre.includes('3')) return 3;
+  if (textoSemestre.includes('segundo') || textoSemestre.includes('2')) return 2;
+  if (textoSemestre.includes('primer') || textoSemestre.includes('1')) return 1;
+  if (textoSemestre.includes('proped')) return 0;
+  return -1;
 };
 
 const obtenerIdentificadorVotanteDaypo = () => {
@@ -166,6 +196,13 @@ export default function App() {
   const [calificacionesSimuladores, setCalificacionesSimuladores] = useState({});
   const [busquedaDashboard, setBusquedaDashboard] = useState('');
   const [ordenDashboard, setOrdenDashboard] = useState('semestre');
+  const [visitasLocalesSimulador, setVisitasLocalesSimulador] = useState(() => {
+    try {
+      return JSON.parse(window.localStorage.getItem(CLAVE_VISITAS_SIMULADOR) || '{}');
+    } catch {
+      return {};
+    }
+  });
   const [calificandoSimuladorId, setCalificandoSimuladorId] = useState(null);
   const [errorCalificacionesSimulador, setErrorCalificacionesSimulador] = useState('');
   const [cargandoCalificacionSimulador, setCargandoCalificacionSimulador] = useState(false);
@@ -197,6 +234,19 @@ export default function App() {
   const [comandoTerminal, setComandoTerminal] = useState('');
   const [salidaTerminal, setSalidaTerminal] = useState('');
   const [modoAdminActivo, setModoAdminActivo] = useState(false);
+
+  const registrarVisitaSimulador = (simId) => {
+    setVisitasLocalesSimulador((prev) => {
+      const actualizado = { ...prev, [simId]: (prev[simId] || 0) + 1 };
+      try {
+        window.localStorage.setItem(CLAVE_VISITAS_SIMULADOR, JSON.stringify(actualizado));
+      } catch {}
+      return actualizado;
+    });
+  };
+
+  const obtenerVisitasSimulador = (sim) =>
+    Number(visitasLocalesSimulador[sim.id]) || 0;
 
   const descargarArchivoJson = (nombreArchivo, datos) => {
     const blob = new Blob([JSON.stringify(datos, null, 2)], { type: 'application/json;charset=utf-8' });
@@ -257,16 +307,17 @@ export default function App() {
       && texto.includes(consultaDaypo);
   });
 
-  // Semestres disponibles de mayor a menor, con los bancos militares al final.
+  // Semestres o subcategorías disponibles ordenados de mayor a menor.
   const semestresDisponibles = Array.from(
     new Map(
       simuladores
-        .filter((s) => (filtroCategoria === 'TODOS' || s.categoria === filtroCategoria) && s.semestre)
+        .filter((s) => (filtroCategoria === 'TODOS' || s.categoria === filtroCategoria) && obtenerSubgrupo(s))
         .slice()
         .sort(compararPorSemestreDescendente)
-        .map((s) => [s.semestre, s.semestre])
+        .map((s) => [obtenerSubgrupo(s), obtenerSubgrupo(s)])
     ).values()
   );
+
   const preguntasDestacadas = useMemo(
     () => {
       return PREGUNTAS_DESTACADAS_INICIO.flatMap(({ simuladorId, indicePregunta, texto }) => {
@@ -618,6 +669,7 @@ export default function App() {
   }, []);
 
   const iniciarSimulador = (sim, esExamen, activarTemporizador = esExamen) => {
+    registrarVisitaSimulador(sim.id);
     finalizacionRegistradaRef.current = false;
     inicioSimuladorRef.current = 0;
     setSimActivo(sim);
@@ -672,6 +724,7 @@ export default function App() {
   };
 
   const abrirCuestionario = (sim, indice = 0) => {
+    registrarVisitaSimulador(sim.id);
     setSimActivo(sim);
     setSimuladorParaElegir(null);
     setIndicePregunta(indice);
@@ -888,7 +941,7 @@ export default function App() {
     const url = new URL(window.location.href);
     url.searchParams.set('simulador', simActivo.id);
     const enlace = url.toString();
-    const texto = `Practiqué ${simActivo.titulo} en felixcoque.dev.`;
+    const texto = `Practiqué ${limpiarNombreSimulador(simActivo.titulo)} en felixcoque.dev.`;
 
     if (canal === 'facebook') {
       window.open(`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(enlace)}`, '_blank', 'noopener,noreferrer');
@@ -898,7 +951,7 @@ export default function App() {
 
     try {
       if (navigator.share) {
-        await navigator.share({ title: simActivo.titulo, text: texto, url: enlace });
+        await navigator.share({ title: limpiarNombreSimulador(simActivo.titulo), text: texto, url: enlace });
         setMensajeCompartirSimulador('Enlace compartido.');
       } else if (navigator.clipboard?.writeText) {
         await navigator.clipboard.writeText(enlace);
@@ -937,13 +990,19 @@ export default function App() {
 
   const simuladoresFiltrados = simuladores
     .filter((s) => {
+      const subgrupo = obtenerSubgrupo(s);
       const coincideCat = filtroCategoria === 'TODOS' || s.categoria === filtroCategoria;
-      const coincideSemestre = filtroSemestre === 'TODOS' || s.semestre === filtroSemestre;
-      const coincideTexto = s.titulo.toLowerCase().includes(busqueda.toLowerCase()) || 
-                            s.subtitulo.toLowerCase().includes(busqueda.toLowerCase());
+      const coincideSemestre = filtroSemestre === 'TODOS' || subgrupo === filtroSemestre;
+      const coincideTexto = limpiarNombreSimulador(s.titulo).toLowerCase().includes(busqueda.toLowerCase()) || 
+                            formatearSubgrupo(subgrupo).toLowerCase().includes(busqueda.toLowerCase()) ||
+                            String(s.subtitulo || '').toLowerCase().includes(busqueda.toLowerCase());
       return coincideCat && coincideSemestre && coincideTexto;
     })
-    .sort(compararPorSemestreDescendente);
+    .sort((a, b) => {
+      const diff = compararPorSemestreDescendente(a, b);
+      if (diff !== 0) return diff;
+      return limpiarNombreSimulador(a.titulo).localeCompare(limpiarNombreSimulador(b.titulo), 'es');
+    });
 
   const coloresTarjeta = [
     'bg-white border border-[#D8E2EB] border-t-4 border-t-[#002B49] text-[#002B49]',
@@ -1042,10 +1101,9 @@ export default function App() {
   return (
     <div className={`min-h-screen font-sans flex flex-col md:flex-row items-start p-3 md:p-4 gap-4 transition-colors ${modoOscuro ? 'bg-zinc-900 text-zinc-100' : 'bg-[#F4F7FA] text-[#002B49]'}`}>
 
-      {/* BARRA LATERAL EN TARJETA REDONDEADA (SIN BUSCADOR DUPLICADO) */}
+      {/* BARRA LATERAL EN TARJETA REDONDEADA */}
       <aside className={`w-full md:w-64 md:sticky md:top-4 md:h-[calc(100vh-2rem)] md:overflow-y-auto rounded-3xl border-2 p-4 flex flex-col justify-between shrink-0 transition-colors ${modoOscuro ? 'bg-zinc-950 border-zinc-700' : 'bg-[#fafaf8] border-zinc-900'}`}>
         <div>
-          {/* Cabecera Logo + Versión + Modo Oscuro */}
           <div className="pb-3.5 border-b border-zinc-300 dark:border-zinc-800">
             <div className="flex items-center gap-3">
               <div className="w-11 h-11 rounded-full bg-amber-300 border-2 border-zinc-900 flex items-center justify-center shrink-0">
@@ -1110,7 +1168,7 @@ export default function App() {
                   ? 'bg-[#002B49] text-white border border-[#FF6B00]'
                   : modoOscuro ? 'hover:bg-[#073759] text-zinc-300' : 'hover:bg-[#002B49]/10 text-[#002B49]'
               }`}
-              >
+            >
               <span className="flex items-center gap-3">
                 <BookOpen size={16} className={vista === 'simuladores' || vista === 'jugando' || vista === 'cuestionario' ? 'text-[#FF6B00]' : ''} /> Simuladores
               </span>
@@ -1194,10 +1252,9 @@ export default function App() {
           </div>
         </div>
 
-        {/* Footer barra lateral: Facebook, WhatsApp, Instagram + Cargar JSON */}
+        {/* Footer barra lateral */}
         <div className="mt-6 pt-4 border-t border-zinc-300 dark:border-zinc-800 space-y-3">
           <div className="grid grid-cols-3 gap-2">
-            {/* FACEBOOK (Cambia TU_USUARIO por tu perfil o página) */}
             <a
               href="https://www.facebook.com/BECOFE"
               target="_blank"
@@ -1210,7 +1267,6 @@ export default function App() {
               <span className="text-[9px] font-bold font-mono mt-1">Facebook</span>
             </a>
 
-            {/* WHATSAPP (Cambia 593999999999 por tu número con código de país 593) */}
             <a
               href="https://wa.me/593987755784?text=Hola%20Felix,%20vengo%20desde%20felixcoque.dev"
               target="_blank"
@@ -1223,7 +1279,6 @@ export default function App() {
               <span className="text-[9px] font-bold font-mono mt-1">WhatsApp</span>
             </a>
 
-            {/* INSTAGRAM (Cambia TU_USUARIO por tu cuenta de Instagram) */}
             <a
               href="https://www.instagram.com/becofe1973/"
               target="_blank"
@@ -1285,7 +1340,7 @@ export default function App() {
                   }}
                   disabled={!preguntaDestacada}
                   aria-label={preguntaDestacada
-                    ? `Abrir pregunta de ${preguntaDestacada.simulador.titulo}: ${preguntaDestacada.texto}`
+                    ? `Abrir pregunta de ${limpiarNombreSimulador(preguntaDestacada.simulador.titulo)}: ${preguntaDestacada.texto}`
                     : 'No hay preguntas disponibles'}
                   className="mt-5 flex w-full min-w-0 max-w-full items-start gap-2 rounded-2xl border border-[#8AA7BB] bg-white px-4 py-2.5 text-left font-mono text-xs text-[#002B49] shadow-sm transition hover:border-[#FF6B00] disabled:cursor-not-allowed disabled:opacity-60"
                 >
@@ -1302,7 +1357,7 @@ export default function App() {
                 </button>
                 {preguntaDestacada && (
                   <p className="mt-2 text-xs text-[#3B6988]">
-                    Pregunta de: <span className="font-bold">{preguntaDestacada.simulador.titulo}</span>
+                    Pregunta de: <span className="font-bold">{limpiarNombreSimulador(preguntaDestacada.simulador.titulo)}</span>
                   </p>
                 )}
                 <div className="mt-5 flex flex-wrap gap-3">
@@ -1528,15 +1583,19 @@ export default function App() {
               </div>
 
               <div className="flex items-center gap-2 border-2 border-zinc-900 rounded-xl px-2.5 py-1.5 bg-[#fafaf8]">
-                <span className="font-mono text-[10px] text-zinc-500 font-bold uppercase shrink-0">SEMESTRE:</span>
+                <span className="font-mono text-[10px] text-zinc-500 font-bold uppercase shrink-0">
+                  {filtroCategoria === 'MILITAR' ? 'ÁREA:' : 'SEMESTRE:'}
+                </span>
                 <select 
                   value={filtroSemestre} 
                   onChange={(e) => setFiltroSemestre(e.target.value)}
                   className="w-full bg-transparent text-xs font-bold font-mono focus:outline-none cursor-pointer"
                 >
-                  <option value="TODOS">Todos los semestres</option>
+                  <option value="TODOS">
+                    {filtroCategoria === 'MILITAR' ? 'Todas las áreas' : 'Todos los semestres'}
+                  </option>
                   {semestresDisponibles.map((sem) => (
-                    <option key={sem} value={sem}>{sem}</option>
+                    <option key={sem} value={sem}>{formatearSubgrupo(sem)}</option>
                   ))}
                 </select>
               </div>
@@ -1584,6 +1643,7 @@ export default function App() {
               {simuladoresFiltrados.map((sim, idx) => {
                 const colorFondo = coloresTarjeta[idx % coloresTarjeta.length];
                 const menuAbierto = menuSimuladorAbierto === sim.id;
+                const totalVistas = obtenerVisitasSimulador(sim);
 
                 return (
                   <div
@@ -1593,7 +1653,7 @@ export default function App() {
                     <div className={`min-w-0 ${vistaCatalogo === 'lista' ? 'flex-1' : ''}`}>
                       <div className="flex items-center justify-between gap-2 mb-3">
                         <span className="px-2.5 py-0.5 rounded-md text-[10px] font-bold font-mono bg-white border-2 border-zinc-900">
-                          {sim.categoria} • {sim.semestre}
+                          {sim.categoria} • {formatearSubgrupo(obtenerSubgrupo(sim))}
                         </span>
                         <div className="flex items-center gap-2">
                           {(() => {
@@ -1618,11 +1678,11 @@ export default function App() {
                               </span>
                             );
                           })()}
-                          <span className="text-xs font-bold font-mono">{sim.preguntas.length} preguntas</span>
+                          <span className="text-xs font-bold font-mono">{sim.preguntas.length} preg.</span>
                           <div className="relative" data-simulador-menu>
                             <button
                               type="button"
-                              aria-label={`Acciones de ${sim.titulo}`}
+                              aria-label={`Acciones de ${limpiarNombreSimulador(sim.titulo)}`}
                               aria-haspopup="menu"
                               aria-expanded={menuAbierto}
                               aria-controls={`menu-simulador-${sim.id}`}
@@ -1669,8 +1729,13 @@ export default function App() {
                           </div>
                         </div>
                       </div>
-                      <h3 className="text-lg font-black leading-tight uppercase">{sim.titulo}</h3>
-                      <p className="text-xs font-mono text-zinc-600 mt-1.5">{sim.subtitulo}</p>
+                      <h3 className="text-lg font-black leading-tight uppercase">{limpiarNombreSimulador(sim.titulo)}</h3>
+                      <p className="text-xs font-mono text-zinc-600 mt-1.5 flex items-center gap-3">
+                        <span>{sim.fechaCreacion ? `Creado: ${formatearFechaDaypo(sim.fechaCreacion)}` : sim.subtitulo}</span>
+                        <span className="inline-flex items-center gap-1 font-bold text-[#3B6988]">
+                          <Eye size={12} /> {totalVistas.toLocaleString('es-EC')}
+                        </span>
+                      </p>
                     </div>
 
                     <div className={`grid grid-cols-12 gap-2 mt-6 pt-4 border-t-2 border-zinc-900 ${vistaCatalogo === 'lista' ? 'md:mt-0 md:min-w-[280px] md:border-t-0 md:pt-0' : ''}`}>
@@ -2063,7 +2128,8 @@ export default function App() {
                     aria-label="Ordenar tabla de simuladores"
                     className="rounded-xl border-2 border-zinc-900 bg-[#F4F7FA] px-3 py-1.5 text-xs font-mono font-bold focus:outline-none cursor-pointer"
                   >
-                    <option value="semestre">Orden: Semestre</option>
+                    <option value="semestre">Orden: Semestre (10.º → 1.º)</option>
+                    <option value="vistas">Orden: Más vistos 👁️</option>
                     <option value="valoracion">Orden: Mejor valoración ⭐</option>
                     <option value="preguntas">Orden: Más preguntas</option>
                     <option value="nombre">Orden: Nombre (A–Z)</option>
@@ -2076,13 +2142,15 @@ export default function App() {
                 const listaDashboard = simuladores
                   .filter((sim) =>
                     !consultaDash
-                    || sim.titulo.toLowerCase().includes(consultaDash)
-                    || String(sim.semestre || '').toLowerCase().includes(consultaDash)
+                    || limpiarNombreSimulador(sim.titulo).toLowerCase().includes(consultaDash)
+                    || formatearSubgrupo(obtenerSubgrupo(sim)).toLowerCase().includes(consultaDash)
                     || String(sim.categoria || '').toLowerCase().includes(consultaDash)
                   )
                   .slice()
                   .sort((a, b) => {
-                    if (ordenDashboard === 'valoracion') {
+                    if (ordenDashboard === 'vistas') {
+                      return obtenerVisitasSimulador(b) - obtenerVisitasSimulador(a);
+                    } else if (ordenDashboard === 'valoracion') {
                       const valA = calificacionesSimuladores[a.id]?.promedio ?? 0;
                       const valB = calificacionesSimuladores[b.id]?.promedio ?? 0;
                       if (valB !== valA) return valB - valA;
@@ -2092,9 +2160,11 @@ export default function App() {
                     } else if (ordenDashboard === 'preguntas') {
                       return b.preguntas.length - a.preguntas.length;
                     } else if (ordenDashboard === 'nombre') {
-                      return a.titulo.localeCompare(b.titulo, 'es');
+                      return limpiarNombreSimulador(a.titulo).localeCompare(limpiarNombreSimulador(b.titulo), 'es');
                     }
-                    return compararPorSemestreDescendente(a, b);
+                    const diffSemestre = compararPorSemestreDescendente(a, b);
+                    if (diffSemestre !== 0) return diffSemestre;
+                    return limpiarNombreSimulador(a.titulo).localeCompare(limpiarNombreSimulador(b.titulo), 'es');
                   });
 
                 return (
@@ -2106,6 +2176,7 @@ export default function App() {
                           <th className="py-3 px-3">Semestre / Área</th>
                           <th className="py-3 px-3 text-center">Val.</th>
                           <th className="py-3 px-3 text-center">Preg.</th>
+                          <th className="py-3 px-3 text-center">Visitas</th>
                           <th className="py-3 px-4 text-right">Acción</th>
                         </tr>
                       </thead>
@@ -2113,6 +2184,8 @@ export default function App() {
                         {listaDashboard.map((sim, idx) => {
                           const val = calificacionesSimuladores[sim.id];
                           const tieneVotos = val && val.cantidad > 0;
+                          const totalVistas = obtenerVisitasSimulador(sim);
+                          const nombreSubgrupo = formatearSubgrupo(obtenerSubgrupo(sim)) || 'General';
                           return (
                             <tr
                               key={sim.id}
@@ -2124,12 +2197,14 @@ export default function App() {
                                   onClick={() => setSimuladorParaElegir(sim)}
                                   className="text-left font-black text-[#002B49] hover:text-[#FF6B00] hover:underline uppercase cursor-pointer"
                                 >
-                                  {sim.titulo}
+                                  {limpiarNombreSimulador(sim.titulo)}
                                 </button>
-                                <p className="text-[11px] font-mono text-zinc-500 mt-0.5">{sim.subtitulo}</p>
+                                <p className="text-[11px] font-mono text-zinc-500 mt-0.5">
+                                  {sim.fechaCreacion ? `Creado: ${formatearFechaDaypo(sim.fechaCreacion)}` : sim.subtitulo}
+                                </p>
                               </td>
                               <td className="py-3 px-3 whitespace-nowrap font-mono font-bold text-zinc-700">
-                                {sim.categoria} • {sim.semestre}
+                                {sim.categoria} • {nombreSubgrupo}
                               </td>
                               <td className="py-3 px-3 whitespace-nowrap text-center font-mono font-bold">
                                 {tieneVotos ? (
@@ -2150,31 +2225,27 @@ export default function App() {
                               <td className="py-3 px-3 whitespace-nowrap text-center font-mono font-black text-[#002B49]">
                                 {sim.preguntas.length}
                               </td>
+                              <td className="py-3 px-3 whitespace-nowrap text-center font-mono font-bold text-[#3B6988]">
+                                <span className="inline-flex items-center gap-1 rounded-full bg-[#EAF2F8] px-2.5 py-0.5 text-[#002B49]">
+                                  <Eye size={13} className="text-[#FF6B00]" />
+                                  {totalVistas.toLocaleString('es-EC')}
+                                </span>
+                              </td>
                               <td className="py-3 px-4 whitespace-nowrap text-right">
-                                <div className="inline-flex items-center gap-1.5">
-                                  <button
-                                    type="button"
-                                    onClick={() => abrirCuestionario(sim)}
-                                    title="Ver cuestionario"
-                                    className="rounded-lg border border-zinc-900 bg-white px-2.5 py-1 font-mono text-[11px] font-bold hover:bg-zinc-100 cursor-pointer"
-                                  >
-                                    Ver
-                                  </button>
-                                  <button
-                                    type="button"
-                                    onClick={() => setSimuladorParaElegir(sim)}
-                                    className="rounded-lg bg-[#002B49] px-3 py-1 font-mono text-[11px] font-bold text-white hover:bg-[#FF6B00] hover:text-[#002B49] transition cursor-pointer"
-                                  >
-                                    Practicar
-                                  </button>
-                                </div>
+                                <button
+                                  type="button"
+                                  onClick={() => setSimuladorParaElegir(sim)}
+                                  className="rounded-lg bg-[#002B49] px-3.5 py-1.5 font-mono text-[11px] font-bold text-white hover:bg-[#FF6B00] hover:text-[#002B49] transition cursor-pointer"
+                                >
+                                  Practicar
+                                </button>
                               </td>
                             </tr>
                           );
                         })}
                         {listaDashboard.length === 0 && (
                           <tr>
-                            <td colSpan={5} className="py-6 text-center font-mono text-zinc-500">
+                            <td colSpan={6} className="py-6 text-center font-mono text-zinc-500">
                               No hay simuladores que coincidan con "{busquedaDashboard}".
                             </td>
                           </tr>
@@ -2195,8 +2266,8 @@ export default function App() {
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F4F7FA] px-3 py-1 font-mono text-[10px] font-bold uppercase text-[#3B6988]">
                   <FileText size={13} /> Cuestionario con respuestas
                 </span>
-                <h1 className="mt-3 text-xl font-black uppercase md:text-2xl">{simActivo.titulo}</h1>
-                <p className="mt-1 text-xs text-zinc-500">{simActivo.categoria} • {simActivo.semestre}</p>
+                <h1 className="mt-3 text-xl font-black uppercase md:text-2xl">{limpiarNombreSimulador(simActivo.titulo)}</h1>
+                <p className="mt-1 text-xs text-zinc-500">{simActivo.categoria} • {formatearSubgrupo(obtenerSubgrupo(simActivo))}</p>
               </div>
               <button
                 onClick={() => setVista('simuladores')}
@@ -2671,7 +2742,7 @@ export default function App() {
                 <span className="text-xs font-mono text-zinc-500 font-bold">
                   {modoExamen ? 'MODO EXAMEN CRONOMETRADO' : temporizadorActivo ? 'PRÁCTICA CRONOMETRADA' : 'MODO ESTUDIO GUIADO'}
                 </span>
-                <h2 className="text-xl font-black uppercase mt-0.5">{simActivo.titulo}</h2>
+                <h2 className="text-xl font-black uppercase mt-0.5">{limpiarNombreSimulador(simActivo.titulo)}</h2>
               </div>
               <div className="flex items-center gap-3">
                 <span className="flex items-center gap-1.5 px-3 py-1 rounded-lg bg-sky-50 border-2 border-zinc-900 font-mono text-sm font-bold shadow-[1.5px_1.5px_0px_#18181b]">
@@ -2841,7 +2912,7 @@ export default function App() {
                 <header className="text-center">
                   <p className="font-mono text-xs font-bold uppercase tracking-wide text-emerald-700">Resultados del simulador</p>
                   <h3 className="mt-1 text-2xl font-black uppercase">¡Simulación completada!</h3>
-                  <p className="mt-1 text-sm text-zinc-600">{simActivo.titulo}</p>
+                  <p className="mt-1 text-sm text-zinc-600">{limpiarNombreSimulador(simActivo.titulo)}</p>
                 </header>
 
                 <div className="rounded-2xl border-4 border-zinc-900 bg-[#F4F7FA] p-6 text-center shadow-[4px_4px_0px_#18181b] space-y-3">
@@ -3098,7 +3169,7 @@ export default function App() {
                     Elige cómo consultar
                   </span>
                   <h2 id="modal-simulador-titulo" className="mt-3 text-xl font-black uppercase text-[#002B49]">
-                    {simuladorParaElegir.titulo}
+                    {limpiarNombreSimulador(simuladorParaElegir.titulo)}
                   </h2>
                   <p className="mt-2 text-sm text-zinc-600">
                     Practica las preguntas o revisa el cuestionario con las respuestas correctas.
@@ -3177,7 +3248,7 @@ export default function App() {
                     ¿Cómo quieres practicar?
                   </h2>
                   <p className="mt-1 text-sm text-zinc-600">Selecciona una modalidad para comenzar.</p>
-                  <p className="mt-1 text-xs font-bold text-[#3B6988]">{simuladorParaConfigurar.titulo}</p>
+                  <p className="mt-1 text-xs font-bold text-[#3B6988]">{limpiarNombreSimulador(simuladorParaConfigurar.titulo)}</p>
                 </div>
                 <button
                   type="button"
