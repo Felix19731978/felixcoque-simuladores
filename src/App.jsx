@@ -2123,10 +2123,25 @@ export default function App() {
         {/* VISTA: DASHBOARD */}
         {vista === 'dashboard' && (
           <div className="space-y-6 text-zinc-900">
-            <div className="bg-white border-4 border-zinc-900 rounded-2xl p-6 shadow-[5px_5px_0px_#18181b]">
-              <p className="text-xs font-mono text-zinc-500 uppercase font-bold">FELIXCOQUE.DEV • INFORME DE RENDIMIENTO</p>
-              <h1 className="text-3xl md:text-4xl font-black tracking-tight mt-1">EL PULSO DE TU PRÁCTICA</h1>
-              <p className="text-sm text-zinc-600 mt-1">
+            <div className="bg-[#002B49] text-white border border-[#1E5378] rounded-3xl p-5 md:p-6 shadow-md">
+              <p className="text-[11px] font-mono text-[#9FC6DA] uppercase font-bold tracking-wider">FELIXCOQUE.DEV • INFORME DE RENDIMIENTO</p>
+              <div className="mt-2.5">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setCargandoEstadisticas(true);
+                    setIntentoCargarEstadisticas((intento) => intento + 1);
+                  }}
+                  title="Actualizar métricas globales"
+                  className="group relative inline-flex flex-col items-start overflow-hidden rounded-2xl border border-[#3B6988] bg-[#073759] px-4 py-2 text-left shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-[#FF6B00] hover:bg-[#0B4670] cursor-pointer"
+                >
+                  <h1 className="text-lg sm:text-xl font-black tracking-tight uppercase text-white transition-colors duration-300 group-hover:text-[#DCEAF5]">
+                    EL PULSO DE TU <span className="text-[#FF6B00] transition-colors duration-300 group-hover:text-white">PRÁCTICA</span>
+                  </h1>
+                  <span className="mt-1.5 h-0.5 w-10 rounded-full bg-[#FF6B00] transition-all duration-300 group-hover:w-full" />
+                </button>
+              </div>
+              <p className="text-xs md:text-sm text-[#D0E0EC] mt-3">
                 Métricas globales de quienes finalizan simuladores en esta web. Abrir o completar un test en Daypo externo no se registra aquí.
               </p>
             </div>
@@ -2167,13 +2182,31 @@ export default function App() {
             </div>
 
             {/* LISTADO GENERAL DE SIMULADORES Y VALORACIONES TIPO DAYPO */}
-            <section className="bg-white border-4 border-zinc-900 rounded-2xl p-5 md:p-6 shadow-[5px_5px_0px_#18181b] space-y-4">
-              <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b-2 border-zinc-900 pb-4">
+            <section className="bg-white border border-[#D8E2EB] rounded-3xl p-5 md:p-6 shadow-sm space-y-4">
+              <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-[#D8E2EB] pb-4">
                 <div>
-                  <p className="text-xs font-mono text-[#3B6988] uppercase font-bold">CATÁLOGO Y VALORACIÓN COMUNITARIA</p>
-                  <h2 className="text-xl md:text-2xl font-black tracking-tight text-[#002B49]">
-                    SIMULADORES REGISTRADOS ({simuladores.length})
-                  </h2>
+                  <p className="text-[11px] font-mono text-[#3B6988] uppercase font-bold tracking-wider">CATÁLOGO Y VALORACIÓN COMUNITARIA</p>
+                  <div className="mt-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setBusquedaDashboard('');
+                        setOrdenDashboard('semestre');
+                      }}
+                      title="Restablecer orden y filtro"
+                      className="group relative inline-flex flex-col items-start overflow-hidden rounded-xl border border-[#3B6988] bg-[#002B49] px-3.5 py-2 text-left shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-[#FF6B00] hover:bg-[#073759] cursor-pointer"
+                    >
+                      <div className="flex items-center gap-2">
+                        <h2 className="text-sm sm:text-base font-black tracking-tight uppercase text-white transition-colors duration-300 group-hover:text-[#DCEAF5]">
+                          SIMULADORES REGISTRADOS
+                        </h2>
+                        <span className="rounded-full bg-[#FF6B00] px-2 py-0.5 font-mono text-xs font-black text-[#002B49] transition-colors duration-300 group-hover:bg-white">
+                          {simuladores.length}
+                        </span>
+                      </div>
+                      <span className="mt-1.5 h-0.5 w-8 rounded-full bg-[#FF6B00] transition-all duration-300 group-hover:w-full" />
+                    </button>
+                  </div>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
                   <div className="relative">
