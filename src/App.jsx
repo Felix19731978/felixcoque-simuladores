@@ -1336,9 +1336,21 @@ export default function App() {
                 <span className="inline-flex rounded-full border border-[#1E5378] bg-[#073759] px-3 py-1 font-mono text-[10px] font-bold uppercase tracking-wide text-[#DCEAF5]">
                   // Bienvenido a felixcoque.dev
                 </span>
-                <h1 className="mt-4 max-w-xl text-4xl font-black uppercase leading-[0.95] tracking-tight text-white md:text-6xl">
-                  ENTRENA HOY. <span className="text-[#FF6B00]">SUPERA TU PRÓXIMO RETO.</span>
-                </h1>
+                <div className="mt-4">
+                  <button
+                    type="button"
+                    onClick={() => setVista('simuladores')}
+                    className="group relative inline-flex flex-col items-start overflow-hidden rounded-2xl border border-[#3B6988] bg-[#073759]/90 px-4 py-3 text-left shadow-md transition-all duration-300 hover:-translate-y-0.5 hover:border-[#FF6B00] hover:bg-[#0B4670] hover:shadow-[0_10px_25px_-5px_rgba(255,107,0,0.35)] cursor-pointer"
+                  >
+                    <h1 className="text-xl sm:text-2xl md:text-3xl font-black uppercase leading-tight tracking-tight text-white transition-colors duration-300 group-hover:text-[#DCEAF5]">
+                      ENTRENA HOY.{' '}
+                      <span className="text-[#FF6B00] transition-colors duration-300 group-hover:text-white">
+                        SUPERA TU PRÓXIMO RETO.
+                      </span>
+                    </h1>
+                    <span className="mt-2 h-0.5 w-12 rounded-full bg-[#FF6B00] transition-all duration-300 group-hover:w-full" />
+                  </button>
+                </div>
                 <p className="mt-4 max-w-lg text-sm leading-relaxed text-[#D0E0EC] md:text-base">
                   Practica con cuestionarios, repasa respuestas y sigue avanzando a tu ritmo.
                 </p>
@@ -1478,10 +1490,22 @@ export default function App() {
                     SISTEMA DE SIMULACIÓN ACADÉMICA
                   </div>
                   
-                  <h1 translate="no" className="text-3xl md:text-5xl font-black tracking-tight leading-[1.05] mt-3">
-                    ENTRENA<span className="text-[#FF6B00]">.</span> EVALÚA<span className="text-[#FF6B00]">.</span><br />
-                    DOMINA EL <span className="text-[#FF6B00]">EXAMEN.</span>
-                  </h1>
+                  <div className="mt-3">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const el = document.getElementById('catalogo-simuladores');
+                        if (el) el.scrollIntoView({ behavior: 'smooth' });
+                      }}
+                      className="group relative inline-flex flex-col items-start overflow-hidden rounded-2xl border border-[#3B6988] bg-[#073759]/90 px-4 py-2.5 text-left shadow-md transition-all duration-300 hover:-translate-y-0.5 hover:border-[#FF6B00] hover:bg-[#0B4670] cursor-pointer"
+                    >
+                      <h1 translate="no" className="text-xl sm:text-2xl md:text-[26px] font-black tracking-tight leading-snug text-white transition-colors duration-300 group-hover:text-[#DCEAF5]">
+                        ENTRENA<span className="text-[#FF6B00]">.</span> EVALÚA<span className="text-[#FF6B00]">.</span>{' '}
+                        DOMINA EL <span className="text-[#FF6B00] transition-colors duration-300 group-hover:text-white">EXAMEN.</span>
+                      </h1>
+                      <span className="mt-1.5 h-0.5 w-10 rounded-full bg-[#FF6B00] transition-all duration-300 group-hover:w-full" />
+                    </button>
+                  </div>
                   
                   <p className="text-xs md:text-sm text-zinc-400 font-medium leading-relaxed mt-3">
                     Bancos oficiales estructurados por semestre y especialidad. Practica sin límites en modo estudio guiado o ponte a prueba bajo presión cronometrada.
@@ -1514,47 +1538,57 @@ export default function App() {
                   />
                 </div>
               </div>
-              <div className="z-10 bg-[#002B49] border-2 border-[#1E5378] rounded-2xl p-4 flex flex-col justify-between font-mono text-sm lg:flex-[1_1_100%]">
-                <div className="flex items-center justify-between pb-2.5 border-b border-[#1E5378]">
-                  <span className="text-[#D0E0EC] text-base font-bold">MÓDULOS ACTIVOS</span>
-                  <span className="text-emerald-400 text-sm">● READY</span>
+              <div className="z-10 bg-[#073759]/80 border border-[#1E5378] rounded-2xl p-4 flex flex-col justify-between font-mono text-xs lg:flex-[1_1_100%]">
+                <div className="flex items-center justify-between pb-2 border-b border-[#1E5378]">
+                  <span className="text-[#D0E0EC] text-xs font-bold tracking-wider">MÓDULOS ACTIVOS</span>
+                  <span className="text-emerald-400 text-[11px] font-bold">● READY</span>
                 </div>
 
-                <div className="space-y-3 my-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 my-3">
                   <button
                     onClick={() => { setFiltroCategoria('UNEMI'); setFiltroSemestre('TODOS'); }}
-                    className="group w-full text-left p-3 rounded-xl bg-[#002B49] border border-[#1E5378] hover:border-[#FF6B00] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg active:translate-y-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF6B00] flex items-center justify-between cursor-pointer"
+                    className={`group relative overflow-hidden w-full text-left px-4 py-3 rounded-xl border transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md flex items-center justify-between gap-3 cursor-pointer ${
+                      filtroCategoria === 'UNEMI'
+                        ? 'bg-[#0B4670] border-[#FF6B00] shadow-sm'
+                        : 'bg-[#002B49] border-[#1E5378] hover:border-[#FF6B00] hover:bg-[#0B4670]'
+                    }`}
                   >
-                    <div>
-                      <p className="text-indigo-400 font-bold text-base">01 // INGENIERÍA TI</p>
-                      <p className="text-white font-bold text-lg mt-0.5">Bancos UNEMI</p>
+                    <div className="min-w-0">
+                      <p className="text-[#9FC6DA] font-bold text-[11px] tracking-wide">01 // INGENIERÍA TI</p>
+                      <p className="text-white font-black text-sm mt-0.5 truncate">Bancos UNEMI</p>
                     </div>
-                    <span className="flex items-center gap-2">
-                      <span className="px-2 py-1 rounded bg-indigo-500/20 text-indigo-300 text-base font-bold transition-colors group-hover:bg-[#FF6B00] group-hover:text-[#002B49]">
+                    <span className="flex items-center gap-2 shrink-0">
+                      <span className="px-2.5 py-1 rounded-lg bg-[#FF6B00]/15 border border-[#FF6B00]/40 text-[#FF6B00] text-xs font-black transition-colors group-hover:bg-[#FF6B00] group-hover:text-[#002B49]">
                         {simuladores.filter((s) => s.categoria === 'UNEMI').length}
                       </span>
-                      <ArrowRight size={14} aria-hidden="true" className="text-[#9FC6DA] opacity-70 transition-all group-hover:translate-x-1 group-hover:text-[#FF6B00] group-hover:opacity-100" />
+                      <ArrowRight size={14} aria-hidden="true" className="text-[#9FC6DA] transition-transform duration-200 group-hover:translate-x-1 group-hover:text-[#FF6B00]" />
                     </span>
+                    <span className="absolute bottom-0 left-0 h-0.5 w-0 bg-[#FF6B00] transition-all duration-300 group-hover:w-full" />
                   </button>
 
                   <button
                     onClick={() => { setFiltroCategoria('MILITAR'); setFiltroSemestre('TODOS'); }}
-                    className="group w-full text-left p-3 rounded-xl bg-[#002B49] border border-[#1E5378] hover:border-[#FF6B00] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg active:translate-y-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF6B00] flex items-center justify-between cursor-pointer"
+                    className={`group relative overflow-hidden w-full text-left px-4 py-3 rounded-xl border transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md flex items-center justify-between gap-3 cursor-pointer ${
+                      filtroCategoria === 'MILITAR'
+                        ? 'bg-[#0B4670] border-[#FF6B00] shadow-sm'
+                        : 'bg-[#002B49] border-[#1E5378] hover:border-[#FF6B00] hover:bg-[#0B4670]'
+                    }`}
                   >
-                    <div>
-                      <p className="text-amber-400 font-bold text-base">02 // DOCTRINA & COIP</p>
-                      <p className="text-white font-bold text-lg mt-0.5">Inspectoría COFE</p>
+                    <div className="min-w-0">
+                      <p className="text-amber-300 font-bold text-[11px] tracking-wide">02 // DOCTRINA & COIP</p>
+                      <p className="text-white font-black text-sm mt-0.5 truncate">Inspectoría COFE</p>
                     </div>
-                    <span className="flex items-center gap-2">
-                      <span className="px-2 py-1 rounded bg-amber-500/20 text-amber-300 text-base font-bold transition-colors group-hover:bg-[#FF6B00] group-hover:text-[#002B49]">
+                    <span className="flex items-center gap-2 shrink-0">
+                      <span className="px-2.5 py-1 rounded-lg bg-amber-400/15 border border-amber-400/40 text-amber-300 text-xs font-black transition-colors group-hover:bg-[#FF6B00] group-hover:text-[#002B49]">
                         {simuladores.filter((s) => esCategoriaMilitar(s.categoria)).length}
                       </span>
-                      <ArrowRight size={14} aria-hidden="true" className="text-[#9FC6DA] opacity-70 transition-all group-hover:translate-x-1 group-hover:text-[#FF6B00] group-hover:opacity-100" />
+                      <ArrowRight size={14} aria-hidden="true" className="text-[#9FC6DA] transition-transform duration-200 group-hover:translate-x-1 group-hover:text-[#FF6B00]" />
                     </span>
+                    <span className="absolute bottom-0 left-0 h-0.5 w-0 bg-[#FF6B00] transition-all duration-300 group-hover:w-full" />
                   </button>
                 </div>
 
-                <div className="pt-2 border-t border-[#1E5378] flex justify-between text-sm text-[#9FC6DA]">
+                <div className="pt-2 border-t border-[#1E5378] flex justify-between text-[11px] text-[#9FC6DA]">
                   <span>AUTOR: COFE</span>
                   <span>EDICIÓN 2026</span>
                 </div>
@@ -1802,9 +1836,14 @@ export default function App() {
               <span className="inline-flex rounded-full border border-[#1E5378] bg-[#073759] px-3 py-1 font-mono text-[10px] font-bold uppercase tracking-wide text-[#DCEAF5]">
                 // Portafolio de ingeniería
               </span>
-              <h1 className="mt-4 text-3xl font-black uppercase tracking-tight md:text-5xl">
-                Proyectos y recursos
-              </h1>
+              <div className="mt-4">
+                <div className="group relative inline-flex flex-col items-start overflow-hidden rounded-2xl border border-[#3B6988] bg-[#073759] px-4 py-2.5 shadow-md transition-all duration-300 hover:border-[#FF6B00] hover:bg-[#0B4670]">
+                  <h1 className="text-xl sm:text-2xl font-black uppercase tracking-tight text-white">
+                    Proyectos y <span className="text-[#FF6B00]">recursos</span>
+                  </h1>
+                  <span className="mt-1.5 h-0.5 w-10 rounded-full bg-[#FF6B00] transition-all duration-300 group-hover:w-full" />
+                </div>
+              </div>
               <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[#D0E0EC]">
                 Recursos académicos y proyectos organizados para encontrar y abrir cada material fácilmente.
               </p>
@@ -1870,9 +1909,26 @@ export default function App() {
               <span className="inline-flex rounded-full border border-[#1E5378] bg-[#073759] px-3 py-1 font-mono text-[10px] font-bold uppercase tracking-wide text-[#DCEAF5]">
                 // Directorio académico externo
               </span>
-              <h1 className="mt-4 text-3xl font-black uppercase tracking-tight md:text-5xl">
-                Daypo COFE <span className="text-[#FF6B00]">({enlacesDaypo.length})</span>
-              </h1>
+              <div className="mt-4">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setBusquedaDaypo('');
+                    setFiltroGrupoDaypo('TODOS');
+                  }}
+                  className="group relative inline-flex flex-col items-start overflow-hidden rounded-2xl border border-[#3B6988] bg-[#073759] px-4 py-2.5 text-left shadow-md transition-all duration-300 hover:-translate-y-0.5 hover:border-[#FF6B00] hover:bg-[#0B4670] cursor-pointer"
+                >
+                  <div className="flex items-center gap-2.5">
+                    <h1 className="text-xl sm:text-2xl font-black uppercase tracking-tight text-white transition-colors duration-300 group-hover:text-[#DCEAF5]">
+                      Daypo COFE
+                    </h1>
+                    <span className="rounded-full bg-[#FF6B00] px-2.5 py-0.5 font-mono text-xs font-black text-[#002B49] transition-colors duration-300 group-hover:bg-white">
+                      {enlacesDaypo.length}
+                    </span>
+                  </div>
+                  <span className="mt-1.5 h-0.5 w-10 rounded-full bg-[#FF6B00] transition-all duration-300 group-hover:w-full" />
+                </button>
+              </div>
               <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[#D0E0EC]">
                 Consulta la información de cada test, valora la práctica y abre el cuestionario en Daypo.
               </p>
