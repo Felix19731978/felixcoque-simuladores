@@ -276,6 +276,27 @@ export default function App() {
       } catch {}
       return actualizado;
     });
+
+    fetch('/api/simulador-visitas', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id: simId })
+    })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data && Number.isSafeInteger(data.visitas)) {
+          setVisitasLocalesSimulador((prev) => {
+            const actualizado = { ...prev, [simId]: data.visitas };
+            try {
+              window.localStorage.setItem(CLAVE_VISITAS_SIMULADOR, JSON.stringify(actualizado));
+            } catch {}
+            return actualizado;
+          });
+        }
+      })
+      .catch((error) => {
+        console.error('No se pudo sincronizar la visita con la nube:', error);
+      });
   };
 
   const obtenerVisitasSimulador = (sim) =>
@@ -390,6 +411,9 @@ export default function App() {
     };
 
     void registrarVisita();
+    if (simuladorEnlaceInicial?.id) {
+      registrarVisitaSimulador(simuladorEnlaceInicial.id);
+    }
   }, []);
 
   useEffect(() => {
@@ -488,6 +512,44 @@ export default function App() {
       window.removeEventListener('focus', cargarCalificacionesSimuladores);
     };
   }, [vista, idVotanteDaypo, simuladores]);
+
+  useEffect(() => {
+    if (vista !== 'simuladores' && vista !== 'dashboard') return undefined;
+    let cancelado = false;
+
+    const cargarVisitasGlobalesSimuladores = async () => {
+      try {
+        const response = await fetch('/api/simulador-visitas', { cache: 'no-store' });
+        const contentType = response.headers.get('content-type') ?? '';
+        if (!contentType.includes('application/json')) return;
+
+        const data = await response.json();
+        if (!response.ok || !data.visitas || typeof data.visitas !== 'object') return;
+
+        if (!cancelado) {
+          setVisitasLocalesSimulador((actuales) => {
+            const combinado = { ...actuales };
+            for (const [id, totalNube] of Object.entries(data.visitas)) {
+              combinado[id] = Math.max(Number(actuales[id]) || 0, Number(totalNube) || 0);
+            }
+            try {
+              window.localStorage.setItem(CLAVE_VISITAS_SIMULADOR, JSON.stringify(combinado));
+            } catch {}
+            return combinado;
+          });
+        }
+      } catch (error) {
+        console.error('No se pudieron cargar las visitas globales de los simuladores:', error);
+      }
+    };
+
+    void cargarVisitasGlobalesSimuladores();
+    window.addEventListener('focus', cargarVisitasGlobalesSimuladores);
+    return () => {
+      cancelado = true;
+      window.removeEventListener('focus', cargarVisitasGlobalesSimuladores);
+    };
+  }, [vista]);
 
   useEffect(() => {
     if (vista !== 'daypo' || !idVotanteDaypo) return undefined;
