@@ -1,13 +1,18 @@
 import { ejecutarComandoUpstash, obtenerConfiguracionUpstash } from '../server/upstash.js';
 
 const CLAVE_VISITAS_HASH = 'cofe:simuladores:visitas';
+const CLAVE_VISITAS_GLOBAL = 'cofe:visitas:globales';
 const PATRON_ID_SIMULADOR = /^[a-z0-9-]{1,120}$/i;
 
 const jsonResponse = (body, status = 200) =>
   new Response(JSON.stringify(body), {
     status,
     headers: {
-      'Cache-Control': 'no-store',
+      'Cache-Control': 'no-store, no-cache, must-revalidate, proxy-revalidate, max-age=0',
+      'CDN-Cache-Control': 'no-store',
+      'Vercel-CDN-Cache-Control': 'no-store',
+      'Pragma': 'no-cache',
+      'Expires': '0',
       'Content-Type': 'application/json'
     }
   });
@@ -35,11 +40,19 @@ export async function GET() {
   }
 
   try {
-    const respuesta = await ejecutarComandoUpstash(configuracion, '', ['HGETALL', CLAVE_VISITAS_HASH]);
-    return jsonResponse({ visitas: parsearMapaVisitas(respuesta.result) });
+    const resultados = await ejecutarComandoUpstash(configuracion, '/multi-exec', [
+      ['HGETALL', CLAVE_VISITAS_HASH],
+      ['GET', CLAVE_VISITAS_GLOBAL]
+    ]);
+
+    const visitas = parsearMapaVisitas(resultados?.[0]?.result);
+    const globalRaw = Number(resultados?.[1]?.result ?? 0);
+    const visitasGlobales = Number.isSafeInteger(globalRaw) && globalRaw >= 0 ? globalRaw : 0;
+
+    return jsonResponse({ visitas, visitasGlobales });
   } catch (error) {
-    console.error('No se pudieron leer las visitas por simulador.', error);
-    return jsonResponse({ error: 'No se pudieron cargar las visitas por simulador.' }, 502);
+    console.error('No se pudieron leer las visitas.', error);
+    return jsonResponse({ error: 'No se pudieron cargar las visitas.' }, 502);
   }
 }
 
@@ -56,6 +69,17 @@ export async function POST(request) {
     datos = await request.json();
   } catch {
     return jsonResponse({ error: 'El cuerpo enviado no es JSON válido.' }, 400);
+  }
+
+  // Si solo se registra una visita global a la plataforma
+  if (datos?.tipo === 'global') {
+    try {
+      const resp = await ejecutarComandoUpstash(configuracion, '', ['INCR', CLAVE_VISITAS_GLOBAL]);
+      return jsonResponse({ visitasGlobales: Number(resp.result) || 0 });
+    } catch (error) {
+      console.error('No se pudo registrar la visita global.', error);
+      return jsonResponse({ error: 'No se pudo registrar la visita global.' }, 502);
+    }
   }
 
   const id = typeof datos?.id === 'string' ? datos.id.trim() : '';

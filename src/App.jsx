@@ -288,7 +288,10 @@ export default function App() {
       .then((data) => {
         if (data && Number.isSafeInteger(data.visitas)) {
           setVisitasLocalesSimulador((prev) => {
-            const actualizado = { ...prev, [simId]: data.visitas };
+            const actualizado = {
+              ...prev,
+              [simId]: Math.max(Number(prev[simId]) || 0, data.visitas)
+            };
             try {
               window.localStorage.setItem(CLAVE_VISITAS_SIMULADOR, JSON.stringify(actualizado));
             } catch {}
@@ -397,7 +400,12 @@ export default function App() {
 
     const registrarVisita = async () => {
       try {
-        const response = await fetch('/api/visitas', { method: 'POST' });
+        const response = await fetch(`/api/simulador-visitas?t=${Date.now()}`, {
+          method: 'POST',
+          cache: 'no-store',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ tipo: 'global' })
+        });
         const contentType = response.headers.get('content-type') ?? '';
         if (!contentType.includes('application/json')) {
           throw new Error('El contador se activa en la web desplegada con Vercel, no con npm run dev.');
@@ -405,10 +413,9 @@ export default function App() {
 
         const data = await response.json();
         if (!response.ok) throw new Error(data.error || 'No se pudo actualizar el contador de visitas.');
-        if (!Number.isSafeInteger(data.visitas) || data.visitas < 0) {
-          throw new Error('El contador de visitas devolvió un valor inválido.');
+        if (Number.isSafeInteger(data.visitasGlobales) && data.visitasGlobales >= 0) {
+          setVisitas(data.visitasGlobales);
         }
-        setVisitas(data.visitas);
       } catch (error) {
         console.error('No se pudo actualizar el contador global de visitas:', error);
         setErrorContadorVisitas(error instanceof Error ? error.message : 'No se pudo cargar el contador global.');
@@ -535,6 +542,9 @@ export default function App() {
         if (!response.ok || !data.visitas || typeof data.visitas !== 'object') return;
 
         if (!cancelado) {
+          if (Number.isSafeInteger(data.visitasGlobales) && data.visitasGlobales >= 0) {
+            setVisitas((actual) => Math.max(Number(actual) || 0, data.visitasGlobales));
+          }
           setVisitasLocalesSimulador((actuales) => {
             const combinado = { ...actuales };
             for (const [id, totalNube] of Object.entries(data.visitas)) {
@@ -1504,7 +1514,7 @@ export default function App() {
                   >
                     <Eye size={15} className="text-[#FF6B00]" />
                     {visitas === null
-                      ? errorContadorVisitas ? 'Configura CounterAPI' : 'Cargando visitas...'
+                      ? errorContadorVisitas ? 'Configura Upstash' : 'Cargando visitas...'
                       : `${visitas.toLocaleString('es-EC')} ingresos a simuladores`}
                   </span>
                   {errorContadorVisitas && (
