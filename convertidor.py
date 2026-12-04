@@ -10,8 +10,10 @@ CARPETA_PDFS = "pdfs"
 CARPETA_IMAGENES = os.path.join("public", "imagenes_preguntas")
 ARCHIVO_MAESTRO_WEB = os.path.join("src", "data", "bancos.json")
 
+
 def limpiar_texto(texto):
     return re.sub(r'\s+', ' ', texto).strip()
+
 
 def es_metadato_pagina(texto, x0, ancho_pagina):
     texto = limpiar_texto(texto)
@@ -34,25 +36,27 @@ def es_residuo_pie_pagina(texto, x0, y0, alto_pagina):
 
 def analizar_marcador(page, y_top, y_bottom, x_max_opcion, pixmap=None):
     """
-    Analiza la zona izquierda de la opción:
-    - Detecta cuántos píxeles oscuros hay (para radio button ◉ o checkbox marcado ☑).
-    - Detecta si es checkbox (bordes rectos) o radio button.
+    Analiza la zona izquierda de la opción a 150 DPI para detectar
+    el radio button ◉ o checkbox ☑ marcado frente a los vacíos.
     """
-    rect = fitz.Rect(max(0, x_max_opcion - 42), y_top, x_max_opcion - 4, y_bottom)
+    y_centro = (y_top + y_bottom) / 2
+    rect = fitz.Rect(max(0, x_max_opcion - 42), max(0, y_centro - 9), x_max_opcion - 3, y_centro + 9)
     if pixmap is None:
-        pix = page.get_pixmap(clip=rect, colorspace=fitz.csGRAY)
-        return sum(1 for pixel in pix.samples if pixel < 90)
+        pix = page.get_pixmap(clip=rect, dpi=150, colorspace=fitz.csGRAY)
+        return sum(1 for pixel in pix.samples if pixel < 110)
 
     pix = pixmap
-    x0 = max(0, math.floor(rect.x0 - pix.x))
-    y0 = max(0, math.floor(rect.y0 - pix.y))
-    x1 = min(pix.width, math.ceil(rect.x1 - pix.x))
-    y1 = min(pix.height, math.ceil(rect.y1 - pix.y))
+    escala = pix.width / page.rect.width
+    x0 = max(0, math.floor(rect.x0 * escala))
+    y0 = max(0, math.floor(rect.y0 * escala))
+    x1 = min(pix.width, math.ceil(rect.x1 * escala))
+    y1 = min(pix.height, math.ceil(rect.y1 * escala))
     oscuro_count = 0
     for y in range(y0, y1):
         inicio = y * pix.stride + x0
-        oscuro_count += sum(1 for pixel in pix.samples[inicio:inicio + x1 - x0] if pixel < 90)
+        oscuro_count += sum(1 for pixel in pix.samples[inicio:inicio + x1 - x0] if pixel < 110)
     return oscuro_count
+
 
 def extraer_imagen_entre(page, y_inicio, y_fin, id_banco, num_pregunta, imagenes_pagina=None):
     imagenes = imagenes_pagina if imagenes_pagina is not None else page.get_image_info(xrefs=True)
@@ -160,11 +164,6 @@ def es_opcion_emparejamiento(texto):
 
 
 def extraer_relacion_columnas(page, y_inicio, y_fin, bloques_zona):
-    """
-    Para preguntas tipo 'Relacione las definiciones correctas':
-    Separa columna izquierda (x0 < 250) y columna derecha (x0 > 280),
-    y rastrea los conectores azules o verdes que unen ambas columnas.
-    """
     def agrupar_columna(bloques):
         grupos = []
         for bloque in sorted(bloques, key=lambda b: b[1]):
@@ -325,12 +324,13 @@ def preparar_pregunta_relacion(pregunta):
     if pregunta["tipo"] == "relacionar":
         pregunta.pop("_scores", None)
 
+
 def clasificar_por_ruta(ruta_completa):
     ruta_upper = ruta_completa.upper()
     if "MILITAR" in ruta_upper or "COFE" in ruta_upper.split(os.sep)[-2]:
         subcarpeta = os.path.basename(os.path.dirname(ruta_completa)).replace("_", " ")
         return ("MILITAR", 100, subcarpeta if subcarpeta.upper() != "MILITAR COFE" else "Inspectoría COFE")
-    
+
     niveles = [
         (["0_", "PROPEDEUTICO", "NIVELACION"], 0, "Propedéutico"),
         (["1_", "PRIMER", "1ER"], 1, "1.º Semestre"),
@@ -349,6 +349,7 @@ def clasificar_por_ruta(ruta_completa):
             return ("UNEMI", orden, etiqueta)
     return ("UNEMI", 50, "General UNEMI")
 
+
 def cerrar_pregunta(pregunta_actual, preguntas, id_banco):
     if not pregunta_actual:
         return
@@ -365,17 +366,16 @@ def cerrar_pregunta(pregunta_actual, preguntas, id_banco):
         print(f"⚠ [{id_banco}] Pregunta omitida con {len(opciones)} opciones: {pregunta_actual['pregunta']}")
         return
 
-    # Detectar si es selección múltiple (checkbox ☑):
-    # Cuando hay más de una casilla con visto, varias opciones tienen score alto similar
     max_s = max(scores) if scores else 0
     min_s = min(scores) if scores else 0
     umbral = min_s + (max_s - min_s) * 0.55
 
-    marcadas = [i for i, s in enumerate(scores) if s >= umbral and s > min_s + 15]
+    marcadas = [i for i, s in enumerate(scores) if s >= umbral and s > min_s + 20]
     if not marcadas and scores:
         marcadas = [scores.index(max_s)]
+        if max_s - min_s < 20:
+            print(f"⚠ [{id_banco}] Marca débil en pregunta: {pregunta_actual['pregunta'][:60]}... (scores={scores})")
 
-    # Si hay más de 1 marcada, es selección múltiple (checkbox)
     if len(marcadas) > 1:
         pregunta_actual["tipo"] = "multiple"
     pregunta_actual["correctas"] = marcadas
@@ -400,7 +400,33 @@ def es_pregunta_relacion(texto):
         r"SELECCION(?:E|A)\s+SEG[ÚU]N\s+CORRESPONDA|"
         r"UNA\s+SEG[ÚU]N\s+CORRESPONDA|UNE\s+SEG[ÚU]N\s+CORRESPONDA)"
     )
-    return bool(re.match(rf"^\s*(?:\d+\s*[.)-]?\s*)?{instruccion}\b", texto, re.IGNORECASE))
+    return bool(re.match(rf"^\s*(?:\d+\s*[.)-]\s*)?{instruccion}\b", texto, re.IGNORECASE))
+
+
+def detectar_dos_columnas_debajo(bloques, idx_actual, y1_enunciado, page):
+    """
+    Detecta si inmediatamente debajo de un enunciado (ej. 'Tipos de memoria:')
+    existen bloques dispuestos en dos columnas paralelas (x0 < 250 y x0 >= 250)
+    propios de ejercicios de unir con flechas.
+    """
+    izq = []
+    der = []
+    for k in range(idx_actual + 1, len(bloques)):
+        x0, y0, x1, y1, texto, _, tipo = bloques[k]
+        if tipo != 0:
+            continue
+        t = limpiar_texto(texto)
+        if not t or es_metadato_pagina(t, x0, page.rect.width) or es_residuo_pie_pagina(t, x0, y0, page.rect.height):
+            continue
+        if y0 > y1_enunciado + 260:
+            break
+        if x0 < 55 and not der and y0 > y1_enunciado + 25:
+            break
+        if x0 < 250:
+            izq.append((y0, y1))
+        else:
+            der.append((y0, y1))
+    return len(izq) >= 2 and len(der) >= 2
 
 
 def es_inicio_pregunta_numerada(texto):
@@ -416,7 +442,7 @@ def es_limite_pregunta_relacion(texto):
         or "?" in texto
         or bool(re.match(r"^(?:QUÉ|QUE|CUÁL|CUAL|QUIÉN|QUIEN|CÓMO|COMO|CUÁNDO|CUANDO|POR QUÉ)\b", texto, re.IGNORECASE))
         or texto.endswith(("?", ":"))
-        or bool(re.match(r"^(?:COMPLETE|INDIQUE|CALCULE|DETERMINE|ESCRIBA|PARA LA FUNCI[ÓO]N|TEMA:)\b", texto, re.IGNORECASE))
+        or bool(re.match(r"^(?:COMPLETE|INDIQUE|CALCULE|DETERMINE|ESCRIBA|PARA LA FUNCI[ÓO]N|TEMA:|SE PROGRAMA)\b", texto, re.IGNORECASE))
     )
 
 
@@ -453,7 +479,7 @@ def procesar_pdf(ruta_pdf):
     preguntas = []
     pregunta_actual = None
     imagenes_por_pagina = {}
-    
+
     for page in doc:
         bloques = page.get_text("blocks")
         bloques.sort(key=lambda b: (round(b[1], 1), round(b[0], 1)))
@@ -471,8 +497,8 @@ def procesar_pdf(ruta_pdf):
             preparar_pregunta_relacion(pregunta_actual)
             cerrar_pregunta(pregunta_actual, preguntas, id_banco)
             pregunta_actual = None
-        
-        for b in bloques:
+
+        for idx_b, b in enumerate(bloques):
             x0, y0, x1, y1, texto, _, tipo = b
             if tipo != 0:
                 continue
@@ -484,6 +510,9 @@ def procesar_pdf(ruta_pdf):
             if es_residuo_pie_pagina(texto_limpio, x0, y0, page.rect.height):
                 continue
 
+            if 45 <= x0 <= 72 and texto_limpio in ["☐", "☑", "✓", "✔", "○", "◉", "●", "O", "Oa.", "Od.", "C.", "d."]:
+                continue
+
             if (
                 pregunta_actual
                 and pregunta_actual["tipo"] != "relacionar"
@@ -491,6 +520,7 @@ def procesar_pdf(ruta_pdf):
                 and x0 < 55
                 and not es_inicio_pregunta_numerada(texto_limpio)
                 and not es_pregunta_relacion(texto_limpio)
+                and not detectar_dos_columnas_debajo(bloques, idx_b, y1, page)
             ):
                 pregunta_actual["pregunta"] = limpiar_texto(f"{pregunta_actual['pregunta']} {texto_limpio}")
                 pregunta_actual["_page_pregunta"] = page
@@ -542,16 +572,15 @@ def procesar_pdf(ruta_pdf):
                     pregunta_actual["_ultima_opcion_pagina"] = page.number
                     pregunta_actual["_ultima_opcion_y1"] = y1
                     continue
-                
+
             # Nuevo enunciado de pregunta (margen izquierdo)
             if x0 < 55:
-                # Si veníamos acumulando bloques de relación de columnas, procesarlos antes de cerrar
                 if pregunta_actual and pregunta_actual["tipo"] == "relacionar":
                     preparar_pregunta_relacion(pregunta_actual)
 
                 cerrar_pregunta(pregunta_actual, preguntas, id_banco)
-                
-                es_relacion = es_pregunta_relacion(texto_limpio)
+
+                es_relacion = es_pregunta_relacion(texto_limpio) or detectar_dos_columnas_debajo(bloques, idx_b, y1, page)
                 pregunta_actual = {
                     "tipo": "relacionar" if es_relacion else "unica",
                     "pregunta": texto_limpio,
@@ -598,9 +627,17 @@ def procesar_pdf(ruta_pdf):
                                     break
 
                     if pixmap_marcadores is None:
-                        pixmap_marcadores = page.get_pixmap(colorspace=fitz.csGRAY, alpha=False)
-                    oscuros = analizar_marcador(page, y0, y1, x0, pixmap_marcadores)
-                    pregunta_actual["opciones"].append(texto_limpio)
+                        pixmap_marcadores = page.get_pixmap(dpi=150, colorspace=fitz.csGRAY, alpha=False)
+
+                    m_simbolo = re.match(r"^([☐☑✓✔○◉●])\s*(.+)$", texto_limpio)
+                    if m_simbolo:
+                        simbolo_txt, texto_opcion = m_simbolo.groups()
+                        oscuros = 9999 if simbolo_txt in ["☑", "✓", "✔", "◉", "●"] else 0
+                    else:
+                        texto_opcion = texto_limpio
+                        oscuros = analizar_marcador(page, y0, y1, x0, pixmap_marcadores)
+
+                    pregunta_actual["opciones"].append(texto_opcion)
                     pregunta_actual["_scores"].append(oscuros)
                     pregunta_actual["_ultima_opcion_pagina"] = page.number
                     pregunta_actual["_ultima_opcion_y1"] = y1
@@ -611,7 +648,7 @@ def procesar_pdf(ruta_pdf):
         cerrar_pregunta(pregunta_actual, preguntas, id_banco)
 
     categoria, orden_num, etiqueta_semestre = clasificar_por_ruta(ruta_pdf)
-    
+
     return {
         "id": id_banco,
         "orden": orden_num,
@@ -621,6 +658,7 @@ def procesar_pdf(ruta_pdf):
         "semestre": etiqueta_semestre,
         "preguntas": preguntas
     }
+
 
 def main():
     os.makedirs(CARPETA_PDFS, exist_ok=True)

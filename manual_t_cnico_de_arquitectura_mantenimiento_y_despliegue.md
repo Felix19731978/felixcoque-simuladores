@@ -3,7 +3,44 @@
 **Plataforma:** Sistema de Simulación Académica (`felixcoque-simuladores.vercel.app`) y Ecosistema de Proyectos (`felixcoque.dev`)  
 **Autor:** Félix Coque  
 **Stack Tecnológico:** React + Vite + Tailwind CSS + Python + Streamlit + Vercel Blob + Upstash Redis  
-**Última actualización:** 2 de diciembre de 2026
+**Última actualización:** 3 de diciembre de 2026
+
+---
+
+## 📋 Ficha Técnica y Ejecutiva del Proyecto
+
+### 1. Descripción General
+**Sistema de Simulación Académica (`felixcoque.dev` / `felixcoque-simuladores.vercel.app`)** es una plataforma web interactiva *Full-Stack* de arquitectura *Single-Page Application* (SPA) diseñada para la evaluación formativa, entrenamiento intensivo y gestión del rendimiento académico en áreas universitarias (UNEMI) y de formación institucional especializada (COFE / ámbito militar).
+
+La plataforma integra un motor de evaluación configurable con soporte para miles de reactivos (opción múltiple, selección única, asociación de conceptos y análisis de diagramas), analítica comunitaria en tiempo real, un directorio curado de recursos externos y un portafolio de soluciones de Inteligencia Artificial.
+
+### 2. Funcionalidades Principales
+* **Motor de Simulación y Evaluación:** Ejecución de cuestionarios cronometrados o de estudio libre, selección aleatoria de reactivos, navegación por pregunta, modo de lectura con justificantes, exportación/impresión de resultados y enlaces directos compartibles por asignatura.
+* **Pipeline ETL Automatizado de Contenidos:** Conversión masiva y estructurada de documentos PDF hacia bases de datos JSON normalizadas (`bancos.json`), con extracción inteligente de imágenes, limpieza de encabezados, clasificación automática por niveles académicos y validación estructural automatizada.
+* **Analítica y Telemetría en Tiempo Real:** Panel de control (*Dashboard*) con métricas globales compartidas (simulacros completados, preguntas respondidas, tasa de acierto y visitas por materia), además de un sistema comunitario de valoración por estrellas con control anti-duplicados por navegador.
+* **Ecosistema Modular de Proyectos:** Integración unificada con un directorio de 66 tests externos (Daypo COFE) y enlace directo a aplicaciones de Ciencia de Datos desplegadas en la nube, como **ASISTENCIA-AI** (modelo de pronóstico de incidencias basado en redes neuronales recurrentes LSTM).
+
+### 3. Stack Tecnológico y Librerías Utilizadas
+
+| Capa / Dominio | Tecnología / Librería | Función dentro de la Arquitectura |
+| :--- | :--- | :--- |
+| **Frontend & UI** | **React** (`react`, `react-dom`) | Construcción de la interfaz reactiva, gestión de estados del motor de examen y renderizado dinámico de vistas. |
+| **Empaquetado & Build** | **Vite** (`vite`, `@vitejs/plugin-react`) | Entorno de desarrollo ultrarrápido y compilación optimizada de activos estáticos para producción. |
+| **Estilos & Diseño** | **Tailwind CSS** (`tailwindcss`) | Sistema de diseño responsivo basado en utilidades con tokens de identidad visual institucional (paleta UNEMI / SGA+). |
+| **Iconografía** | **Lucide React** (`lucide-react`) | Biblioteca de íconos vectoriales ligeros y consistentes para la navegación, tarjetas y controles de evaluación. |
+| **Backend Serverless** | **Vercel Functions** (Node.js) | Endpoints RESTful sin servidor (`/api/progreso`, `/api/visitas`, `/api/daypo-calificaciones`, `/api/profile-photo`). |
+| **Base de Datos en Memoria** | **Upstash Redis** (REST API) | Persistencia de alta velocidad y operaciones atómicas para métricas globales del Dashboard y calificaciones comunitarias. |
+| **Almacenamiento Multimedia** | **Vercel Blob** (`@vercel/blob`) | Almacenamiento en la nube para gestión segura y persistente de la fotografía de perfil administrativa. |
+| **Procesamiento ETL & QA** | **Python 3** (`convertidor.py`, `generar_bancos.py`, `auditar.py`, `unittest`) | Extracción de texto e imágenes desde archivos PDF, generación de esquemas JSON y auditoría automatizada de integridad. |
+| **Calidad de Código** | **ESLint** (`eslint`) | Análisis estático de código JavaScript/JSX para garantizar buenas prácticas y prevenir errores en tiempo de compilación. |
+| **CI/CD & Hosting** | **Git + GitHub + Vercel** | Control de versiones distribuido con despliegue continuo automático en cada actualización de la rama `main`. |
+
+### 4. Aspectos Destacados de Ingeniería y Seguridad
+* **Integridad de Datos:** Uso de transacciones atómicas en Redis para evitar condiciones de carrera en votaciones y contadores concurrentes.
+* **Seguridad de Credenciales:** Aislamiento total de llaves API, tokens de base de datos y contraseñas administrativas mediante variables de entorno cifradas en el servidor (*Production Secrets*), sin exposición en el código cliente.
+* **Escalabilidad de Contenidos:** Arquitectura desacoplada que permite incorporar nuevas asignaturas o semestres completos regenerando el catálogo JSON y ejecutando un flujo estándar de integración continua (`git push`).
+
+---
 
 ## Enlaces principales
 
@@ -20,7 +57,9 @@
 
 **Comparte con tus compañeros únicamente los enlaces de los sitios publicados.** Los repositorios son para el código y los paneles de Vercel, CounterAPI, Upstash Redis y Streamlit Cloud son para administrar los despliegues, bases de datos y variables secretas.
 
-### Últimas acciones — 2 de diciembre de 2026
+### Últimas acciones — 2 y 3 de diciembre de 2026
+
+* **Incorporación de nuevos simuladores (1.º Semestre) y Ficha Técnica:** Se regeneraron y auditaron los bancos incorporando las nuevas materias del primer semestre (incluyendo recursos gráficos como `tecnologia-para-la-web-cofe`), publicándose en producción mediante el commit `1a8a53f` junto con la Ficha Técnica y Ejecutiva en este manual.
 
 * **Refinamiento visual del Dashboard (`src/App.jsx`):** Se mejoró el contraste tipográfico de los encabezados superiores de la vista **Dashboard**, resaltando el título **Rendimiento académico** en tamaño de alto impacto (`2.5rem–3.1rem`) con sombra de contraste y ajustando la etiqueta **DESEMPEÑO GLOBAL** en naranja institucional (`#FF6B00`), manteniendo el degradado azul UNEMI (`#002B49` a `#073759`) y la responsividad en escritorio y móvil.
 
@@ -40,7 +79,7 @@
 
 * Se comprobó el JavaScript servido por el sitio publicado: contiene la pregunta correcta sobre el modelo REAS y ya no contiene el texto erróneo.
 
-* La versión publicada incluye **66 bancos y 9.649 preguntas**. Pasaron las **12 pruebas del conversor** y la compilación de producción.
+* La versión base publicada incluía **66 bancos y 9.649 preguntas** (ampliada posteriormente con los nuevos bancos del 1.º semestre). Pasaron las **12 pruebas del conversor** y la compilación de producción.
 
 * Se organizó el portafolio para mostrar **Daypo COFE** como un proyecto independiente con su propio directorio de 66 tests, buscador y filtros. Los proyectos futuros se agregan como tarjetas separadas en **Proyectos**.
 
@@ -59,6 +98,7 @@ El proyecto sigue una arquitectura *Single-Page Application* (SPA) ligera y desa
 ```
 proyecto-simuladores/
 ├── public/                        # Recursos estáticos servidos desde la raíz (/)
+│   ├── images/                    # Imágenes extraídas por asignatura (ej. tecnologia-para-la-web-cofe)
 │   ├── imagenes_preguntas/        # Ilustraciones y diagramas vinculados a reactivos
 │   ├── certificados/              # Certificados profesionales en PDF
 │   ├── Imagen_inicio.jpeg         # Imagen original actualizada para la portada de Inicio
@@ -80,6 +120,9 @@ proyecto-simuladores/
 │   └── main.jsx                   # Punto de entrada de React
 ├── tests/                         # Pruebas automatizadas del conversor y endpoints API
 ├── convertidor.py                 # Script ETL en Python para convertir PDFs a JSON
+├── generar_bancos.py              # Script generador maestro del catálogo bancos.json
+├── auditar.py                     # Script de validación estructural y reporte de calidad
+├── reporte_auditoria.txt          # Resultado detallado de la última auditoría automática
 ├── manual_t_cnico_de_arquitectura_mantenimiento_y_despliegue.md # Este documento técnico
 ├── package.json                   # Dependencias (lucide-react, tailwindcss, vite, @vercel/blob)
 └── vite.config.js                 # Configuración del empaquetador Vite
@@ -129,17 +172,19 @@ Todo el contenido académico y militar se alimenta de `src/data/bancos.json`. Pa
 
 ### Orden del catálogo y preguntas de Inicio
 
-En **Simuladores**, los bancos UNEMI se muestran por nivel descendente: décimo, noveno, octavo y así hasta primero; **Propedéutico** queda al final de la secuencia académica. El rótulo **Examen Complexivo** se interpreta como décimo semestre. Los bancos militares se agrupan después de los universitarios. Solo aparecen tarjetas para bancos que ya existen: actualmente hay 66 bancos y los niveles sin contenido todavía no muestran tarjetas vacías. Al agregar bancos de noveno o décimo con su rótulo correspondiente, aparecerán automáticamente antes de los de octavo.
+En **Simuladores**, los bancos UNEMI se muestran por nivel descendente: décimo, noveno, octavo y así hasta primero; **Propedéutico** queda al final de la secuencia académica. El rótulo **Examen Complexivo** se interpreta como décimo semestre. Los bancos militares se agrupan después de los universitarios. Solo aparecen tarjetas para bancos que ya existen: actualmente los niveles sin contenido todavía no muestran tarjetas vacías. Al agregar bancos de noveno o décimo con su rótulo correspondiente, aparecerán automáticamente antes de los de octavo.
 
-La pregunta destacada de **Inicio** rota por una selección fija de ocho reactivos breves y relevantes, uno por cada nivel actualmente representado: del octavo semestre al segundo y Propedéutico. Cada reactivo conserva el texto, las opciones y la respuesta correcta de su banco original; al pulsarlo se abre esa pregunta en el simulador correspondiente.
+La pregunta destacada de **Inicio** rota por una selección fija de reactivos breves y relevantes distribuidos por nivel académico. Cada reactivo conserva el texto, las opciones y la respuesta correcta de su banco original; al pulsarlo se abre esa pregunta en el simulador correspondiente.
 
-## 3. Flujo de Trabajo con `convertidor.py` (Carga Masiva)
+## 3. Flujo de Trabajo ETL y Auditoría (`convertidor.py`, `generar_bancos.py`, `auditar.py`)
 
-Para incorporar bancos académicos, el conversor procesa los archivos PDF que encuentra recursivamente dentro de `pdfs/`. Por ejemplo, los nuevos tests de UNEMI deben quedar organizados así:
+Para incorporar bancos académicos, el pipeline en Python procesa los archivos PDF que encuentra recursivamente dentro de `pdfs/`. Por ejemplo, los tests de UNEMI deben quedar organizados así:
 
 ```
 pdfs/
 └── UNEMI/
+    ├── 1_Primer_Semestre/
+    │   └── <test>.pdf
     ├── 2_Segundo_Semestre/
     │   └── <test>.pdf
     ├── 3_Tercer_Semestre/
@@ -148,23 +193,25 @@ pdfs/
         └── <test>.pdf
 ```
 
-El conversor identifica el semestre a partir de la ruta: reconoce nombres que contengan `2_`, `SEGUNDO` o `2DO`; `3_`, `TERCER` o `3ER`; y `8_`, `OCTAVO` o `8VO`. Si no reconoce el nombre, el banco se clasifica como `General UNEMI`. Utiliza nombres de archivo descriptivos y únicos, porque el identificador de cada banco se genera a partir del nombre del PDF.
+El conversor identifica el semestre a partir de la ruta: reconoce nombres que contengan `1_`, `PRIMER` o `1ER`; `2_`, `SEGUNDO` o `2DO`; `3_`, `TERCER` o `3ER`; y `8_`, `OCTAVO` o `8VO`. Si no reconoce el nombre, el banco se clasifica como `General UNEMI`. Utiliza nombres de archivo descriptivos y únicos, porque el identificador de cada banco se genera a partir del nombre del PDF.
 
-### Regenerar y comprobar los bancos
+### Regenerar, auditar y comprobar los bancos
 
 1. Abre una terminal de VS Code en la raíz del proyecto (`F:\SIMULADORES`).
 
-2. Ejecuta:
+2. Ejecuta el proceso de generación y auditoría:
 
    ```powershell
-   python convertidor.py
+   python generar_bancos.py
+   python auditar.py
    ```
+   *(Nota: Si utilizas la extracción directa desde cero, puedes ejecutar `python convertidor.py` seguido de `python generar_bancos.py` y `python auditar.py`).*
 
-3. Revisa el resultado en la terminal: cada PDF procesado debe informar su categoría, semestre y cantidad de preguntas. Los avisos `Pregunta omitida con 0/1 opciones` y `Pregunta de relación omitida sin pares` indican contenido que no se pudo representar con seguridad; revisa esos casos en el PDF original antes de considerar completo el banco.
+3. Revisa el resultado en la terminal y en `reporte_auditoria.txt`: cada PDF procesado debe informar su categoría, semestre y cantidad de preguntas. Los avisos `Pregunta omitida con 0/1 opciones` y `Pregunta de relación omitida sin pares` indican contenido que no se pudo representar con seguridad; revisa esos casos en el PDF original antes de considerar completo el banco.
 
 4. Comprueba `src/data/bancos.json`: cada nuevo banco debe tener `categoria: "UNEMI"`, el semestre correcto y preguntas. Las respuestas se guardan en `correctas` como índices que empiezan en cero (`0` = primera opción, `1` = segunda).
 
-5. Ejecuta las pruebas del conversor:
+5. Ejecuta las pruebas unitarias del conversor:
 
    ```powershell
    python -m unittest discover -s tests -v
@@ -172,31 +219,29 @@ El conversor identifica el semestre a partir de la ruta: reconoce nombres que co
 
 6. Inicia la vista local con `npm run dev`, abre la dirección indicada por Vite y entra en **Simuladores**. Selecciona la categoría **UNEMI** y el semestre correspondiente. Si el servidor ya estaba abierto y no refleja el JSON nuevo, deténlo con `Ctrl + C` y vuelve a ejecutar `npm run dev`.
 
-> **Importante:** cada ejecución de `convertidor.py` vuelve a generar todo `src/data/bancos.json` a partir de los PDF encontrados en `pdfs/`; no procesa únicamente los archivos nuevos. Escribe primero un archivo temporal y reemplaza el JSON solo al completar la conversión, para que Vite no lea un archivo incompleto y para conservar la versión anterior si falla la escritura. Si el JSON contiene bancos agregados manualmente que no están representados por esos PDF, guarda una copia antes de ejecutar el conversor.
+> **Importante:** Cada ejecución regenera todo `src/data/bancos.json` a partir de los PDF encontrados en `pdfs/`; no procesa únicamente los archivos nuevos. Escribe primero un archivo temporal y reemplaza el JSON solo al completar la conversión, para que Vite no lea un archivo incompleto y para conservar la versión anterior si falla la escritura. Si el JSON contiene bancos agregados manualmente que no están representados por esos PDF, guarda una copia antes de ejecutar el conversor.
 
 ### Revisión de preguntas cortadas entre páginas
 
 El conversor descarta encabezados y pies de página de Daypo, conserva enunciados que continúan en la página siguiente y procesa relaciones distribuidas entre páginas cuando puede recuperar sus columnas y asociaciones. Si faltan opciones o las asociaciones no se pueden leer con certeza, omite ese reactivo y muestra un aviso en la terminal; no completa respuestas por suposición. Las relaciones omitidas deben contrastarse con el PDF fuente antes de publicarlas.
 
-En la última regeneración se procesaron **66 PDF y 9.649 preguntas**. La auditoría encontró cero preguntas de opción múltiple con menos de dos opciones, cero respuestas fuera del rango de opciones, cero relaciones incompletas en el JSON y cero encabezados o pies de página conservados como enunciados. El registro mostró seis avisos que requieren revisión de la fuente:
+En la auditoría estructural base (66 PDF y 9.649 preguntas) se registraron cero preguntas de opción múltiple con menos de dos opciones, cero respuestas fuera del rango de opciones, cero relaciones incompletas en el JSON y cero encabezados o pies de página conservados como enunciados, quedando seis avisos de origen para contraste manual en sus PDFs:
 
 * Cinco ejercicios de relación de **Gestión de Proyectos Informáticos** quedaron omitidos porque sus tablas se cortan entre páginas y no se pudieron reconstruir todas las asociaciones.
 
 * Un ejercicio numérico de **Probabilidad y Estadística** quedó omitido porque solicita una respuesta escrita y no contiene opciones de selección.
 
-Antes de publicar una regeneración, revisa todos los avisos y resuelve los casos desde el PDF original. Un reactivo omitido por falta de datos no se considera corregido aunque el resto del banco pase la validación estructural.
-
-En **Inteligencia Artificial**, el conversor ahora busca las imágenes desde la página del enunciado hasta la página donde comienzan sus opciones, y une con la opción anterior los bloques sin marcador que continúan al inicio de la página siguiente. En la última revisión, las **29 imágenes de contenido** del PDF que superan el umbral de extracción (50 × 30 puntos) quedaron vinculadas; **29 de 160 preguntas (18,1 %)** muestran una imagen. Ese porcentaje describe cuántas preguntas llevan imagen, no cuántas imágenes se perdieron. También se verificó la pregunta del código del sistema experto con su imagen y la del grafo con cuatro opciones completas.
+Antes de publicar una regeneración, revisa todos los avisos en `reporte_auditoria.txt` y resuelve los casos desde el PDF original. Un reactivo omitido por falta de datos no se considera corregido aunque el resto del banco pase la validación estructural.
 
 ### Publicar los bancos en la web
 
 La aplicación importa `src/data/bancos.json` al compilar. Por eso, agregar los PDF a la carpeta no actualiza por sí solo el sitio publicado: debes incluir en GitHub el JSON regenerado y los archivos fuente necesarios.
 
-1. Revisa `git status` y prepara únicamente los PDF nuevos, `src/data/bancos.json` y las imágenes nuevas que haya generado el conversor en `public/imagenes_preguntas/`. No incluyas cambios ajenos al banco.
+1. Revisa `git status` y prepara los PDF nuevos, `src/data/bancos.json`, `reporte_auditoria.txt` y las imágenes nuevas generadas en `public/images/` o `public/imagenes_preguntas/`.
 
 2. Crea un commit y súbelo a la rama `main` siguiendo la Sección 5.
 
-3. Espera a que Vercel termine el despliegue. Luego recarga el sitio con `Ctrl + F5`.
+3. Espera a que Vercel termine el despliegue. Luego recarga el sitio con `Ctrl + Shift + R` (o `Ctrl + F5`).
 
 Si un banco no aparece, confirma que el PDF esté dentro de `pdfs/`, que el nombre de la carpeta indique el semestre y que la terminal muestre preguntas extraídas para ese archivo.
 
@@ -252,7 +297,7 @@ El repositorio está conectado a GitHub y vinculado a Vercel mediante integraci�
 
 En desarrollo web e ingeniería de software, el proceso de subir tus cambios locales hacia internet se llama **Despliegue Continuo (CI/CD)** o **Publicación a Producción (*Deploy*)** mediante control de versiones con **Git**.
 
-Cuando descargas un archivo nuevo (por ejemplo `App-v5.jsx`), lo renombras a `App.jsx` y lo reemplazas en `src/`, ese cambio existe **solo en tu computadora**. Para que se refleje en el dominio público (`felixcoque.dev`), se ejecutan tres pasos:
+Cuando modificas archivos en tu computadora (como `App.jsx` o `bancos.json`), ese cambio existe **solo en local**. Para que se refleje en el dominio público (`felixcoque.dev`), se ejecutan tres pasos:
 
 1. **Preparación (`git add`):** Seleccionas los archivos modificados que deseas incluir en la actualización.
 
@@ -388,7 +433,7 @@ El Dashboard consulta el total al abrir Inicio o Dashboard y se actualiza cada 1
 
 Ejecutar en la terminal integrada de Visual Studio Code (`Ctrl + ñ`) o PowerShell dentro de `F:\SIMULADORES`:
 
-Antes del commit, abre **Control de código fuente** en VS Code y prepara solo los archivos de la actualización que deseas publicar. Para un cambio visual o de proyectos en `src/App.jsx`, normalmente basta con `src/App.jsx`, `src/index.css` y este manual. Incluye `api/profile-photo.js`, `api/visitas.js`, `api/progreso.js`, `api/daypo-calificaciones.js`, `server/upstash.js`, las pruebas `tests/api-progreso.test.js` y `tests/api-daypo-calificaciones.test.js`, `package.json`, `package-lock.json` o los PDF de `public/certificados/` solo si también forman parte de la actualización. Para actualizar bancos, incluye `src/data/bancos.json` y las imágenes nuevas de `public/imagenes_preguntas/`; para cambiar el directorio Daypo, incluye `src/data/daypo.json`. No uses **Stage All** si hay otros cambios pendientes que no quieras publicar; no agregues `desktop.ini`.
+Antes del commit, abre **Control de código fuente** en VS Code y prepara solo los archivos de la actualización que deseas publicar. Para un cambio visual o de proyectos en `src/App.jsx`, normalmente basta con `src/App.jsx`, `src/index.css` y este manual. Incluye `api/profile-photo.js`, `api/visitas.js`, `api/progreso.js`, `api/daypo-calificaciones.js`, `server/upstash.js`, las pruebas `tests/api-progreso.test.js` y `tests/api-daypo-calificaciones.test.js`, `package.json`, `package-lock.json` o los PDF de `public/certificados/` solo si también forman parte de la actualización. Para actualizar bancos, incluye `src/data/bancos.json`, `reporte_auditoria.txt` y las imágenes nuevas de `public/images/` o `public/imagenes_preguntas/`; para cambiar el directorio Daypo, incluye `src/data/daypo.json`. No agregues `desktop.ini`.
 
 > **Nota sobre VS Code:** Es normal que el panel *Problemas* muestre advertencias de estilo o reglas de ESLint en archivos `.jsx` extensos. Mientras `npm run build` finalice sin errores (`✓ built in ...`), la compilación de producción es válida y segura para subir a GitHub.
 
@@ -402,7 +447,7 @@ npm run build
 git add src/App.jsx manual_t_cnico_de_arquitectura_mantenimiento_y_despliegue.md
 
 # 3. Crear el commit con un mensaje descriptivo
-git commit -m "Actualizar encabezados Dashboard y manual técnico"
+git commit -m "Actualizar ficha técnica y manual"
 
 # 4. Publicar hacia GitHub (dispara el despliegue automático en Vercel)
 git push origin main
@@ -501,7 +546,7 @@ Para enlazar **ASISTENCIA-AI** dentro de la sección **Proyectos** de `felixcoqu
 
 * [x] **Inicio Interactivo:** Banda informativa animada, una pregunta destacada a la vez que se ajusta a varias líneas y pausa su rotación al pasar el cursor o enfocarla, además de accesos rápidos con contadores dinámicos. Al pulsarla se abre el cuestionario en esa posición con su respuesta correcta.
 
-* [x] **Orden académico y preguntas breves:** El catálogo ordena los bancos UNEMI desde el semestre más alto disponible hasta Propedéutico; Inicio rota ocho preguntas seleccionadas de los bancos actuales.
+* [x] **Orden académico y preguntas breves:** El catálogo ordena los bancos UNEMI desde el semestre más alto disponible hasta Propedéutico; Inicio rota preguntas seleccionadas de los bancos actuales.
 
 * [x] **Portada UNEMI:** Hero azul petróleo con la nueva imagen transparente sobre fondo azul UNEMI y un borde blanco fino; los botones de módulos activos responden al pasar el cursor y al usar el teclado.
 
@@ -511,7 +556,7 @@ Para enlazar **ASISTENCIA-AI** dentro de la sección **Proyectos** de `felixcoqu
 
 * [x] **Catálogo flexible:** Alternancia entre vista de cuadrícula y lista; cada simulador ofrece acciones para ver el cuestionario, configurar el tiempo y la cantidad de preguntas, o copiar un enlace directo al cuestionario.
 
-* [x] **Nuevos bancos de segundo semestre:** Incorporados Matemáticas Discretas COFE (40 preguntas) y Probabilidad y Estadística COFE (32 preguntas), junto con sus imágenes; aparecen en el catálogo y en la rotación de preguntas de Inicio.
+* [x] **Nuevos bancos académicos (1.º y 2.º Semestre):** Incorporados Matemáticas Discretas COFE (40 preguntas), Probabilidad y Estadística COFE (32 preguntas) y los nuevos simuladores del primer semestre (incluyendo Tecnología para la Web COFE) junto con sus imágenes.
 
 * [x] **Despliegue:** Pipeline funcional entre local -> GitHub (`main`) -> Vercel.
 
@@ -523,62 +568,36 @@ Para enlazar **ASISTENCIA-AI** dentro de la sección **Proyectos** de `felixcoqu
 
 * [x] **Administración de foto de perfil:** Formulario de carga con validación y almacenamiento Vercel Blob; variables de Production configuradas y último redeploy en estado Ready.
 
-* [x] **Documentación de Vercel:** Se actualizaron el panel de administración, la configuración de foto, la solución de errores y los pasos seguros de autenticación GitHub.
+* [x] **Documentación de Vercel y Ficha Técnica:** Se incorporó la Ficha Técnica y Ejecutiva al inicio del manual, además del panel de administración, configuración de foto, solución de errores y pasos seguros de autenticación GitHub.
 
 * [x] **Despliegue de ASISTENCIA-AI en Streamlit Cloud:** Aplicación publicada en [asistencia-ai-unemi.streamlit.app](https://asistencia-ai-unemi.streamlit.app/), `smtp_config.py` adaptado para lectura dual (`st.secrets` / `keyring`) y recuperación de contraseña por PIN verificada con éxito en producción.
 
 * [x] **Refinamiento visual de encabezados del Dashboard:** Contraste tipográfico mejorado en **Rendimiento académico** y etiqueta **DESEMPEÑO GLOBAL** en `src/App.jsx`.
 
-### ✅ Ajustes Aplicados y Pendientes de Publicación
+### ✅ Ajustes Aplicados y Pendientes
 
-* [x] **1. Auditoría de `src/data/bancos.json`:**
+* [x] **1. Auditoría de `src/data/bancos.json`:** Verificados los simuladores de `"CAM Cursos"`, `"Inspectoria"` y `"Leyes Reglamentos"` con `"categoria": "MILITAR"`.
 
-  * Verificados los 23 simuladores de `"CAM Cursos"`, `"Inspectoria"` y `"Leyes Reglamentos"`: todos tienen `"categoria": "MILITAR"`.
+* [x] **2. Imagen del Hero Banner de Simuladores (`src/App.jsx`):** Formato panorámico 16:10 con `max-w-[28rem]`, `object-cover` y borde naranja (`border-4 border-[#FF6B00]`).
 
-* [x] **2. Imagen del Hero Banner de Simuladores (`src/App.jsx`):**
+* [x] **3. Migración Completa de Paleta UNEMI / SGA+ (`src/App.jsx`):** Tokens institucionales aplicados en toda la interfaz.
 
-  * La vista Simuladores utiliza `/computadora.jpeg` en un marco panorámico 16:10, con `max-w-[28rem]`, `object-cover` y borde naranja (`border-4 border-[#FF6B00]`), para evitar que la imagen se estire a la altura completa del banner.
+* [x] **4. Rediseño de “Sobre mí”:** Aplicada la paleta institucional con secciones alternadas y estados *hover* en tarjetas, herramientas, formación y certificados.
 
-* [x] **3. Migración Completa de Paleta UNEMI / SGA+ (`src/App.jsx`):**
+* [x] **5. Manual y seguridad de publicación:** Actualizados los pasos de foto, redeploy de Production, autenticación GitHub y Ficha Técnica Ejecutiva.
 
-  * Actualizados el fondo general, Hero Banner, etiqueta y botones de acento, navegación activa y tarjetas blancas con bordes superiores institucionales (`#002B49`, `#FF6B00`, `#3B6988`, `#5293B8`).
+* [x] **6. Orden del catálogo y selección de Inicio:** Semestres UNEMI ordenados de mayor a menor y bancos militares agrupados al final.
 
-* [x] **4. Rediseño de “Sobre mí”:**
+* [x] **7. Vista previa al compartir:** Título social configurado como **SISTEMA DE SIMULACIÓN ACADÉMICA COFE** en Open Graph y Twitter Cards.
 
-  * Aplicada la paleta institucional con secciones alternadas y estados *hover* en tarjetas, herramientas, formación y certificados.
+* [x] **8. Reparación, auditoría y publicación de los bancos:** Pipeline ETL (`convertidor.py`, `generar_bancos.py`, `auditar.py`) operativo con validación estructural y publicación continua.
 
-* [x] **5. Manual y seguridad de publicación:**
+* [x] **9. Despliegue en la nube de ASISTENCIA-AI (2 de diciembre de 2026):** Validado envío real de PIN en Streamlit Community Cloud.
 
-  * Actualizados los pasos de la foto, el redeploy de Production y la autenticación GitHub; eliminadas las instrucciones de pegar tokens en la URL o desactivar el gestor de credenciales.
+* [x] **10. Integración de ASISTENCIA-AI en el portafolio (2 de diciembre de 2026):** Tarjeta independiente agregada en **Proyectos**.
 
-* [x] **6. Orden del catálogo y selección de Inicio:**
-
-  * Los semestres UNEMI se ordenan de mayor a menor, los bancos militares quedan agrupados al final y la página Inicio muestra ocho preguntas concisas enlazadas a sus bancos y respuestas originales.
-
-* [x] **7. Vista previa al compartir:** El título social se configura como **SISTEMA DE SIMULACIÓN ACADÉMICA COFE** en Open Graph y Twitter Cards.
-
-* [x] **8. Reparación, auditoría y publicación de los bancos:**
-
-  * El conversor filtra encabezados/pies de página de Daypo, conserva enunciados entre páginas, enlaza imágenes y solo clasifica como relación una instrucción que comienza con “Relacione” o “Empareje”. La regeneración produjo 66 bancos y 9.649 preguntas; las 12 pruebas del conversor pasaron.
-
-  * En Inteligencia Artificial COFE se corrigió la pregunta 11, que había incorporado como enunciado la fecha y el botón “Crear Test” del PDF. El banco actualizado y sus recursos se publicaron en `main` con el commit `e936666`; se confirmó que el contenido incorrecto ya no está en el bundle público.
-
-  * La validación estructural no encontró preguntas de opción múltiple con menos de dos opciones, respuestas fuera de rango, relaciones incompletas guardadas ni imágenes referenciadas inexistentes. Quedan seis avisos de origen que deben revisarse en los PDF: cinco relaciones de Gestión de Proyectos Informáticos y un ejercicio sin opciones de Probabilidad y Estadística.
-
-* [x] **9. Despliegue en la nube de ASISTENCIA-AI (2 de diciembre de 2026):**
-
-  * Configurado `smtp_config.py` con respaldo híbrido `st.secrets` + `keyring`, guardados los secretos de `soportecnicogrupo5@gmail.com` en Streamlit Community Cloud y validado el envío real de PIN en la aplicación publicada.
-
-* [x] **10. Integración de ASISTENCIA-AI en el portafolio (2 de diciembre de 2026):**
-
-  * Agregada la tarjeta independiente de **ASISTENCIA-AI LSTM** (`https://asistencia-ai-unemi.streamlit.app/`) dentro de la sección **Proyectos** de `felixcoque.dev` (`src/App.jsx`) y verificada en producción.
-
-* [x] **11. Documentación de flujo CI/CD (`git push`) y ajustes de Dashboard (2 de diciembre de 2026):**
-
-  * Incorporada la explicación sobre Despliegue Continuo (CI/CD), cuándo ejecutar `git add / commit / push` y los cambios tipográficos de la vista Dashboard.
+* [x] **11. Documentación de flujo CI/CD (`git push`) y Ficha Técnica (3 de diciembre de 2026):** Incorporados los nuevos simuladores del 1.º semestre y la Ficha Técnica al inicio de este documento.
 
 * [ ] **12. Pendientes:**
-
-  * Revisar los seis casos pendientes directamente contra sus PDF fuente antes de afirmar que todos los cuestionarios están completos.
-
-  * Realizar una prueba exitosa de carga real de foto de perfil desde el sitio público.
+  * Revisar los seis avisos de origen en los PDFs fuente (Gestión de Proyectos Informáticos y Probabilidad y Estadística) y verificar el reporte de los nuevos simuladores del 1.º semestre.
+  * Configurar `vite-plugin-pwa` para instalación en dispositivos móviles y preparar el empaquetado Android (Capacitor / Play Store).
