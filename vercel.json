@@ -1,0 +1,8 @@
+{
+  "crons": [
+    {
+      "path": "/api/daypo?sync=1",
+      "schedule": "0 8 * * *"
+    }
+  ]
+}

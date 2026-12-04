@@ -6,7 +6,7 @@ import {
   CalendarDays, ClipboardList, Star
 } from 'lucide-react';
 import bancosGenerados from './data/bancos.json';
-import enlacesDaypo from './data/daypo.json';
+import enlacesDaypoIniciales from './data/daypo.json';
 
 const SIMULADORES_INICIALES = [
   {
@@ -41,6 +41,13 @@ const CLAVE_RECORD_SIMULADOR = 'felixcoque:record-simulador:v1';
 const PATRON_UUID = /^[a-f\d]{8}-(?:[a-f\d]{4}-){3}[a-f\d]{12}$/i;
 const CARITAS_CALIFICACION = ['😞', '😕', '😐', '🙂', '🤩'];
 
+const esPreguntaMultiple = (pregunta) => {
+  if (!pregunta) return false;
+  if (pregunta.tipo === 'relacionar') return false;
+  const correctas = Array.isArray(pregunta.correctas) ? pregunta.correctas : [];
+  return pregunta.tipo === 'multiple' || correctas.length > 1;
+};
+
 const combinarEstadisticas = (actuales, recibidas) => ({
   completados: Math.max(actuales.completados, recibidas.completados),
   evaluadas: Math.max(actuales.evaluadas, recibidas.evaluadas),
@@ -64,13 +71,68 @@ const obtenerTextoRespuesta = (pregunta, respuesta) => {
   return indices.map((indice) => pregunta.opciones[Number(indice)] ?? 'Opción no disponible').join(' · ');
 };
 
-const seleccionarPreguntasAleatorias = (preguntas, cantidad) => {
+const mezclarOpcionesPregunta = (pregunta) => {
+  if (!pregunta) return pregunta;
+
+  if (pregunta.tipo === 'relacionar' && pregunta.relacion) {
+    const { izquierda = [], derecha = [], pares = {} } = pregunta.relacion;
+    const indicesDer = derecha.map((_, i) => i);
+    for (let i = indicesDer.length - 1; i > 0; i -= 1) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [indicesDer[i], indicesDer[j]] = [indicesDer[j], indicesDer[i]];
+    }
+    const nuevaDerecha = indicesDer.map((idxAntiguo) => derecha[idxAntiguo]);
+    const mapaDer = new Map(indicesDer.map((idxAntiguo, idxNuevo) => [idxAntiguo, idxNuevo]));
+    const nuevosPares = {};
+    Object.keys(pares).forEach((k) => {
+      const antiguo = Number(pares[k]);
+      nuevosPares[k] = mapaDer.has(antiguo) ? mapaDer.get(antiguo) : antiguo;
+    });
+    return {
+      ...pregunta,
+      relacion: {
+        ...pregunta.relacion,
+        izquierda: [...izquierda],
+        derecha: nuevaDerecha,
+        pares: nuevosPares
+      }
+    };
+  }
+
+  if (!Array.isArray(pregunta.opciones) || pregunta.opciones.length < 2) {
+    return pregunta;
+  }
+
+  const indices = pregunta.opciones.map((_, i) => i);
+  for (let i = indices.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [indices[i], indices[j]] = [indices[j], indices[i]];
+  }
+
+  const nuevasOpciones = indices.map((idxAntiguo) => pregunta.opciones[idxAntiguo]);
+  const mapaIndices = new Map(indices.map((idxAntiguo, idxNuevo) => [idxAntiguo, idxNuevo]));
+  const correctasOriginales = Array.isArray(pregunta.correctas)
+    ? pregunta.correctas
+    : [pregunta.correcta ?? 0];
+  const nuevasCorrectas = correctasOriginales.map((idxAntiguo) =>
+    mapaIndices.has(Number(idxAntiguo)) ? mapaIndices.get(Number(idxAntiguo)) : Number(idxAntiguo)
+  );
+
+  return {
+    ...pregunta,
+    opciones: nuevasOpciones,
+    correctas: nuevasCorrectas,
+    ...(pregunta.correcta !== undefined ? { correcta: nuevasCorrectas[0] ?? 0 } : {})
+  };
+};
+
+const seleccionarPreguntasAleatorias = (preguntas, cantidad = preguntas.length) => {
   const mezcladas = [...preguntas];
   for (let indice = mezcladas.length - 1; indice > 0; indice -= 1) {
     const aleatorio = Math.floor(Math.random() * (indice + 1));
     [mezcladas[indice], mezcladas[aleatorio]] = [mezcladas[aleatorio], mezcladas[indice]];
   }
-  return mezcladas.slice(0, cantidad);
+  return mezcladas.slice(0, cantidad).map(mezclarOpcionesPregunta);
 };
 
 const obtenerSubgrupo = (simulador) => simulador?.subcategoria || simulador?.semestre || '';
@@ -154,30 +216,7 @@ const PREGUNTAS_DESTACADAS_INICIO = [
   { simuladorId: 'proped-utico-unidades-3-4-cofe', indicePregunta: 6, texto: '¿Qué hace Psicología?' }
 ];
 
-const PROYECTOS_CATALOGO = [
-  {
-    id: 'daypo-cofe',
-    etiqueta: 'Directorio académico',
-    titulo: 'Daypo COFE',
-    destacado: `(${enlacesDaypo.length})`,
-    descripcion: 'Tests ordenados por semestre y categoría, con buscador para abrir cada cuestionario en Daypo.',
-    textoBoton: 'Abrir Daypo COFE',
-    bordeColor: 'border-t-[#FF6B00]',
-    etiquetaClase: 'bg-[#FFF1E6] text-[#7A3500]',
-    vistaInterna: 'daypo'
-  },
-  {
-    id: 'asistencia-ai-lstm',
-    etiqueta: 'Inteligencia Artificial · UNEMI',
-    titulo: 'ASISTENCIA-AI',
-    destacado: 'LSTM',
-    descripcion: 'Plataforma de soporte académico y gestión TI con pronóstico de incidencias mediante red neuronal LSTM y asistente virtual.',
-    textoBoton: 'Abrir plataforma',
-    bordeColor: 'border-t-[#002B49]',
-    etiquetaClase: 'bg-[#EAF2F8] text-[#002B49]',
-    urlExterna: 'https://asistencia-ai-unemi.streamlit.app'
-  }
-];
+
 
 export default function App() {
   const simuladorEnlaceId = new URLSearchParams(window.location.search).get('simulador');
@@ -247,6 +286,8 @@ export default function App() {
   const [errorFotoPerfil, setErrorFotoPerfil] = useState('');
   const [errorCargaFotoPerfil, setErrorCargaFotoPerfil] = useState('');
   const [mensajeFotoPerfil, setMensajeFotoPerfil] = useState('');
+  const [enlacesDaypo, setEnlacesDaypo] = useState(enlacesDaypoIniciales);
+  const [sincronizandoDaypo, setSincronizandoDaypo] = useState(false);
   const [busquedaDaypo, setBusquedaDaypo] = useState('');
   const [filtroGrupoDaypo, setFiltroGrupoDaypo] = useState('TODOS');
   const [calificacionesDaypo, setCalificacionesDaypo] = useState({});
@@ -310,8 +351,11 @@ export default function App() {
 
     if (cmd === 'clear') {
       setSalidaTerminal('');
+    } else if (cmd === 'sync') {
+      void sincronizarEnlacesDaypo();
+      setSalidaTerminal('Sincronizando Daypo COFE...');
     } else if (cmd === 'help') {
-      setSalidaTerminal('Comandos: status, clear');
+      setSalidaTerminal('Comandos: status, sync, clear');
     } else if (cmd === 'status') {
       setSalidaTerminal(`unemi: ok • ${simuladores.length} bancos activos`);
     } else if (cmd === 'admin') {
@@ -335,6 +379,53 @@ export default function App() {
       setSalidaTerminal(`cofe.exe: '${cmd}' no reconocido.`);
     }
     setComandoTerminal('');
+  };
+
+  const PROYECTOS_CATALOGO = [
+    {
+      id: 'daypo-cofe',
+      etiqueta: 'Directorio académico',
+      titulo: 'Daypo COFE',
+      destacado: `(${enlacesDaypo.length})`,
+      descripcion: 'Tests ordenados por semestre y categoría, con buscador para abrir cada cuestionario en Daypo.',
+      textoBoton: 'Abrir Daypo COFE',
+      bordeColor: 'border-t-[#FF6B00]',
+      etiquetaClase: 'bg-[#FFF1E6] text-[#7A3500]',
+      vistaInterna: 'daypo'
+    },
+    {
+      id: 'asistencia-ai-lstm',
+      etiqueta: 'Inteligencia Artificial · UNEMI',
+      titulo: 'ASISTENCIA-AI',
+      destacado: 'LSTM',
+      descripcion: 'Plataforma de soporte académico y gestión TI con pronóstico de incidencias mediante red neuronal LSTM y asistente virtual.',
+      textoBoton: 'Abrir plataforma',
+      bordeColor: 'border-t-[#002B49]',
+      etiquetaClase: 'bg-[#EAF2F8] text-[#002B49]',
+      urlExterna: 'https://asistencia-ai-unemi.streamlit.app'
+    }
+  ];
+
+  const sincronizarEnlacesDaypo = async () => {
+    if (sincronizandoDaypo) return;
+    setSincronizandoDaypo(true);
+    try {
+      const response = await fetch(`/api/daypo?sync=1&t=${Date.now()}`, { cache: 'no-store' });
+      const contentType = response.headers.get('content-type') ?? '';
+      if (!contentType.includes('application/json')) {
+        throw new Error('La sincronización automática requiere la web desplegada en Vercel.');
+      }
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || 'No se pudo sincronizar con Daypo.');
+      if (Array.isArray(data.enlaces) && data.enlaces.length > 0) {
+        setEnlacesDaypo(data.enlaces);
+      }
+      setErrorCalificacionesDaypo('');
+    } catch (error) {
+      setErrorCalificacionesDaypo(error instanceof Error ? error.message : 'No se pudo sincronizar con Daypo.');
+    } finally {
+      setSincronizandoDaypo(false);
+    }
   };
 
   const gruposDaypo = [...new Set(enlacesDaypo.map((enlace) => enlace.grupo))];
@@ -541,6 +632,27 @@ export default function App() {
       window.removeEventListener('focus', cargarVisitasGlobalesSimuladores);
     };
   }, [vista]);
+
+  useEffect(() => {
+    let cancelado = false;
+    const cargarEnlacesDaypo = async () => {
+      try {
+        const response = await fetch(`/api/daypo?t=${Date.now()}`, { cache: 'no-store' });
+        const contentType = response.headers.get('content-type') ?? '';
+        if (!contentType.includes('application/json')) return;
+        const data = await response.json();
+        if (response.ok && Array.isArray(data.enlaces) && data.enlaces.length > 0 && !cancelado) {
+          setEnlacesDaypo(data.enlaces);
+        }
+      } catch (error) {
+        console.error('No se pudieron cargar los enlaces dinámicos de Daypo:', error);
+      }
+    };
+    void cargarEnlacesDaypo();
+    return () => {
+      cancelado = true;
+    };
+  }, []);
 
   useEffect(() => {
     if (vista !== 'daypo' || !idVotanteDaypo) return undefined;
@@ -754,11 +866,17 @@ export default function App() {
     };
   }, []);
 
-  const iniciarSimulador = (sim, esExamen, activarTemporizador = esExamen) => {
-    registrarVisitaSimulador(sim.id);
+  const iniciarSimulador = (sim, esExamen, activarTemporizador = esExamen, yaAleatorizado = false) => {
+    const simPreparado = yaAleatorizado
+      ? sim
+      : {
+          ...sim,
+          preguntas: seleccionarPreguntasAleatorias(sim.preguntas, sim.preguntas.length)
+        };
+    registrarVisitaSimulador(simPreparado.id);
     finalizacionRegistradaRef.current = false;
     inicioSimuladorRef.current = 0;
-    setSimActivo(sim);
+    setSimActivo(simPreparado);
     setSimuladorParaElegir(null);
     setSimuladorParaConfigurar(null);
     setModoExamen(esExamen);
@@ -806,7 +924,7 @@ export default function App() {
       ...simuladorParaConfigurar,
       preguntas: seleccionarPreguntasAleatorias(simuladorParaConfigurar.preguntas, cantidad)
     };
-    iniciarSimulador(simuladorPractica, false, modoTiempoPractica === 'un-minuto');
+    iniciarSimulador(simuladorPractica, false, modoTiempoPractica === 'un-minuto', true);
   };
 
   const abrirCuestionario = (sim, indice = 0) => {
@@ -838,7 +956,7 @@ export default function App() {
       return Object.keys(pares).every((k) => Number(respUsuario[k]) === Number(pares[k]));
     }
     const correctas = pregunta.correctas || [pregunta.correcta ?? 0];
-    if (pregunta.tipo === 'multiple') {
+    if (esPreguntaMultiple(pregunta)) {
       if (!Array.isArray(respUsuario) || respUsuario.length !== correctas.length) return false;
       return correctas.every((c) => respUsuario.includes(c));
     }
@@ -850,7 +968,7 @@ export default function App() {
     const pregActual = simActivo.preguntas[indicePregunta];
     if (!modoExamen && comprobadasEstudio[indicePregunta]) return;
 
-    if (pregActual.tipo === 'multiple') {
+    if (esPreguntaMultiple(pregActual)) {
       const actuales = Array.isArray(respuestasUsuario[indicePregunta]) ? respuestasUsuario[indicePregunta] : [];
       const nuevas = actuales.includes(idxOpcion)
         ? actuales.filter((i) => i !== idxOpcion)
@@ -1101,10 +1219,11 @@ export default function App() {
   const porcentajeGlobal = stats.evaluadas > 0 ? Math.round((stats.aciertos / stats.evaluadas) * 100) : 0;
   const pregActual = simActivo?.preguntas[indicePregunta];
   const respuestasCorrectasActuales = pregActual?.correctas || [pregActual?.correcta ?? 0];
+  const esActualMultiple = esPreguntaMultiple(pregActual);
   const yaComprobada = !modoExamen && comprobadasEstudio[indicePregunta];
   const obtenerEstadoPregunta = (pregunta, indice) => {
     const respuesta = respuestasUsuario[indice];
-    const respondida = pregunta.tipo === 'multiple'
+    const respondida = esPreguntaMultiple(pregunta)
       ? Array.isArray(respuesta) && respuesta.length > 0
       : pregunta.tipo === 'relacionar'
         ? respuesta && Object.keys(respuesta).length > 0
@@ -1345,7 +1464,7 @@ export default function App() {
 
         {/* Footer barra lateral */}
         <div className="mt-6 pt-4 border-t border-zinc-300 dark:border-zinc-800 space-y-3">
-          <div className="grid grid-cols-3 gap-2">
+          <div className="grid grid-cols-3 gap-1.5">
             <a
               href="https://www.facebook.com/BECOFE"
               target="_blank"
@@ -1679,7 +1798,7 @@ export default function App() {
             </div>
 
             {/* 2. BARRA ÚNICA DE BÚSQUEDA Y FILTRADO */}
-            <div id="catalogo-simuladores" className="grid grid-cols-1 gap-3 bg-white text-zinc-900 border border-[#D8E2EB] rounded-2xl p-4 shadow-sm scroll-mt-6 md:grid-cols-2 lg:grid-cols-5">
+            <div id="catalogo-simuladores" className="grid grid-cols-1 gap-2 bg-white text-zinc-900 border border-[#D8E2EB] rounded-2xl p-3 shadow-sm scroll-mt-6 md:grid-cols-2 lg:grid-cols-5">
               <div className="md:col-span-2 relative">
                 <Search className="absolute left-3 top-2.5 text-zinc-500" size={17} />
                 <input
@@ -1764,7 +1883,7 @@ export default function App() {
             </div>
 
             {/* 3. TARJETAS DE SIMULADORES */}
-            <div className={`grid grid-cols-1 gap-4 ${vistaCatalogo === 'cuadricula' ? 'md:grid-cols-2' : ''}`}>
+            <div className={`grid grid-cols-1 gap-3 ${vistaCatalogo === 'cuadricula' ? 'md:grid-cols-2' : ''}`}>
               {simuladoresFiltrados.map((sim, idx) => {
                 const colorFondo = coloresTarjeta[idx % coloresTarjeta.length];
                 const menuAbierto = menuSimuladorAbierto === sim.id;
@@ -1773,7 +1892,7 @@ export default function App() {
                 return (
                   <div
                     key={sim.id}
-                    className={`${colorFondo} relative ${menuAbierto ? 'z-30' : ''} ${vistaCatalogo === 'lista' ? 'flex flex-col gap-4 rounded-2xl p-4 md:flex-row md:items-center md:gap-6' : 'flex flex-col justify-between rounded-3xl p-5'} hover:translate-x-0.5 hover:translate-y-0.5 transition duration-150 shadow-[4px_4px_0px_#18181b]`}
+                    className={`${colorFondo} relative ${menuAbierto ? 'z-30' : ''} ${vistaCatalogo === 'lista' ? 'flex flex-col gap-3 rounded-2xl px-4 py-3 md:flex-row md:items-center md:gap-4' : 'flex flex-col justify-between rounded-2xl p-4'} hover:translate-x-0.5 hover:translate-y-0.5 transition duration-150 shadow-[4px_4px_0px_#18181b]`}
                   >
                     <div className={`min-w-0 ${vistaCatalogo === 'lista' ? 'flex-1' : ''}`}>
                       <div className="flex items-center justify-between gap-2 mb-3">
@@ -1863,23 +1982,23 @@ export default function App() {
                       </p>
                     </div>
 
-                    <div className={`grid grid-cols-12 gap-2 mt-6 pt-4 border-t-2 border-zinc-900 ${vistaCatalogo === 'lista' ? 'md:mt-0 md:min-w-[280px] md:border-t-0 md:pt-0' : ''}`}>
+                    <div className={`flex flex-wrap items-center gap-1.5 mt-4 pt-3 border-t-2 border-zinc-900 ${vistaCatalogo === 'lista' ? 'md:mt-0 md:border-t-0 md:pt-0 md:shrink-0' : ''}`}>
                       <button
                         onClick={() => setSimuladorParaElegir(sim)}
-                        className="col-span-5 flex items-center justify-center gap-1.5 py-2.5 rounded-xl border-2 border-zinc-900 bg-white text-xs font-bold hover:bg-zinc-100 shadow-[2px_2px_0px_#18181b] cursor-pointer"
+                        className="flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg border-2 border-zinc-900 bg-white text-xs font-bold hover:bg-zinc-100 shadow-[2px_2px_0px_#18181b] cursor-pointer"
                       >
-                        <BookOpen size={14} /> Practicar / Ver
+                        <BookOpen size={13} /> Practicar / Ver
                       </button>
                       <button
                         onClick={() => iniciarSimulador(sim, true)}
-                        className="col-span-5 flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-zinc-900 text-white text-xs font-bold hover:bg-zinc-800 shadow-[2px_2px_0px_rgba(0,0,0,0.4)] cursor-pointer"
+                        className="flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg border-2 border-zinc-900 bg-zinc-900 text-white text-xs font-bold hover:bg-zinc-800 shadow-[2px_2px_0px_rgba(0,0,0,0.4)] cursor-pointer"
                       >
-                        <Play size={14} /> Modo Examen
+                        <Play size={13} /> Modo Examen
                       </button>
                       <button
                         onClick={() => void copiarEnlace(sim)}
                         title="Compartir simulador"
-                        className="col-span-2 flex items-center justify-center py-2.5 rounded-xl border-2 border-zinc-900 bg-white hover:bg-zinc-100 shadow-[2px_2px_0px_#18181b] cursor-pointer"
+                        className="flex items-center justify-center p-1.5 rounded-lg border-2 border-zinc-900 bg-white hover:bg-zinc-100 shadow-[2px_2px_0px_#18181b] cursor-pointer"
                       >
                         <Share2 size={14} />
                       </button>
@@ -1888,7 +2007,7 @@ export default function App() {
                           type="button"
                           onClick={() => descargarArchivoJson(`${sim.id}.json`, sim)}
                           title="Descargar banco con respuestas (Admin)"
-                          className="col-span-12 flex items-center justify-center gap-1.5 py-2 rounded-xl border-2 border-emerald-700 bg-emerald-50 text-emerald-900 text-xs font-mono font-bold hover:bg-emerald-100 cursor-pointer"
+                          className="w-full flex items-center justify-center gap-1.5 py-1.5 px-3 rounded-lg border-2 border-emerald-700 bg-emerald-50 text-emerald-900 text-xs font-mono font-bold hover:bg-emerald-100 cursor-pointer"
                         >
                           Descargar Banco JSON ({sim.preguntas.length} preg.)
                         </button>
@@ -1983,13 +2102,24 @@ export default function App() {
         {vista === 'daypo' && (
           <section className="space-y-5">
             <header className="rounded-3xl border border-[#1E5378] bg-[#002B49] p-6 text-white shadow-lg md:p-8">
-              <button
-                type="button"
-                onClick={() => setVista('proyectos')}
-                className="mb-5 inline-flex items-center gap-2 rounded-full border border-[#1E5378] bg-[#073759] px-4 py-2 text-xs font-bold text-white transition hover:border-[#FF6B00]"
-              >
-                <ArrowLeft size={14} /> Volver a Proyectos
-              </button>
+              <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
+                <button
+                  type="button"
+                  onClick={() => setVista('proyectos')}
+                  className="inline-flex items-center gap-2 rounded-full border border-[#1E5378] bg-[#073759] px-4 py-2 text-xs font-bold text-white transition hover:border-[#FF6B00]"
+                >
+                  <ArrowLeft size={14} /> Volver a Proyectos
+                </button>
+                <button
+                  type="button"
+                  onClick={() => void sincronizarEnlacesDaypo()}
+                  disabled={sincronizandoDaypo}
+                  className="inline-flex items-center gap-2 rounded-full border border-[#FF6B00] bg-[#073759] px-4 py-2 font-mono text-xs font-bold text-white transition hover:bg-[#FF6B00] hover:text-[#002B49] disabled:opacity-60 cursor-pointer"
+                >
+                  <RotateCcw size={13} className={sincronizandoDaypo ? 'animate-spin' : ''} />
+                  {sincronizandoDaypo ? 'Sincronizando...' : 'Sincronizar Daypo'}
+                </button>
+              </div>
               <span className="inline-flex rounded-full border border-[#1E5378] bg-[#073759] px-3 py-1 font-mono text-[10px] font-bold uppercase tracking-wide text-[#DCEAF5]">
                 // Directorio académico externo
               </span>
@@ -2292,22 +2422,22 @@ export default function App() {
                     </button>
                   </div>
                 </div>
-                <div className="flex flex-wrap items-center gap-2">
+                <div className="flex flex-wrap items-center gap-1.5">
                   <div className="relative">
-                    <Search className="absolute left-3 top-2.5 text-zinc-500" size={15} />
+                    <Search className="absolute left-2.5 top-2 text-zinc-500" size={14} />
                     <input
                       type="text"
                       placeholder="Filtrar simulador..."
                       value={busquedaDashboard}
                       onChange={(e) => setBusquedaDashboard(e.target.value)}
-                      className="rounded-xl border-2 border-zinc-900 bg-[#F4F7FA] pl-8 pr-3 py-1.5 text-xs font-mono font-bold focus:outline-none"
+                      className="rounded-lg border-2 border-zinc-900 bg-[#F4F7FA] pl-8 pr-2.5 py-1 text-xs font-mono font-bold focus:outline-none"
                     />
                   </div>
                   <select
                     value={ordenDashboard}
                     onChange={(e) => setOrdenDashboard(e.target.value)}
                     aria-label="Ordenar tabla de simuladores"
-                    className="rounded-xl border-2 border-zinc-900 bg-[#F4F7FA] px-3 py-1.5 text-xs font-mono font-bold focus:outline-none cursor-pointer"
+                    className="rounded-lg border-2 border-zinc-900 bg-[#F4F7FA] px-2.5 py-1 text-xs font-mono font-bold focus:outline-none cursor-pointer"
                   >
                     <option value="semestre">Orden: Semestre (10.º → 1.º)</option>
                     <option value="vistas">Orden: Más vistos 👁️</option>
@@ -2441,89 +2571,116 @@ export default function App() {
         )}
 
         {vista === 'cuestionario' && simActivo && pregActual && (
-          <section className="mx-auto max-w-4xl rounded-3xl border border-[#D8E2EB] bg-white p-5 shadow-sm md:p-8">
-            <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#D8E2EB] pb-5">
+          <section className="mx-auto max-w-4xl rounded-3xl border border-[#D8E2EB] bg-white p-4 shadow-sm md:p-5">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#D8E2EB] pb-3">
               <div>
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F4F7FA] px-3 py-1 font-mono text-[10px] font-bold uppercase text-[#3B6988]">
-                  <FileText size={13} /> Cuestionario con respuestas
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F4F7FA] px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase text-[#3B6988]">
+                  <FileText size={12} /> Cuestionario con respuestas
                 </span>
-                <h1 className="mt-3 text-xl font-black uppercase md:text-2xl">{limpiarNombreSimulador(simActivo.titulo)}</h1>
-                <p className="mt-1 text-xs text-zinc-500">{simActivo.categoria} • {formatearSubgrupo(obtenerSubgrupo(simActivo))}</p>
+                <h1 className="mt-1.5 text-lg font-black uppercase md:text-xl">{limpiarNombreSimulador(simActivo.titulo)}</h1>
+                <p className="text-[11px] text-zinc-500">{simActivo.categoria} • {formatearSubgrupo(obtenerSubgrupo(simActivo))}</p>
               </div>
               <button
                 onClick={() => setVista('simuladores')}
-                className="rounded-xl border border-[#D8E2EB] px-3 py-2 text-xs font-bold hover:bg-[#F4F7FA]"
+                className="rounded-xl border border-[#D8E2EB] px-3 py-1.5 text-xs font-bold hover:bg-[#F4F7FA]"
               >
                 Volver al catálogo
               </button>
             </div>
 
-            <div className="mt-6 flex items-center justify-between font-mono text-xs font-bold text-zinc-500">
+            <div className="mt-3 flex items-center justify-between font-mono text-[11px] font-bold text-zinc-500">
               <span>Pregunta {indicePregunta + 1} de {simActivo.preguntas.length}</span>
               <span>{Math.round(((indicePregunta + 1) / simActivo.preguntas.length) * 100)}%</span>
             </div>
-            <div className="mt-2 h-2 overflow-hidden rounded-full bg-[#E8EEF3]">
+            <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-[#E8EEF3]">
               <div
                 className="h-full rounded-full bg-[#FF6B00] transition-all"
                 style={{ width: `${((indicePregunta + 1) / simActivo.preguntas.length) * 100}%` }}
               />
             </div>
 
-            <div className="mt-6">
-              {pregActual.tipo === 'multiple' && (
-                <span className="mb-3 inline-flex items-center gap-1.5 rounded-md bg-orange-50 px-2.5 py-1 font-mono text-xs font-bold text-[#9A3F00]">
-                  <CheckSquare size={14} /> Selección múltiple
+            <div className="mt-3">
+              {esActualMultiple && (
+                <span className="mb-2 inline-flex items-center gap-1.5 rounded-md bg-orange-50 px-2 py-0.5 font-mono text-[11px] font-bold text-[#9A3F00]">
+                  <CheckSquare size={13} /> Selección múltiple ({respuestasCorrectasActuales.length} respuestas)
                 </span>
               )}
-              <p className="text-base font-bold leading-relaxed md:text-lg">{pregActual.pregunta}</p>
+              <p className="text-sm font-bold leading-snug md:text-base text-zinc-900">{pregActual.pregunta}</p>
               {pregActual.imagen && (
-                <div className="mt-5 flex justify-center rounded-xl bg-[#F4F7FA] p-3">
-                  <img src={pregActual.imagen} alt="Imagen de la pregunta" className="max-h-72 rounded-lg object-contain" />
+                <div className="mt-2.5 flex justify-center rounded-xl bg-[#F4F7FA] p-2">
+                  <img src={pregActual.imagen} alt="Imagen de la pregunta" className="max-h-36 md:max-h-40 rounded-lg object-contain" />
                 </div>
               )}
-              <p className="mb-3 mt-6 font-mono text-xs font-bold uppercase tracking-wide text-[#3B6988]">
-                Respuestas correctas
+              <p className="mb-2 mt-3 font-mono text-[11px] font-bold uppercase tracking-wide text-[#3B6988]">
+                {pregActual.tipo === 'relacionar' ? 'Relaciones correctas' : 'Respuestas correctas'}
               </p>
-              <div className="space-y-3">
-                {pregActual.opciones.map((opcion, idx) => {
-                  const esCorrecta = respuestasCorrectasActuales.includes(idx);
-                  return (
-                    <div
-                      key={idx}
-                      className={`flex items-start gap-3 rounded-xl border p-4 text-sm ${
-                        esCorrecta
-                          ? 'border-emerald-500 bg-emerald-50 text-emerald-950'
-                          : 'border-[#D8E2EB] bg-white text-zinc-700'
-                      }`}
-                    >
-                      <span className="font-mono font-black">{String.fromCharCode(65 + idx)}.</span>
-                      <span className="flex-1">{opcion}</span>
-                      {esCorrecta && <CheckCircle2 size={18} className="shrink-0 text-emerald-700" />}
-                    </div>
-                  );
-                })}
-              </div>
+
+              {pregActual.tipo === 'relacionar' && pregActual.relacion ? (
+                <div className="divide-y divide-emerald-200 rounded-xl border border-emerald-500 overflow-hidden bg-white">
+                  {pregActual.relacion.izquierda.map((textoIzq, idxIzq) => {
+                    const idxDerCorrecto = Number(pregActual.relacion.pares[idxIzq]);
+                    const textoDer = pregActual.relacion.derecha[idxDerCorrecto] ?? 'Sin relación definida';
+                    return (
+                      <div
+                        key={idxIzq}
+                        className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-emerald-50/60 px-3.5 py-2 text-xs md:text-sm"
+                      >
+                        <span className="font-medium text-zinc-900 flex-1 leading-snug">{textoIzq}</span>
+                        <span className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-600 bg-white px-2.5 py-1 font-mono text-xs font-bold text-emerald-900 shrink-0">
+                          <ArrowRight size={13} className="text-emerald-600" />
+                          {textoDer}
+                          <CheckCircle2 size={14} className="text-emerald-600 ml-0.5" />
+                        </span>
+                      </div>
+                    );
+                  })}
+                </div>
+              ) : (
+                <div className="divide-y divide-[#D8E2EB] rounded-xl border border-[#D8E2EB] overflow-hidden bg-white">
+                  {pregActual.opciones.map((opcion, idx) => {
+                    const esCorrecta = respuestasCorrectasActuales.includes(idx);
+                    return (
+                      <div
+                        key={idx}
+                        className={`flex items-center gap-2.5 px-3.5 py-2.5 text-xs md:text-sm leading-snug ${
+                          esCorrecta
+                            ? 'bg-emerald-50 text-emerald-950 font-semibold'
+                            : 'bg-white text-zinc-700'
+                        }`}
+                      >
+                        <span className={`font-mono font-black text-xs shrink-0 w-5 text-center ${
+                          esCorrecta ? 'text-emerald-700' : 'text-zinc-500'
+                        }`}>
+                          {String.fromCharCode(65 + idx)}.
+                        </span>
+                        <span className="flex-1">{opcion}</span>
+                        {esCorrecta && <CheckCircle2 size={16} className="shrink-0 text-emerald-700" />}
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
             </div>
 
-            <div className="mt-8 flex items-center justify-between border-t border-[#D8E2EB] pt-5">
+            <div className="sticky bottom-0 z-10 mt-4 flex items-center justify-between border-t border-[#D8E2EB] bg-white pt-3 pb-1">
               <button
                 disabled={indicePregunta === 0}
                 onClick={() => setIndicePregunta((actual) => actual - 1)}
-                className="rounded-xl border border-[#D8E2EB] px-4 py-2.5 text-xs font-bold hover:bg-[#F4F7FA] disabled:cursor-not-allowed disabled:opacity-40"
+                className="rounded-xl border border-[#D8E2EB] px-4 py-2 text-xs font-bold hover:bg-[#F4F7FA] disabled:cursor-not-allowed disabled:opacity-40"
               >
                 Anterior
               </button>
               {indicePregunta < simActivo.preguntas.length - 1 ? (
                 <button
                   onClick={() => setIndicePregunta((actual) => actual + 1)}
-                  className="flex items-center gap-1 rounded-xl bg-[#002B49] px-5 py-2.5 text-xs font-bold text-white hover:bg-[#073759]"
+                  className="flex items-center gap-1 rounded-xl bg-[#002B49] px-5 py-2 text-xs font-bold text-white hover:bg-[#073759]"
                 >
                   Siguiente <ChevronRight size={15} />
                 </button>
               ) : (
                 <button
                   onClick={() => setVista('simuladores')}
-                  className="rounded-xl bg-[#FF6B00] px-5 py-2.5 text-xs font-bold text-[#002B49] hover:bg-[#E55F00]"
+                  className="rounded-xl bg-[#FF6B00] px-5 py-2 text-xs font-bold text-[#002B49] hover:bg-[#E55F00]"
                 >
                   Finalizar consulta
                 </button>
@@ -2916,25 +3073,25 @@ export default function App() {
 
         {/* VISTA: SIMULADOR ACTIVO */}
         {vista === 'jugando' && simActivo && pregActual && (
-          <div className="simulador-sesion mx-auto grid w-full max-w-6xl gap-5 lg:grid-cols-[minmax(0,1fr)_16rem]">
-          <div className="bg-white text-zinc-900 border-4 border-zinc-900 rounded-3xl p-6 shadow-[6px_6px_0px_#18181b]">
-            <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b-2 border-zinc-900">
+          <div className="simulador-sesion mx-auto grid w-full max-w-6xl gap-4 lg:grid-cols-[minmax(0,1fr)_15rem]">
+          <div className="bg-white text-zinc-900 border-4 border-zinc-900 rounded-3xl p-4 md:p-5 shadow-[6px_6px_0px_#18181b] flex flex-col">
+            <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b-2 border-zinc-900">
               <div>
-                <span className="text-xs font-mono text-zinc-500 font-bold">
+                <span className="text-[11px] font-mono text-zinc-500 font-bold">
                   {modoExamen ? 'MODO EXAMEN CRONOMETRADO' : temporizadorActivo ? 'PRÁCTICA CRONOMETRADA' : 'MODO ESTUDIO GUIADO'}
                 </span>
-                <h2 className="text-xl font-black uppercase mt-0.5">{limpiarNombreSimulador(simActivo.titulo)}</h2>
+                <h2 className="text-base md:text-lg font-black uppercase leading-tight">{limpiarNombreSimulador(simActivo.titulo)}</h2>
               </div>
-              <div className="flex items-center gap-3">
-                <span className="flex items-center gap-1.5 px-3 py-1 rounded-lg bg-sky-50 border-2 border-zinc-900 font-mono text-sm font-bold shadow-[1.5px_1.5px_0px_#18181b]">
-                  <Clock size={15} /> {formatearDuracion(tiempoTranscurrido)}
+              <div className="flex items-center gap-2">
+                <span className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-sky-50 border-2 border-zinc-900 font-mono text-xs font-bold shadow-[1.5px_1.5px_0px_#18181b]">
+                  <Clock size={14} /> {formatearDuracion(tiempoTranscurrido)}
                 </span>
                 {temporizadorActivo && !finalizado && (
-                  <span className="flex items-center gap-1.5 px-3 py-1 rounded-lg bg-amber-100 border-2 border-zinc-900 font-mono text-sm font-bold shadow-[1.5px_1.5px_0px_#18181b]">
-                    <Clock size={15} /> {Math.floor(tiempoRestante / 60)}:{String(tiempoRestante % 60).padStart(2, '0')}
+                  <span className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-100 border-2 border-zinc-900 font-mono text-xs font-bold shadow-[1.5px_1.5px_0px_#18181b]">
+                    <Clock size={14} /> {Math.floor(tiempoRestante / 60)}:{String(tiempoRestante % 60).padStart(2, '0')}
                   </span>
                 )}
-                <button onClick={() => setVista('simuladores')} className="text-xs font-mono font-bold underline text-zinc-500 hover:text-zinc-950 cursor-pointer">
+                <button onClick={() => setVista('simuladores')} className="text-xs font-mono font-bold underline text-zinc-500 hover:text-zinc-950 cursor-pointer ml-1">
                   Salir
                 </button>
               </div>
@@ -2947,7 +3104,7 @@ export default function App() {
                 obtenerEstadoPregunta(p, idx) === 'incorrecta'
               ).length;
               return (
-                <div className="mt-4 grid grid-cols-2 sm:grid-cols-4 gap-2 rounded-xl border-2 border-zinc-900 bg-[#F4F7FA] px-4 py-2.5 font-mono text-xs font-black">
+                <div className="mt-2.5 grid grid-cols-2 sm:grid-cols-4 gap-1.5 rounded-xl border-2 border-zinc-900 bg-[#F4F7FA] px-3 py-1.5 font-mono text-[11px] font-black">
                   <span>Cuestión: {finalizado ? 'FIN' : `${indicePregunta + 1}/${simActivo.preguntas.length}`}</span>
                   <span className="text-emerald-700">Aciertos: {finalizado ? aciertosFinales : aciertosEnVivo}</span>
                   <span className="text-red-700">Fallos: {finalizado ? preguntasIncorrectas : fallosEnVivo}</span>
@@ -2956,105 +3113,111 @@ export default function App() {
               );
             })()}
             {!finalizado ? (
-              <div className="mt-6">
-                <div className="flex justify-between text-xs font-mono text-zinc-500 mb-2 font-bold">
+              <div className="mt-2.5 flex-1 flex flex-col">
+                <div className="flex justify-between text-[11px] font-mono text-zinc-500 mb-1 font-bold">
                   <span>Pregunta {indicePregunta + 1} de {simActivo.preguntas.length}</span>
                   <span>{Math.round(((indicePregunta + 1) / simActivo.preguntas.length) * 100)}%</span>
                 </div>
-                <div className="w-full bg-zinc-200 h-2 rounded-full mb-6 border-2 border-zinc-900 overflow-hidden">
+                <div className="w-full bg-zinc-200 h-1.5 rounded-full mb-2.5 border border-zinc-900 overflow-hidden">
                   <div className="bg-zinc-900 h-full rounded-full" style={{ width: `${((indicePregunta + 1) / simActivo.preguntas.length) * 100}%` }}></div>
                 </div>
 
-                {pregActual.tipo === 'multiple' && (
-                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 mb-3 rounded-md bg-indigo-50 border-2 border-indigo-500 text-indigo-900 text-xs font-mono font-bold">
-                    <CheckSquare size={14} /> Selección múltiple
+                {esActualMultiple && (
+                  <span className="inline-flex items-center gap-1.5 px-2 py-0.5 mb-2 rounded-md bg-indigo-50 border border-indigo-500 text-indigo-900 text-[11px] font-mono font-bold self-start">
+                    <CheckSquare size={13} /> Selección múltiple (elige {respuestasCorrectasActuales.length} opciones)
                   </span>
                 )}
 
-                <p className="text-base md:text-lg font-bold leading-relaxed mb-4">
+                <p className="text-sm md:text-base font-bold leading-snug mb-2.5 text-zinc-900">
                   {pregActual.pregunta}
                 </p>
 
                 {pregActual.imagen && (
-                  <div className="mb-6 p-3 bg-zinc-50 border-2 border-zinc-900 rounded-xl flex justify-center shadow-[3px_3px_0px_#18181b]">
-                    <img src={pregActual.imagen} alt="Esquema o código" className="max-h-72 object-contain rounded-lg" />
+                  <div className="mb-3 p-2 bg-zinc-50 border-2 border-zinc-900 rounded-xl flex justify-center">
+                    <img src={pregActual.imagen} alt="Esquema o código" className="max-h-36 md:max-h-40 object-contain rounded-lg" />
                   </div>
                 )}
 
                 {pregActual.tipo === 'relacionar' && pregActual.relacion ? (
-                  <div className="space-y-3">
-                    {pregActual.relacion.izquierda.map((textoIzq, idxIzq) => {
-                      const seleccionActual = (respuestasUsuario[indicePregunta] || {})[idxIzq];
-                      const correctaDer = pregActual.relacion.pares[idxIzq];
-                      const esBien = Number(seleccionActual) === Number(correctaDer);
+                  <div>
+                    <div className="divide-y divide-zinc-300 rounded-xl border-2 border-zinc-900 overflow-hidden bg-white shadow-[2px_2px_0px_#18181b]">
+                      {pregActual.relacion.izquierda.map((textoIzq, idxIzq) => {
+                        const seleccionActual = (respuestasUsuario[indicePregunta] || {})[idxIzq];
+                        const correctaDer = pregActual.relacion.pares[idxIzq];
+                        const esBien = Number(seleccionActual) === Number(correctaDer);
 
-                      return (
-                        <div key={idxIzq} className="p-3.5 rounded-xl border-2 border-zinc-900 bg-zinc-50 flex flex-col md:flex-row md:items-center justify-between gap-3 shadow-[2px_2px_0px_#18181b]">
-                          <span className="text-sm font-bold flex-1">{textoIzq}</span>
-                          <select
-                            disabled={yaComprobada}
-                            value={seleccionActual ?? ''}
-                            onChange={(e) => handleSeleccionRelacion(idxIzq, Number(e.target.value))}
-                            className={`p-2 rounded-lg border-2 text-xs font-bold font-mono md:w-64 focus:outline-none ${
-                              yaComprobada
-                                ? esBien ? 'border-emerald-600 bg-emerald-50 text-emerald-900' : 'border-red-500 bg-red-50 text-red-900'
-                                : 'border-zinc-950 bg-white'
-                            }`}
-                          >
-                            <option value="" disabled>-- Seleccionar relación --</option>
-                            {pregActual.relacion.derecha.map((textoDer, idxDer) => (
-                              <option key={idxDer} value={idxDer}>{textoDer}</option>
-                            ))}
-                          </select>
-                        </div>
-                      );
-                    })}
+                        return (
+                          <div key={idxIzq} className="px-3 py-2 flex flex-col md:flex-row md:items-center justify-between gap-2 bg-white hover:bg-zinc-50/80">
+                            <span className="text-xs md:text-sm font-semibold flex-1 leading-snug">{textoIzq}</span>
+                            <select
+                              disabled={yaComprobada}
+                              value={seleccionActual ?? ''}
+                              onChange={(e) => handleSeleccionRelacion(idxIzq, Number(e.target.value))}
+                              className={`px-2.5 py-1.5 rounded-lg border text-xs font-bold font-mono md:w-60 focus:outline-none ${
+                                yaComprobada
+                                  ? esBien ? 'border-emerald-600 bg-emerald-50 text-emerald-900' : 'border-red-500 bg-red-50 text-red-900'
+                                  : 'border-zinc-400 bg-zinc-50 focus:border-zinc-900'
+                              }`}
+                            >
+                              <option value="" disabled>-- Seleccionar relación --</option>
+                              {pregActual.relacion.derecha.map((textoDer, idxDer) => (
+                                <option key={idxDer} value={idxDer}>{textoDer}</option>
+                              ))}
+                            </select>
+                          </div>
+                        );
+                      })}
+                    </div>
                     {!modoExamen && !yaComprobada && (
                       <button
                         onClick={() => setComprobadasEstudio({ ...comprobadasEstudio, [indicePregunta]: true })}
-                        className="mt-2 px-4 py-2 border-2 border-zinc-900 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-[2px_2px_0px_#18181b] cursor-pointer"
+                        className="mt-2.5 px-4 py-1.5 border-2 border-zinc-900 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-[2px_2px_0px_#18181b] cursor-pointer"
                       >
                         Comprobar Relaciones
                       </button>
                     )}
                   </div>
                 ) : (
-                  <div className="space-y-3">
-                    {pregActual.opciones.map((opcion, idx) => {
-                      const correctas = pregActual.correctas || [pregActual.correcta ?? 0];
-                      const seleccionada = pregActual.tipo === 'multiple'
-                        ? (respuestasUsuario[indicePregunta] || []).includes(idx)
-                        : respuestasUsuario[indicePregunta] === idx;
-                      const esCorrecta = correctas.includes(idx);
+                  <div>
+                    <div className="divide-y divide-zinc-200 rounded-xl border-2 border-zinc-900 overflow-hidden bg-white shadow-[2px_2px_0px_#18181b]">
+                      {pregActual.opciones.map((opcion, idx) => {
+                        const correctas = pregActual.correctas || [pregActual.correcta ?? 0];
+                        const seleccionada = esActualMultiple
+                          ? (respuestasUsuario[indicePregunta] || []).includes(idx)
+                          : respuestasUsuario[indicePregunta] === idx;
+                        const esCorrecta = correctas.includes(idx);
 
-                      let estilo = 'border-2 border-zinc-900 hover:bg-zinc-50 bg-white shadow-[2px_2px_0px_#18181b]';
-                      if (yaComprobada) {
-                        if (esCorrecta) estilo = 'border-2 border-emerald-600 bg-emerald-50 text-emerald-950 font-bold';
-                        else if (seleccionada) estilo = 'border-2 border-red-500 bg-red-50 text-red-950';
-                      } else if (seleccionada) {
-                        estilo = 'border-2 border-zinc-900 bg-zinc-900 text-white shadow-[2px_2px_0px_rgba(0,0,0,0.5)]';
-                      }
+                        let estilo = 'bg-white hover:bg-zinc-50 text-zinc-800';
+                        if (yaComprobada) {
+                          if (esCorrecta) estilo = 'bg-emerald-50 text-emerald-950 font-bold';
+                          else if (seleccionada) estilo = 'bg-red-50 text-red-950';
+                        } else if (seleccionada) {
+                          estilo = 'bg-[#002B49] text-white';
+                        }
 
-                      return (
-                        <button
-                          key={idx}
-                          onClick={() => handleSeleccion(idx)}
-                          className={`w-full text-left p-4 rounded-xl transition flex items-start gap-3 text-sm cursor-pointer ${estilo}`}
-                        >
-                          <span className="font-mono font-black mt-0.5">
-                            {pregActual.tipo === 'multiple' ? (seleccionada ? '☑' : '☐') : `${String.fromCharCode(65 + idx)}.`}
-                          </span>
-                          <span className="flex-1 font-medium">{opcion}</span>
-                          {yaComprobada && esCorrecta && <CheckCircle2 className="text-emerald-600 shrink-0" size={18} />}
-                          {yaComprobada && seleccionada && !esCorrecta && <XCircle className="text-red-500 shrink-0" size={18} />}
-                        </button>
-                      );
-                    })}
+                        return (
+                          <button
+                            key={idx}
+                            onClick={() => handleSeleccion(idx)}
+                            className={`w-full text-left px-3.5 py-2.5 transition flex items-center gap-2.5 text-xs md:text-sm leading-snug cursor-pointer ${estilo}`}
+                          >
+                            <span className={`font-mono font-black text-xs shrink-0 w-5 text-center ${
+                              seleccionada && !yaComprobada ? 'text-[#FF6B00]' : 'text-zinc-500'
+                            }`}>
+                              {esActualMultiple ? (seleccionada ? '☑' : '☐') : `${String.fromCharCode(65 + idx)}.`}
+                            </span>
+                            <span className="flex-1 font-medium">{opcion}</span>
+                            {yaComprobada && esCorrecta && <CheckCircle2 className="text-emerald-600 shrink-0" size={16} />}
+                            {yaComprobada && seleccionada && !esCorrecta && <XCircle className="text-red-500 shrink-0" size={16} />}
+                          </button>
+                        );
+                      })}
+                    </div>
 
-                    {pregActual.tipo === 'multiple' && !modoExamen && !yaComprobada && (
+                    {esActualMultiple && !modoExamen && !yaComprobada && (
                       <button
                         onClick={() => setComprobadasEstudio({ ...comprobadasEstudio, [indicePregunta]: true })}
-                        className="mt-2 px-4 py-2 border-2 border-zinc-900 rounded-xl bg-indigo-600 text-white text-xs font-bold hover:bg-indigo-700 shadow-[2px_2px_0px_#18181b] cursor-pointer"
+                        className="mt-2.5 px-4 py-1.5 border-2 border-zinc-900 rounded-xl bg-indigo-600 text-white text-xs font-bold hover:bg-indigo-700 shadow-[2px_2px_0px_#18181b] cursor-pointer"
                       >
                         Comprobar Selección
                       </button>
@@ -3062,7 +3225,7 @@ export default function App() {
                   </div>
                 )}
 
-                <div className="flex justify-between items-center mt-8 pt-4 border-t-2 border-zinc-900">
+                <div className="sticky bottom-0 z-10 flex justify-between items-center mt-4 pt-3 pb-1 bg-white border-t-2 border-zinc-900">
                   <button
                     disabled={indicePregunta === 0}
                     onClick={() => setIndicePregunta(indicePregunta - 1)}
@@ -3074,14 +3237,14 @@ export default function App() {
                   {indicePregunta < simActivo.preguntas.length - 1 ? (
                     <button
                       onClick={() => setIndicePregunta(indicePregunta + 1)}
-                      className="flex items-center gap-1 px-5 py-2.5 rounded-xl bg-zinc-900 text-white text-xs font-bold shadow-[2px_2px_0px_rgba(0,0,0,0.4)] hover:bg-zinc-800 cursor-pointer"
+                      className="flex items-center gap-1 px-5 py-2 rounded-xl bg-zinc-900 text-white text-xs font-bold shadow-[2px_2px_0px_rgba(0,0,0,0.4)] hover:bg-zinc-800 cursor-pointer"
                     >
                       Siguiente <ChevronRight size={15} />
                     </button>
                   ) : (
                     <button
                       onClick={finalizarSimulador}
-                      className="px-5 py-2.5 border-2 border-zinc-900 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-[2px_2px_0px_rgba(0,0,0,0.4)] cursor-pointer"
+                      className="px-5 py-2 border-2 border-zinc-900 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-[2px_2px_0px_rgba(0,0,0,0.4)] cursor-pointer"
                     >
                       Finalizar y Calificar
                     </button>
@@ -3155,7 +3318,7 @@ export default function App() {
                       const correctas = pregunta.correctas || [pregunta.correcta ?? 0];
                       const respuestaCorrecta = pregunta.tipo === 'relacionar'
                         ? pregunta.relacion?.pares
-                        : pregunta.tipo === 'multiple'
+                        : esPreguntaMultiple(pregunta)
                           ? correctas
                           : correctas[0];
                       const explicacion = pregunta.explicacion
