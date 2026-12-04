@@ -24,3 +24,5 @@ dist-ssr
 *.sw?
 # Carpeta local de exámenes PDF
 pdfs/
+.vercel
+.env*

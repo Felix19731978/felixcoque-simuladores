@@ -1,0 +1,570 @@
+AUDITORÍA DE BANCOS.JSON (72 simuladores)
+======================================================================
+
+■ 11_HISTORIA CAM XXI COFE (id: 11-historia-cam-xxi-cofe | total: 300 preg.)
+   - P286: SOLO 3 OPCIONES -> ['A) Crisis en la Corona, desacuerdos entre el Rey y el Príncipe, vacío de Poder.', 'C) Problemas económicos y políticos.', 'B) Guerra civil, levantamiento de armas por parte de la población. Sumisión de autoridades.']
+
+■ 13_PLT_CAM_XXI_COFE (id: 13-plt-cam-xxi-cofe | total: 299 preg.)
+   - P21: SOLO 3 OPCIONES -> ['Misión, intención del comandante, concepto de la operación, ricc actualizados, tareas principales asignadas a las unidades subordinadas, línea cronológica final de operaciones, instrucciones de preparación y ensayo no incluidas en los pon', 'Tareas principales asignadas a las unidades subordinadas, línea cronológica final de operaciones Intención del comandante, concepto de la operación, ricc actualizados, tareas principales asignadas a las unidades subordinadas', 'Instrucciones de preparación y ensayo no incluidas en los pon']
+
+■ 1_BANCO DE PREGUNTAS DE SUBM-SGOS COFE (id: 1-banco-de-preguntas-de-subm-sgos-cofe | total: 299 preg.)
+   - P31 Op1: Posible ruido PDF -> 'LA UNIDAD DE SALUD MILITAR ENVIARÁ UN INFORME MÉDICO AL CONS'
+   - P31 Op2: Posible ruido PDF -> 'LA UNIDAD DE SALUD ENVIARÁ A LA DIRECCIÓN DE SANIDAD DE LA R'
+   - P31 Op3: Posible ruido PDF -> 'LAS UNIDADES DE SALUD MILITAR REMITIRÁN AL HOSPITAL DE ESPEC'
+   - P127: Tiene 5 opciones (revisar si sobra 1)
+   - P141: SOLO 3 OPCIONES -> ['ACREDITAR TÍTULO PROFESIONAL O TECNOLÓGICO EN ESTABLECIMIENTOS RECONOCIDOS POR LA LEY DE LA MATERIA, EN ÁREAS NECESARIAS PARA LAS FUERZAS ARMADAS Y QUE SIRVA PARA APOYO AL DESARROLLO DE LAS OPERACIONES MILITARES', 'ACREDITAR TÍTULO PROFESIONAL O TECNOLÓGICO EN ESTABLECIMIENTOS RECONOCIDOS POR LA LEY DE LA MATERIA, EN ÁREAS QUE PERMITAN EL APOYO TÉCNICO DENTRO DE LAS OPERACIONES MILITARES', 'ACREDITAR TÍTULO PROFESIONAL O TECNOLÓGICO EN ESTABLECIMIENTOS RECONOCIDOS POR LA LEY DE LA MATERIA, EN ÁREAS QUE PERMITAN EL APOYO AL SERVICIO DENTRO DE LAS OPERACIONES MILITARES']
+   - P203 Op3: Posible ruido PDF -> 'EXISTIR RELACIÓN ENTRE LA OCUPACIÓN, PROFESIÓN O ÁREA DE DES'
+
+■ 7_LIDERAZGO MILITAR CAM XXII COFE (id: 7-liderazgo-militar-cam-xxii-cofe | total: 250 preg.)
+   - P29: Tiene 5 opciones (revisar si sobra 1)
+   - P97: Tiene 5 opciones (revisar si sobra 1)
+   - P110: Tiene 5 opciones (revisar si sobra 1)
+
+■ 9_PLT CAM XXII COFE (id: 9-plt-cam-xxii-cofe | total: 250 preg.)
+   - P189: SOLO 3 OPCIONES -> ['Instrucciones de preparación y ensayo no incluidas en los PON', 'Misión, intención del comandante, concepto de la operación, RICC actualizados, tareas principales asignadas a las unidades subordinadas, línea cronológica final de operaciones, instrucciones de preparación y ensayo no incluidas en los PON', 'Tareas principales asignadas a las unidades subordinadas, línea cronológica final de operaciones Intención del comandante, concepto de la operación, RICC actualizados, tareas principales asignadas a las unidades subordinadas']
+
+■ INSPECTORÍA_COMPRAS PÚBLICAS COFE (id: inspectoria-compras-publicas-cofe | total: 45 preg.)
+   - P4: SOLO 3 OPCIONES -> ['A) ESTA LEY ESTABLECE EL SISTEMA NACIONAL DE CONTRATACIÓN PÚBLICA Y DETERMINA LOS PRINCIPIOS Y NORMAS PARA NO REGULAR LOS PROCEDIMIENTOS DE CONTRATACIÓN PARA LA ADQUISICIÓN O ARRENDAMIENTO DE BIENES, EJECUCIÓN DE OBRAS Y PRESTACIÓN DE SERVICIOS, INCLUIDOS LOS DE CONSULTORÍA.', 'C) ESTA LEY ESTABLECE EL SISTEMA NACIONAL DE CONTRATACIÓN PÚBLICA Y DETERMINA LOS PRINCIPIOS Y NORMAS PARA REGULAR LOS PROCEDIMIENTOS DE CONTRATACIÓN PARA LA ADQUISICIÓN O ARRENDAMIENTO DE BIENES, EJECUCIÓN DE OBRAS Y PRESTACIÓN DE SERVICIOS, INCLUIDOS LOS DE CONSULTORÍA.', 'B) ESTA LEY ESTABLECE EL SISTEMA NACIONAL DE CONTRATACIÓN PÚBLICA Y DETERMINA LOS PRINCIPIOS Y NORMAS PARA REGULAR LOS PROCEDIMIENTOS DE CONTRATACIÓN PARA LA ADQUISICIÓN O ARRENDAMIENTO.']
+   - P5: SOLO 3 OPCIONES -> ['A) COMPRENDE, ADEMÁS, LA SUPERVISIÓN, FISCALIZACIÓN, AUDITORIA Y EVALUACIÓN DE PROYECTOS EX ANTE Y EX POST, EL DESARROLLO DE SOFTWARE O PROGRAMAS INFORMÁTICOS, ASÍ COMO LOS SERVICIOS DE ASESORÍA Y ASISTENCIA TÉCNICA.', 'C) PROCEDIMIENTO CONCERNIENTE A LA ADQUISICIÓN O ARRENDAMIENTO DE BIENES, EJECUCIÓN DE OBRAS PÚBLICAS O PRESTACIÓN DE SERVICIOS INCLUIDOS LOS DE CONSULTORÍA.', 'B) ESTUDIO REALIZADO POR LA ENTIDAD CONTRATANTE EN LA FASE PRE CONTRACTUAL QUE TIENE POR FINALIDAD PROPICIAR LA PARTICIPACIÓN LOCAL DE ARTESANOS, DE LA MICRO Y PEQUEÑAS EMPRESAS EN LOS PROCEDIMIENTOS REGIDOS POR ESTA LEY, ACORDE CON LA NORMATIVA Y METODOLOGÍA DEFINIDA POR EL INSTITUTO NACIONAL DE CONTRATACIÓN PÚBLICA EN COORDINACIÓN CON LOS MINISTERIOS QUE EJERZAN COMPETENCIA EN EL ÁREA SOCIAL.']
+   - P39: SOLO 3 OPCIONES -> ['B) PERSONA NATURAL O JURÍDICA, NACIONAL O EXTRANJERA, FACULTADA PARA PROVEER SERVICIOS DE CONFORMIDAD CON ESTA LEY.', 'C) ES LA PERSONA NATURAL O JURÍDICA, NACIONAL O EXTRANJERA, O ASOCIACIÓN DE ÉSTAS, CONTRATADA POR LAS ENTIDADES CONTRATANTES PARA PROVEER BIENES, EJECUTAR OBRAS Y PRESTAR SERVICIOS, INCLUIDOS LOS DE CONSULTORÍA.', 'A) ES LA PERSONA NATURAL O JURÍDICA, NACIONAL O EXTRANJERA, O ASOCIACIÓN DE ÉSTAS, CONTRATADA POR LAS ENTIDADES CONTRATANTES PARA NO PROVEER BIENES, EJECUTAR OBRAS Y PRESTAR SERVICIOS, INCLUIDOS LOS DE CONSULTORÍA.']
+   - P39 Op1: Posible ruido PDF -> 'B) PERSONA NATURAL O JURÍDICA, NACIONAL O EXTRANJERA, FACULT'
+   - P45: SOLO 3 OPCIONES -> ['B) ESTUDIO PORMENORIZADO QUE REALIZA LA ENTIDAD CONTRATANTE EN LA FASE PRECONTRACTUAL, EN BASE A LA NORMATIVA Y METODOLOGÍA DEFINIDA POR EL INSTITUTO NACIONAL DE CONTRATACIÓN PÚBLICA.', 'A) ES LA MODALIDAD CON LA CUAL EL INSTITUTO NACIONAL DE CONTRATACIÓN PÚBLICA SELECCIONA LOS PROVEEDORES CUYOS BIENES Y SERVICIOS SERÁN OFERTADOS EN EL CATÁLOGO ELECTRÓNICO.', 'C) ESTUDIO PORMENORIZADO QUE REALIZA LA ENTIDAD CONTRATANTE EN LA FASE PRE CONTRACTUAL, EN BASE A LA NORMA Y METODOLOGÍA DE LOS PROVEEDORES CONTRATANTES.']
+
+■ INSPECTORÍA_CÓDIGO ORGÁNICO INTEGRAL PENAL (COIP) COFE (id: inspectoria-codigo-organico-integral-penal-coip-cofe | total: 40 preg.)
+   - P4 Op3: Posible ruido PDF -> 'C) COMETER LA INFRACCIÓN PREVALIÉNDOSE DE UNA SITUACIÓN DE S'
+
+■ INSPECTORÍA_DERECHO A LAS OPERACIONES MILITARES COFE (id: inspectoria-derecho-a-las-operaciones-militares-cofe | total: 37 preg.)
+   - P22 Op2: Posible ruido PDF -> 'B) POR CUALQUIER ABUSO QUE HUBIERAN COMETIDO EN EL EJERCICIO'
+
+■ INSPECTORÍA_DISCIPLINA MILITAR COFE (id: inspectoria-disciplina-militar-cofe | total: 26 preg.)
+   - P8 Op1: Posible ruido PDF -> 'C) LA FACULTAD DE SANCIONAR LAS FALTAS GRAVES RECAE SOBRE EL'
+
+■ INSPECTORÍA_LEYES DE TRÁNSITO COFE (id: inspectoria-leyes-de-transito-cofe | total: 60 preg.)
+   - P1: SOLO 3 OPCIONES -> ['B. Detenerse antes de la línea de pare y ceder el paso solo al tráfico que se aproxime por su derecha', 'C. Reducir la velocidad y estar preparado para detenerse solamente si hay peligro de colisión con otro vehículo o peatón', 'A. Detenerse antes de la línea de pare y ceder el paso a todo tránsito']
+   - P2: SOLO 3 OPCIONES -> ['B. Más adelante zona de derrumbe', 'C. Más adelante vía con gravilla', 'A. Más adelante calzada resbaladiza']
+   - P3: SOLO 3 OPCIONES -> ['C. Suspensión de la licencia de conducir por 60 días y 30 días de privación de libertad', 'B. Multa equivalente a 2 salarios básicos unificados del trabajador en general, pérdida de 10 puntos en su licencia de conducir y 15 días de privación de libertad', 'A. Multa equivalente a 1 salario básico unificado del trabajador en general, pérdida de 5 puntos en su licencia de conducir, 5 días de privación de libertad y como medida preventiva se aprehenderá el vehículo por 24 horas']
+   - P4: SOLO 3 OPCIONES -> ['A. Más adelante calzada resbaladiza', 'C. Más adelante vía con granillo', 'B. Más adelante zona de derrumbe']
+   - P5: SOLO 3 OPCIONES -> ['B. Sí, pero solo por emergencia', 'C. Sí, pero no por más de 2 minutos', 'A. No']
+   - P6: SOLO 3 OPCIONES -> ['C. Estacionamiento no tarifado', 'A. Estacionamiento tarifado durante los días y horarios señalados', 'B. Estacionamiento tarifado a excepción de los días y horarios definidos']
+   - P7: SOLO 3 OPCIONES -> ['A. 3', 'C. 9', 'B. 5']
+   - P8: SOLO 3 OPCIONES -> ['C. Más adelante curva abierta a la izquierda', 'A. Más adelante curva pronunciada a la izquierda', 'B. Más adelante curva y contra curva cerradas a la izquierda']
+   - P9: SOLO 3 OPCIONES -> ['A. No estacionar', 'C. Prohibición de estacionar a la derecha', 'B. Permitido estacionar a partir del lugar donde se encuentre instalada la señal']
+   - P10: SOLO 3 OPCIONES -> ['C. Peso permitido', 'B. Velocidad mínima', 'A. Velocidad máxima']
+   - P11: SOLO 3 OPCIONES -> ['B. Reducción de 6 puntos en su licencia de conducir', 'A. Pena privativa de libertad de 5 días', 'C. Multa equivalente al 5% de 1 salario básico del trabajador en general y reducción de 1,5 puntos en su licencia de conducir']
+   - P12: SOLO 3 OPCIONES -> ['B. 5', 'A. 3', 'C. 2']
+   - P13: SOLO 3 OPCIONES -> ['B. Después que pase el vehículo B', 'A. Apenas llegue a la intersección', 'C. Antes que el vehículo B pase']
+   - P14: SOLO 3 OPCIONES -> ['A. 1', 'B. 2', 'C. Ninguna de las anteriores']
+   - P15: SOLO 3 OPCIONES -> ['C. Ninguna de las anteriores', 'A. Límite mínimo de velocidad', 'B. Límite máximo de velocidad']
+   - P16: SOLO 3 OPCIONES -> ['C. Multa equivalente al 25% de 1 salario básico unificado del trabajador en general', 'B. Multa equivalente al 50% de 1 salario básico unificado del trabajador en general', 'A. Multa equivalente al 5% de 1 salario básico unificado del trabajador en general']
+   - P17: SOLO 3 OPCIONES -> ['C. Permitido estacionarse bicicletas', 'A. Bicicletas deben mantenerse en el carril derecho', 'B. Bicicletas deben girar a la derecha']
+   - P18: SOLO 3 OPCIONES -> ['B. Reducción de 5 puntos de su licencia de conducir y 15 días de privación de libertad', 'C. Reducción de 15 puntos de su licencia de conducir y aprehensión del vehículo por 24 horas', 'A. Reducción de 15 puntos de su licencia de conducir, 30 días de privación de libertad y aprehensión del vehículo por 24 horas']
+   - P19: SOLO 3 OPCIONES -> ['B. Límite mínimo de velocidad', 'C. Ancho de la vía', 'A. Límite máximo de velocidad']
+   - P20: SOLO 3 OPCIONES -> ['A. Ceder el paso solo a los peatones', 'B. Ceder el paso a los conductores y/o peatones', 'C. Ceder el paso solo a los conductores']
+   - P21: SOLO 3 OPCIONES -> ['B. 50 Km/h', 'A. 90 Km/h', 'C. 60 Km/h']
+   - P22: SOLO 3 OPCIONES -> ['B. Multa equivalente a 2 salarios básicos unificados del trabajador en general, pérdida de 10 puntos en su licencia de conducir, 15 días de privación de libertad y como medida preventiva se aprehenderá el vehículo por 24 horas', 'C. Suspensión de la licencia de conducir por 60 días y 30 días de privación de libertad', 'A. Multa equivalente a 1 salario básico unificado del trabajador en general, pérdida de 5 puntos en su licencia de conducir y 5 días de privación de libertad']
+   - P23: SOLO 3 OPCIONES -> ['B. Ley Orgánica de Transporte Terrestre, Tránsito y Seguridad Vial', 'C. Ordenanzas municipales', 'A. Código Orgánico Integral Penal']
+   - P24: SOLO 3 OPCIONES -> ['A. Que debe aumentar la velocidad', 'C. Ninguna de las anteriores', 'B. Que debe reducir la velocidad']
+   - P25: SOLO 3 OPCIONES -> ['C. Tener cuidado con el tráfico que vira', 'A. No girar en "U"', 'B. No virar a la izquierda']
+   - P26: SOLO 3 OPCIONES -> ['C. Viraje prohibido a la derecha', 'B. Viraje prohibido a la izquierda', 'A. Viraje permitido a la izquierda']
+   - P27: SOLO 3 OPCIONES -> ['A. Sí, todo el tiempo', 'B. Sí, si hay seguridad', 'C. No']
+   - P28: SOLO 3 OPCIONES -> ['A. Más adelante calzada irregular', 'C. Más adelante hondonada', 'B. Más adelante reductor de velocidad']
+   - P29: SOLO 3 OPCIONES -> ['B. Multa equivalente al 5% de 1 salario básico unificado del trabajador y reducción de 1,5 puntos en su licencia de conducir', 'A. Reducción de 4 puntos en su licencia de conducir.', 'C. Multa equivalente al 5% de 1 salario básico unificado del trabajador y reducción de 1,5 puntos en su licencia de conducir']
+   - P30: SOLO 3 OPCIONES -> ['A. Más adelante pendiente peligrosa', 'C. Más adelante puente angosto', 'B. Más adelante estrechamiento en la vía']
+   - P31: SOLO 3 OPCIONES -> ['B. Vehículo B', 'C. Vehículo que primero llegue a la intersección', 'A. Vehículo A']
+   - P32: SOLO 3 OPCIONES -> ['B. La velocidad mínima en una zona escolar', 'A. La distancia de la zona escolar en kilómetros', 'C. La velocidad máxima en una zona escolar']
+   - P33: SOLO 3 OPCIONES -> ['B. Solo si es seguro', 'C. No puede hacerlo', 'A. Si puede hacerlo']
+   - P34: SOLO 3 OPCIONES -> ['A. Multa equivalente a 1 salario básico unificado del trabajador en general y 10 días de privación de la libertad', 'C. Privación de libertad de 3 días y multa de 1 salario básico unificado del trabajador en general; el vehículo será detenido y solo será devuelto cuando cancele la multa, el propietario del mismo será solidariamente responsable del pago de esta multa', 'B. Pena privativa de libertad de 3 días']
+   - P35: SOLO 3 OPCIONES -> ['C. 100 Km/h', 'A. 90 Km/h', 'B. 70 Km/h']
+   - P36: SOLO 3 OPCIONES -> ['A. Más adelante redondel', 'C. Más adelante cruce de tren', 'B. Más adelante intersección en “T”']
+   - P37: SOLO 3 OPCIONES -> ['B. Más adelante zona de derrumbe', 'A. Más adelante calzada resbaladiza', 'C. Más adelante vía con granillo']
+   - P38: SOLO 3 OPCIONES -> ['B. Más adelante estrechamiento en la vía', 'C. Más adelante puente angosto', 'A. Más adelante pendiente peligrosa']
+   - P39: SOLO 3 OPCIONES -> ['B. 60 Km/h', 'A. 70 Km/h', 'C. 50 Km/h']
+   - P40: SOLO 3 OPCIONES -> ['B. Estacionamiento reservado para personas con discapacidad', 'A. Estacionamiento prohibido para personas con discapacidad', 'C. Estacionamiento reservado para vehículos grandes']
+   - P41: SOLO 3 OPCIONES -> ['B. Aproximación a redondel', 'C. Más adelante zona de derrumbes', 'A. Más adelante vire en U']
+   - P42: SOLO 3 OPCIONES -> ['C. Ninguna de las anteriores', 'B. La proximidad a una zona donde se encuentran centros educativos', 'A. La velocidad máxima en una zona donde se encuentran centros educativos']
+   - P43: SOLO 3 OPCIONES -> ['B. Pena privativa de libertad de 3 días, multa de 1 salario básico unificado del trabajador en general y reducción de 10 puntos en su licencia de conducir', 'A. Reducción de 10 puntos en su licencia de conducir', 'C. Multa equivalente a 1 salario básico unificado del trabajador en general']
+   - P44: SOLO 3 OPCIONES -> ['C. Siempre', 'B. Solo cuando viro a la izquierda', 'A. Solo cuando viro a la derecha']
+   - P45: SOLO 3 OPCIONES -> ['A. Multa equivalente al 40% de 1 salario básico unificado del trabajador en general', 'C. Multa equivalente al 10% de 1 salario básico unificado ($40) del trabajador en general y reducción de 3 puntos en su licencia de conducir', 'B. Reducción de 8 puntos en su licencia de conducir']
+   - P46: SOLO 3 OPCIONES -> ['A. Acelerar para pasar más rápido', 'B. Pitar para alertar al peatón que no se baje de la vereda', 'C. Reducir la velocidad']
+   - P47: SOLO 3 OPCIONES -> ['A. Viraje permitido a la izquierda', 'C. Viraje prohibido a la derecha', 'B. Ceder el paso al tráfico que viene por la izquierda']
+   - P48: SOLO 3 OPCIONES -> ['B. Sí, a cualquier hora', 'A. No, porque el vehículo está al lado derecho de la calzada', 'C. Sí, por las noches']
+   - P49: SOLO 3 OPCIONES -> ['B. Pérdida de 30 puntos en su licencia de conducir, pena privativa de libertad de 90 días y como medida preventiva se aprehenderá el vehículo por 24 horas', 'A. Pena privativa de libertad de 90 días y como medida preventiva se aprehenderá el vehículo por 24 horas', 'C. Pérdida de 30 puntos en su licencia de conducir y pena privativa de libertad de 90 días']
+   - P50: SOLO 3 OPCIONES -> ['B. Zona poblada', 'A. Cruce de ferrocarril', 'C. Ninguna de las anteriores']
+   - P51: SOLO 3 OPCIONES -> ['B. Más adelante angostamiento en la vía', 'A. Más adelante pendiente peligrosa', 'C. Más adelante puente angosto']
+   - P52: SOLO 3 OPCIONES -> ['C. Ninguna de las anteriores', 'A. Ingreso permitido', 'B. No entre']
+   - P53: SOLO 3 OPCIONES -> ['B. Pena privativa de libertad de 5 a 15 días, disminución de 5 puntos en la licencia de conducir y retención del vehículo hasta superar la causa de la infracción.', 'C. Disminución de 7 puntos en la licencia de conducir, además se retendrá el vehículo hasta superar la causa de la infracción', 'A. Disminución de 6 puntos en la licencia de conducir']
+   - P54: SOLO 3 OPCIONES -> ['A. Multa equivalente a 1 salario básico unificado del trabajador en general, pérdida de 5 puntos en su licencia de conducir y 5 días de privación de libertad', 'C. Multa equivalente a 3 salarios básicos unificados del trabajador en general, suspensión de la licencia de conducir por 60 días, 30 días de privación de libertad y como medida preventiva se aprehenderá el vehículo por 24 horas', 'B. Multa equivalente a 2 salarios básicos unificados del trabajador en general, pérdida de 10 puntos en su licencia de conducir y 15 días de privación de libertad']
+   - P55: SOLO 3 OPCIONES -> ['A. Prohibido para ciclistas', 'B. Prohibido para ciclistas', 'C. Ciclovía']
+   - P56: SOLO 3 OPCIONES -> ['B. Buses deben mantenerse en el carril derecho', 'A. Vehículos livianos deben girar a la derecha', 'C. Permitido estacionarse vehículos livianos']
+   - P57: SOLO 3 OPCIONES -> ['C. Más adelante parterre comienza', 'B. Más adelante angostamiento de vía', 'A. Más adelante parterre termina']
+   - P58: SOLO 3 OPCIONES -> ['A. Sí', 'B. No, usted tiene preferencia de vía', 'C. Sí, pero solamente al vehículo de la derecha']
+   - P59: SOLO 3 OPCIONES -> ['C. No', 'A. Sí, cuando la vía más adelante esta libre', 'B. No, porque no se debe adelantar a un motociclista']
+   - P60: SOLO 3 OPCIONES -> ['C. Más adelante vía sinuosa a la izquierda', 'B. Más adelante curva pronunciada a la izquierda', 'A. Más adelante curva y contra curva cerradas a la izquierda']
+
+■ LEYES DE TRANSITO TEST PARA MOTOCICLISTAS COFE (id: leyes-de-transito-test-para-motociclistas-cofe | total: 75 preg.)
+   - P1: SOLO 3 OPCIONES -> ['La rueda motriz, siempre', 'La rueda motriz o directriz, dependiendo del fabricante', 'La rueda directriz, siempre']
+   - P2: SOLO 3 OPCIONES -> ['Ciclovía', 'Estacionamiento exclusivo para ciclistas', 'Prohibido para ciclistas']
+   - P3: SOLO 3 OPCIONES -> ['50 Km/h', '70 Km/h', '60 Km/h']
+   - P4: SOLO 3 OPCIONES -> ['Gramos / litro de sangre', 'Miligramos / litro de sangre', 'Grados / litro de sangre']
+   - P5: SOLO 3 OPCIONES -> ['Conducir con cuidado y estar atentos por vehículos que pueden salir por el empalme lateral izquierdo', 'Tener cuidado, adelante cruce de camiones', 'Descansar, más adelante área de descanso']
+   - P6: SOLO 3 OPCIONES -> ['Virar a la izquierda', 'Estacionarse', 'Virar a la derecha']
+   - P7: SOLO 3 OPCIONES -> ['Multa equivalente al 15% de 1 salario básico unificado del trabajador en general y reducción de 4,5 puntos en su licencia de conducir', 'Multa 30% de 1 salario básico unificado del trabajador en general y reducción de 6 puntos en su licencia de conducir', 'Multa equivalente al 10% de 1 salario básico unificado del trabajador en general y reducción de 3 puntos en su licencia de conducir']
+   - P8: SOLO 3 OPCIONES -> ['Obligación de obedecerlas solo si hay peligro de siniestro', 'Obligación de obedecerlas, caso contrario es una contravención', 'Son informativas y solo debe obedecerlas si es necesario']
+   - P9: SOLO 3 OPCIONES -> ['Una vía izquierda', 'Doble vía', 'Una vía derecha']
+   - P10: SOLO 3 OPCIONES -> ['Motocicletas deben girar a la derecha', 'Permitido estacionarse motocicletas', 'Motocicletas deben mantenerse en el carril derecho']
+   - P11: SOLO 3 OPCIONES -> ['Inclinarse cuando el conductor se inclina', 'Sujetarse al asiento de la motocicleta', 'Sentarse lo más atrás posible']
+   - P12: SOLO 3 OPCIONES -> ['3', '5', '9']
+   - P13: SOLO 3 OPCIONES -> ['Más adelante calzada resbaladiza', 'Más adelante zona de derrumbe', 'Más adelante vía con gravilla']
+   - P14: SOLO 3 OPCIONES -> ['Pena privativa de libertad de 5 a 15 días, disminución de 5 puntos en la licencia de conducir y retención del vehículo hasta superar la causa de la infracción.', 'Disminución de 7 puntos en la licencia de conducir, además se retendrá el vehículo hasta superar la causa de la infracción', 'Disminución de 6 puntos en la licencia de conducir']
+   - P15: SOLO 3 OPCIONES -> ['Para restringir y regular el ancho máximo de los vehículos por eje en toneladas', 'Para regular el ingreso de vehículos de tracción humana', 'Para restringir y regular el peso máximo de los vehículos por eje en toneladas']
+   - P16: SOLO 3 OPCIONES -> ['A', 'Ninguna de las anteriores', 'B']
+   - P17: SOLO 3 OPCIONES -> ['En la parte central de su carril', 'En el lado izquierdo del carril', 'En el lado derecho del carril']
+   - P18: SOLO 3 OPCIONES -> ['Pena privativa de libertad de 3 días, multa de 1 salario básico unificado del trabajador en general y reducción de 10 puntos en su licencia de conducir', 'Reducción de 10 puntos en su licencia de conducir', 'Multa equivalente a 1 salario básico unificado del trabajador en general']
+   - P19: SOLO 3 OPCIONES -> ['Más adelante zona de derrumbes', 'Más adelante vire en U', 'Aproximación a redondel']
+   - P20: SOLO 3 OPCIONES -> ['- Usted se encuentra en el Kilómetro 30 - Estacionamiento - Cambio de carril', '- No exceder de 30 Km/h - No estacionar - Prohibido el cambio de carril', '- Velocidad mínima de Km/h - Estacionamiento próximo - Prohibido girar a la derecha']
+   - P21: SOLO 3 OPCIONES -> ['Que puedo virar a la derecha, pero no puedo ir recto', 'Que puedo virar a la derecha o continuar recto', 'Que únicamente puedo detenerme detrás de la línea de pare']
+   - P22: SOLO 3 OPCIONES -> ['Solo el pasajero', 'Solo el conductor', 'Conductor y pasajero']
+   - P23: SOLO 3 OPCIONES -> ['Siempre que se vaya a detener', 'Solamente en vías urbanas', 'Solamente en carreteras']
+   - P24: SOLO 3 OPCIONES -> ['Ninguna de las anteriores', 'Un mejor agarre y ayudan a proteger las manos en caso de un choque', 'Evitar el frío']
+   - P25: SOLO 3 OPCIONES -> ['Vehículos de propiedad pública', 'Vehículos de propiedad privada', 'Todos los vehículos a motor sin restricción de ninguna naturaleza']
+   - P26: SOLO 3 OPCIONES -> ['La rueda delantera', 'Las dos ruedas', 'La rueda trasera']
+   - P27: SOLO 3 OPCIONES -> ['Parte del carril de su costado y detrás de usted', 'El carril detrás de usted', 'Todo lo que esté atrás y al lado suyo']
+   - P28: SOLO 3 OPCIONES -> ['Menor será la adherencia y la fuerza de frenado', 'Mayor es la fuerza del frenado', 'Mayor es la adherencia del neumático']
+   - P29: SOLO 3 OPCIONES -> ['Arrojar basura por la ventana', 'Estacionarse', 'Virar a la izquierda']
+   - P30: SOLO 3 OPCIONES -> ['Más adelante ceda el paso en redondel', 'Más adelante pare, alto, detención', 'Aproximación a semáforo']
+   - P31: SOLO 3 OPCIONES -> ['Más adelante redondel', 'Más adelante cruce de tren', 'Más adelante intersección en “T”']
+   - P32: SOLO 3 OPCIONES -> ['5', '2', '3']
+   - P33: SOLO 3 OPCIONES -> ['Siempre', 'En clima frío', 'En la noche']
+   - P34: SOLO 3 OPCIONES -> ['Sujetarse a cualquier otro vehículo que transite por la vía pública', 'Transitar junto a vehículos que puedan poner en peligro la conducción', 'Todas las anteriores']
+   - P35: SOLO 3 OPCIONES -> ['Sí, siempre que utilicen casco', 'No', 'Si']
+   - P36: SOLO 3 OPCIONES -> ['100 Km/h', '90 Km/h', '70 Km/h']
+   - P37: SOLO 3 OPCIONES -> ['Retirar el casco para mejorar la visibilidad', 'Observar las líneas de demarcación del pavimento, ya que serán una buena referencia', 'Acelerar y disminuir la distancia al vehículo de adelante para contar con una guía']
+   - P38: SOLO 3 OPCIONES -> ['Una vía izquierda', 'Doble vía', 'Una vía derecha']
+   - P39: SOLO 3 OPCIONES -> ['Frenar bruscamente para disminuir el impacto', 'Aferrarse firmemente a la motocicleta, si la suelta puede sufrir más heridas o fracturas', 'Soltar la motocicleta, estar enredado con ella en la caída puede traer como consecuencia quemaduras con partes calientes de la motocicleta o golpes contra ésta']
+   - P40: SOLO 3 OPCIONES -> ['La velocidad máxima en una zona escolar', 'La velocidad mínima en una zona escolar', 'La distancia de la zona escolar en kilómetros']
+   - P41: SOLO 3 OPCIONES -> ['Ninguna de las anteriores', 'Encender las luces altas de la motocicleta para advertir su presencia', 'Llevar ropa de colores claros y llamativos que cuenten idealmente con elementos reflectantes']
+   - P42: SOLO 3 OPCIONES -> ['Detrás del conductor los adultos y los niños entre el conductor y el manubrio', 'Detrás del conductor y en ningún momento entre el conductor y el manubrio', 'Detrás del conductor o entre el conductor y el manubrio']
+   - P43: SOLO 3 OPCIONES -> ['Estacionar a la derecha hasta la próxima intersección', 'Prohibición de estacionar a la izquierda', 'Prohibición de estacionar paralelamente hasta la próxima intersección']
+   - P44: SOLO 3 OPCIONES -> ['Virar a la izquierda después de haber esperado por un minuto', 'No virar a la izquierda mientras esté encendida la flecha roja', 'Virar a la izquierda si es seguro hacerlo']
+   - P45: SOLO 3 OPCIONES -> ['Girar solo la cabeza y la vista para ver hacia donde se dirige', 'Mantener los brazos rectos', 'Ninguna de las anteriores']
+   - P46: SOLO 3 OPCIONES -> ['Multa equivalente a 2 salarios básicos unificados del trabajador en general, pérdida de 10 puntos en su licencia de conducir', 'Multa equivalente al 10% de 1 salario básico unificado del trabajador en general y reducción de 3 puntos en su licencia de conducir', 'Multa equivalente al 30% de 1 salario básico unificado del trabajador en general y reducción de 6 puntos en su licencia de conducir']
+   - P47: SOLO 3 OPCIONES -> ['En cualquier choque, sin importar a qué velocidad', 'No reduce las posibilidades de lesiones mortales en la cabeza', 'Ninguna de las anteriores']
+   - P48: SOLO 3 OPCIONES -> ['Dos, uno para la rueda delantera y uno para la trasera', 'Dos, uno para las ruedas delantera y trasera, y uno de emergencia', 'Uno, para la rueda delantera']
+   - P49: SOLO 3 OPCIONES -> ['Autopistas', 'Rurales', 'Urbanas']
+   - P50: SOLO 3 OPCIONES -> ['Un movimiento inesperado le haga perder el control de la motocicleta', 'Demuestre su habilidad', 'Llegue más rápido a su destino']
+   - P51: SOLO 3 OPCIONES -> ['Lesiones en la cabeza', 'Lesiones en el abdomen', 'Lesiones en las piernas']
+   - P52: SOLO 3 OPCIONES -> ['Multa equivalente al 10% de 1 salario básico unificado del trabajador en general y reducción de 3 puntos en su licencia de conducir', 'Multa equivalente al 30% de 1 salario básico unificado del trabajador en general y reducción de 6 puntos en su licencia de conducir', 'Multa equivalente a 2 salarios básicos unificados del trabajador en general, pérdida de 10 puntos en su licencia de conducir']
+   - P53: SOLO 3 OPCIONES -> ['De la misma marca aunque sean de distinto tipo', 'De las mismas características', 'Delanteras de un material y traseras de otro']
+   - P54: SOLO 3 OPCIONES -> ['70 Km/h', '60 Km/h', '50 Km/h']
+   - P55: SOLO 3 OPCIONES -> ['Solo si el causante del accidente fallece', 'Si', 'No']
+   - P56: SOLO 3 OPCIONES -> ['Es parte del panel de instrumentos', 'Cerca del mango derecho y se opera con el dedo meñique', 'Cerca del mango izquierdo y se opera con el dedo pulgar']
+   - P57: SOLO 3 OPCIONES -> ['Estacionarse', 'Virar a la izquierda', 'Llamar la atención de alguien']
+   - P58: SOLO 3 OPCIONES -> ['70 Km/h', '50 Km/h', '90 Km/h']
+   - P59: SOLO 3 OPCIONES -> ['Ceder el paso solo a los peatones', 'Ceder el paso solo a los conductores', 'Ceder el paso a los conductores y/o peatones']
+   - P60: SOLO 3 OPCIONES -> ['Luz roja', 'Luz verde', 'Luz amarilla']
+   - P61: SOLO 3 OPCIONES -> ['Sí, cuando se circula por carreteras', 'No, porque dificultan una correcta audición del entorno', 'Si']
+   - P62: SOLO 3 OPCIONES -> ['Camionetas', 'Buses', 'Motocicletas']
+   - P63: SOLO 3 OPCIONES -> ['Servicio Público Para Atención de Tránsito', 'Sistema Público para Pago de Accidentes de Tránsito', 'Servicio para Pago de Accidentes de Tránsito']
+   - P64: SOLO 3 OPCIONES -> ['Cerca del mango derecho y se opera con el dedo anular', 'Cerca del mango izquierdo y se opera con el dedo pulgar', 'Ninguna de las anteriores']
+   - P65: SOLO 3 OPCIONES -> ['Que el carril segregado exclusivo para ciclistas y peatones se termina e inicia en la siguiente intersección', 'Ninguna de las anteriores', 'Que el carril segregado exclusivo para ciclistas y peatones se termina']
+   - P66: SOLO 3 OPCIONES -> ['Detenerse en el camino para revisar la motocicleta', 'Salir de la calzada y revisar sus neumáticos antes de continuar', 'Ignorar lo sucedido y continuar']
+   - P67: SOLO 3 OPCIONES -> ['Tendrá más equilibrio', 'Tendrá menos posibilidades de derrapar', 'Le llevará más tiempo acelerar y disminuir la velocidad']
+   - P68: SOLO 3 OPCIONES -> ['Más adelante vía con granillo', 'Más adelante calzada resbaladiza', 'Más adelante zona de derrumbe']
+   - P69: SOLO 3 OPCIONES -> ['Acelerar para eliminar el tambaleo', 'Sujetar el manubrio con firmeza y desacelerar gradualmente', 'Bajar marchas']
+   - P70: SOLO 3 OPCIONES -> ['Solo en verano', 'No', 'Si']
+   - P71: SOLO 3 OPCIONES -> ['Prohibición de ingreso de vehículos de tracción humana', 'Prohibición de ingreso de bicicletas', 'Prohibición de ingreso de motocicletas']
+   - P72: SOLO 3 OPCIONES -> ['Cerca del mango derecho y se opera con el dedo pulgar', 'Cerca del mango izquierdo y se opera con el dedo pulgar', 'Cerca del mango derecho y se opera con el dedo índice']
+   - P73: SOLO 3 OPCIONES -> ['Ninguna de las anteriores', 'Evitar el frío', 'Un mejor agarre y ayudan a proteger las manos en caso de un choque']
+   - P74: SOLO 3 OPCIONES -> ['Motor de dos tiempos', 'Motor en V', 'Motor tipo Boxter']
+   - P75: SOLO 3 OPCIONES -> ['No', 'Sí, en cualquier caso', 'No, solo debe revisarlo']
+
+■ PROPEDÉUTICO UNIDADES 3-4 COFE (id: propedeutico-unidades-3-4-cofe | total: 79 preg.)
+   - P2: SOLO 3 OPCIONES -> ['Grave', 'Leve', 'Ninguna falta']
+   - P5: SOLO 3 OPCIONES -> ['católica', 'laica', 'cristiana']
+   - P6 Op4: Posible ruido PDF -> 'Promover el bienestar en salud mental enfocados en mejorar e'
+   - P8: SOLO 3 OPCIONES -> ['Cronograma estipulado en el artículo 15 de la Constitución', 'No se encuentra sujeto a ninguna disposición académica', 'Proceso de admisión que la universidad establezca para el efecto y la existencia de la disponibilidad de cupos']
+   - P9 Op3: Posible ruido PDF -> 'Reglamento de la Unidad de Bienestar Estudiantil de la Unive'
+   - P9 Op4: Posible ruido PDF -> 'Reglamento de la Estructura Organizacional por Procesos de l'
+   - P10: SOLO 3 OPCIONES -> ['Castigado sin derecho a reclamar', 'Llamada la atención', 'Dentro de un proceso disciplinario']
+   - P11: SOLO 3 OPCIONES -> ['Llamado de atención en forma telefónica', 'Llamado de atención verbal', 'Llamado de atención escrita']
+   - P13: SOLO 3 OPCIONES -> ['Hacer proselitismo religioso, político o inducir a los estudiantes a participar en actividades o prácticas contrarias a la ética, moral y las buenas costumbres', 'Acceder sin discriminación conforme sus méritos académicos', 'Cumplir con las actividades y tareas académicas programadas']
+   - P16: SOLO 3 OPCIONES -> ['Todas las anteriores', 'Acceder sin discriminación conforme sus méritos académicos;', 'Acceder sin autorización, alterar, sustraer, ocultar y/o destruir los archivos del curso de nivelación; así como, registros de asistencia, evaluaciones, certificados de estudio y cualquier otro documento, sea por medios físicos o digitales;']
+   - P17: SOLO 3 OPCIONES -> ['Art. 64', 'Art. 54', 'Art. 84']
+   - P18: SOLO 3 OPCIONES -> ['Falta', 'Grave', 'Ninguna falta']
+   - P19: SOLO 3 OPCIONES -> ['No', 'Si', 'Con autorización de las autoridades']
+   - P20: SOLO 3 OPCIONES -> ['Ninguna falta', 'Leve', 'Grave']
+   - P22: SOLO 3 OPCIONES -> ['Grave', 'Leve', 'Ninguna falta']
+   - P23: SOLO 3 OPCIONES -> ['Si', 'No son consideradas como estudiantes regulares', 'No']
+   - P26: SOLO 3 OPCIONES -> ['Grave', 'Leve', 'No es ninguna falta']
+   - P27: SOLO 3 OPCIONES -> ['grave', 'leve', 'ninguna falta']
+   - P28: SOLO 3 OPCIONES -> ['La educación superior pública será gratuita hasta el tercer nivel', 'Asistir a los profesores del curso de nivelación, en cualquier novedad reportada por ellos', 'Acceder sin discriminación conforme a sus méritos académicos']
+   - P29: SOLO 3 OPCIONES -> ['Hacer proselitismo religioso, político o inducir a los estudiantes a participar en actividades o prácticas contrarias a la ética, moral y las buenas costumbres', 'Cumplir con las actividades y tareas académicas programadas', 'Contar y acceder en los medios y recursos adecuados para su formación de nivelación, garantizados por la Constitución']
+   - P30: SOLO 3 OPCIONES -> ['Constitución de la República del Ecuador', 'Reglamento de admisión y nivelación', 'Ley Orgánica reformatoria de la Ley Orgánica de educación superior']
+   - P31: SOLO 3 OPCIONES -> ['Recibir las observaciones con burla, grosería o desprecio', 'Comentar o divulgar falsos comentarios', 'Engañar y falsear la verdad en algún asunto que interese a la institución en razón de sus actividades académicas, pedagógicas, deportivas y culturales']
+   - P32: Tiene 5 opciones (revisar si sobra 1)
+   - P33: Tiene 5 opciones (revisar si sobra 1)
+   - P34: SOLO 3 OPCIONES -> ['Ser puntual en su asistencia a clases', 'Cuidar el medio ambiente', 'Acceder, movilizarse, permanecer, egresar y titularse sin discriminación conforme sus méritos académicos']
+   - P37: SOLO 3 OPCIONES -> ['Hacer mal uso de la información a cuál tiene acceso', 'Respetar la igualdad de género', 'Tratar a sus compañeros, profesores, tutores y demás personal de la institución con apego y respeto.']
+   - P38: Tiene 5 opciones (revisar si sobra 1)
+   - P42: SOLO 3 OPCIONES -> ['leve', 'ninguna falta', 'grave']
+   - P43: SOLO 3 OPCIONES -> ['Ninguna falta', 'Leve', 'Grave']
+   - P44 Op2: Posible ruido PDF -> 'El área de psicología brinda servicios asistenciales con la '
+   - P46: SOLO 3 OPCIONES -> ['Proceso disciplinario institucional', 'Proceso coactivo', 'Proceso judicial']
+   - P47 Op3: Posible ruido PDF -> 'Expulsión definitiva del programa de nivelación de carrera, '
+   - P48: SOLO 3 OPCIONES -> ['100 dólares', '0 dólares', '20 dólares']
+   - P50: SOLO 3 OPCIONES -> ['Ley Orgánica del servicio público', 'Código de trabajo', 'Reglamento de admisión y nivelación']
+   - P51: SOLO 3 OPCIONES -> ['Ninguna falta', 'Falta leve', 'Falta grave']
+   - P52: SOLO 3 OPCIONES -> ['Falsificar la firma de las autoridades y demás personal de la institución', 'Contestar, cometer o intentar realizar fraude en las actividades evaluativas', 'Llegar impuntual a clases']
+   - P53: SOLO 3 OPCIONES -> ['Objeto', 'Naturaleza', 'Ámbito']
+   - P54: Tiene 5 opciones (revisar si sobra 1)
+   - P55 Op3: Posible ruido PDF -> 'Promover el bienestar en salud mental enfocados en mejorar e'
+   - P56: SOLO 3 OPCIONES -> ['Leve', 'Ninguna falta', 'Grave']
+   - P59: SOLO 3 OPCIONES -> ['Respetar el espacio individual o el derecho a la privacidad', 'Usar herramientas electrónicas implementadas para las clases de acuerdo a los objetivos académicos', 'Cumplir con las actividades y tareas académicas programadas']
+   - P60: SOLO 3 OPCIONES -> ['Ley Orgánica del Servidor Público.', 'Ley Orgánica de Educación Superior.', 'Reglamento de Escalafón del Personal Académico de Educación Superior.']
+   - P61: SOLO 3 OPCIONES -> ['Código Orgánico Integral Penal', 'Reglamento de Régimen Académico', 'Código de Comercio']
+   - P62: SOLO 3 OPCIONES -> ['Causar desorden en el aula', 'Comentar o divulgar falsos comentarios', 'Engañar y falsear la verdad en algún asunto que interese a la institución en razón de sus actividades académicas, pedagógicas, deportivas y culturales']
+   - P63: SOLO 3 OPCIONES -> ['Grave', 'Leve', 'No es ninguna falta']
+   - P65 Op3: Posible ruido PDF -> 'No haber reprobado una o más asignaturas en el periodo acadé'
+   - P65 Op4: Posible ruido PDF -> 'Ser estudiante del curso de Nivelación de UNEMI.'
+   - P66: SOLO 3 OPCIONES -> ['Leve', 'Ninguna falta', 'Grave']
+   - P67: SOLO 3 OPCIONES -> ['Grave', 'Ninguna falta', 'Leve']
+   - P68: SOLO 3 OPCIONES -> ['Sancionar a los estudiantes', 'Regular, orientar y establecer el proceso de admisión y nivelación de la carrera para los aspirantes que desean ingresar a la UNEMI', 'Naturaleza del reglamento de admisión y nivelación']
+   - P68 Op2: Posible ruido PDF -> 'Regular, orientar y establecer el proceso de admisión y nive'
+   - P70: Tiene 5 opciones (revisar si sobra 1)
+   - P71: SOLO 3 OPCIONES -> ['Órgano Colegiado Académico Superior (OCAS)', 'Dirección de Admisión Nivelación', 'Tutor']
+   - P72: SOLO 3 OPCIONES -> ['Admisión y Nivelación', 'Rectorado', 'Fiscalía']
+   - P73: SOLO 3 OPCIONES -> ['Organizar y realizar eventos', 'Hacer mal uso de la información a cuál tiene acceso', 'Tratar a sus compañeros, profesores, tutores y demás personal de la institución con cortesía y respeto.']
+   - P74: SOLO 3 OPCIONES -> ['Académica y profesional', 'Los estudiantes puedan estudiar lo que postulan', 'Regular que los estudiantes obtengan cupo']
+   - P76 Op4: Posible ruido PDF -> 'Ser estudiante del curso de Nivelación de UNEMI'
+   - P77: SOLO 3 OPCIONES -> ['Admisión y Nivelación', 'Fiscalía', 'Abogado']
+
+■ CÁLCULO DIFERENCIAL COFE (id: calculo-diferencial-cofe | total: 6 preg.)
+   - P1: DOS PREGUNTAS PEGADAS en enunciado -> 'Desarrolle: RESPUESTAS: 3 Dadas las funciones f / R -> R / f * (x) = x ^ 2 ...'
+   - P3: DOS PREGUNTAS PEGADAS en enunciado -> 'Considera las funciones h(x) = log(x) * yk(x) = e ^ x + 1 Determina (k o h)...'
+
+■ FUNDAMENTOS DE TECNOLOGÍAS DE INFORMACIÓN COFE (id: fundamentos-de-tecnologias-de-informacion-cofe | total: 10 preg.)
+   - P8: SOLO 2 OPCIONES -> ['Caché', 'Memoria ROM']
+   - P9: Tiene 5 opciones (revisar si sobra 1)
+
+■ FUNDAMENTOS MATEMÁTICOS COFE (id: fundamentos-matematicos-cofe | total: 14 preg.)
+   - P12: SOLO 3 OPCIONES -> ['d.', 'a.', 'c.']
+
+■ ELECTRICIDAD Y MAGNETISMO COFE (id: electricidad-y-magnetismo-cofe | total: 83 preg.)
+   - P6: SOLO 3 OPCIONES -> ['El diodo se encuentra en la región de polarización inversa, debido a que ID <0 no conduce.', 'El diodo alcanza el voltaje de ruptura por lo que provocaría', 'El diodo se comporta como conductor debido a que ID>0']
+   - P9: DOS PREGUNTAS PEGADAS en enunciado -> 'Dos capacitores conectado en paralelo como se muestra en la figura se encue...'
+   - P17: DOS PREGUNTAS PEGADAS en enunciado -> 'Dos capacitores conectado en paralelo como se muestra en la figura se encue...'
+   - P19: DOS PREGUNTAS PEGADAS en enunciado -> 'Según el circuito mostrado en la figura determine el valor de i5 sabiendo q...'
+   - P19: SOLO 3 OPCIONES -> ['1080A', '41,20A', '36,80A']
+   - P26: DOS PREGUNTAS PEGADAS en enunciado -> 'La combinación en serie de dos capacitores como se muestra en la figura que...'
+   - P27: DOS PREGUNTAS PEGADAS en enunciado -> 'En el siguiente circuito. Determine el valor de I1....'
+   - P28: DOS PREGUNTAS PEGADAS en enunciado -> 'Determine el valor de I2 en el siguiente circuito...'
+   - P34: DOS PREGUNTAS PEGADAS en enunciado -> 'Según el circuito mostrado en la figura determine el valor de i6 sabiendo q...'
+   - P37: DOS PREGUNTAS PEGADAS en enunciado -> 'Dos capacitores conectado en paralelo como se muestra en la figura se encue...'
+   - P40: DOS PREGUNTAS PEGADAS en enunciado -> 'Dos capacitores conectado en paralelo como se muestra en la figura se encue...'
+   - P43: DOS PREGUNTAS PEGADAS en enunciado -> 'Dos capacitores conectado en paralelo como se muestra en la figura se encue...'
+   - P47: DOS PREGUNTAS PEGADAS en enunciado -> 'Dos capacitores conectado en paralelo como se muestra en la figura se encue...'
+   - P48: SOLO 3 OPCIONES -> ['10 = 2I1 - 5I2 + 5I3 -4 = -2I1 + 6I2 – 3I3 5= I3 – I1', '10 = 2I1 + 5I2 +- 5I3 0 = -2I1 + 6I2 – 3I3 5= I3 – I1', '10 = 2I1 - 5I2 + 5I3 -4 = 6I1 - 2I2 – 3I3 5= I3 – I1']
+   - P58: DOS PREGUNTAS PEGADAS en enunciado -> 'Según el circuito mostrado en la figura determine el valor de i6 sabiendo q...'
+   - P62: DOS PREGUNTAS PEGADAS en enunciado -> 'La combinación en serie de dos capacitores como se muestra en la figura que...'
+   - P65: DOS PREGUNTAS PEGADAS en enunciado -> 'Dos capacitores conectado en paralelo como se muestra en la figura se encue...'
+   - P70: DOS PREGUNTAS PEGADAS en enunciado -> 'Dos capacitores conectado en paralelo como se muestra en la figura se encue...'
+   - P71: PREGUNTAS ABSORBIDAS EN OPCIONES (8 opciones, tipo='unica')
+   - P80: DOS PREGUNTAS PEGADAS en enunciado -> 'Determine el valor de I2 en el siguiente circuito....'
+   - P83: DOS PREGUNTAS PEGADAS en enunciado -> 'Según el circuito mostrado en la figura determine el valor de i5 sabiendo q...'
+
+■ PROBABILIDAD Y ESTADÍSTICA COFE (id: probabilidad-y-estadistica-cofe | total: 31 preg.)
+   - P2: DOS PREGUNTAS PEGADAS en enunciado -> 'Una población normal posee una media de 75 y una desviación estándar de 5. ...'
+   - P11: DOS PREGUNTAS PEGADAS en enunciado -> 'Un sociólogo ha pronosticado que, en una determinada ciudad, el nivel de ab...'
+   - P26: DOS PREGUNTAS PEGADAS en enunciado -> 'Una fábrica tiene una norma de control de calidad consistente en elegir al ...'
+
+■ PROGRAMACIÓN ORIENTADA A OBJETOS COFE (id: programacion-orientada-a-objetos-cofe | total: 30 preg.)
+   - P2: DOS PREGUNTAS PEGADAS en enunciado -> 'Dado el siguiente código, seleccione la respuesta correcta: Seleccione una:...'
+   - P3: Tiene 5 opciones (revisar si sobra 1)
+   - P6: DOS PREGUNTAS PEGADAS en enunciado -> 'Dado el siguiente código, seleccione la respuesta correcta: Seleccione una:...'
+   - P9: DOS PREGUNTAS PEGADAS en enunciado -> 'Dado el siguiente código, seleccione la respuesta correcta: Seleccione una:...'
+   - P10: DOS PREGUNTAS PEGADAS en enunciado -> 'Dado el siguiente código, seleccione la respuesta correcta: Seleccione una:...'
+   - P12: DOS PREGUNTAS PEGADAS en enunciado -> 'Dado el siguiente código, seleccione la respuesta correcta: Seleccione una:...'
+   - P14: Tiene 5 opciones (revisar si sobra 1)
+   - P17: DOS PREGUNTAS PEGADAS en enunciado -> 'Dado el siguiente código, seleccione la respuesta correcta: Seleccione una:...'
+   - P18: DOS PREGUNTAS PEGADAS en enunciado -> 'Dado el siguiente código, seleccione la respuesta correcta: Seleccione una:...'
+   - P20: DOS PREGUNTAS PEGADAS en enunciado -> 'Dado el siguiente código, seleccione la respuesta correcta: Seleccione una:...'
+   - P20 Op2: Posible ruido PDF -> 'Se ejecuta con normalidad y muestra sólo la asignatura por p'
+   - P21: Tiene 5 opciones (revisar si sobra 1)
+   - P22: SOLO 3 OPCIONES -> ['Es una plantilla donde se crean varios objetos, esta contiene atributos y métodos', 'Son las características individuales que diferencian un objeto de otro y determinan su apariencia estado u otras cualidades', 'Acción que se puede generar a un objeto']
+   - P23: PREGUNTAS ABSORBIDAS EN OPCIONES (7 opciones, tipo='unica')
+   - P24: DOS PREGUNTAS PEGADAS en enunciado -> 'El código tiene error y no ejecuta Dado el siguiente código, seleccione la ...'
+   - P26: DOS PREGUNTAS PEGADAS en enunciado -> 'Dado el siguiente código, seleccione la respuesta correcta: Seleccione una:...'
+   - P27: Tiene 5 opciones (revisar si sobra 1)
+   - P28: DOS PREGUNTAS PEGADAS en enunciado -> 'Dado el siguiente código, seleccione la respuesta correcta: Seleccione una:...'
+
+■ APRECIACIÓN DEL ARTE Y CULTURA COFE (id: apreciacion-del-arte-y-cultura-cofe | total: 130 preg.)
+   - P96: SOLO 3 OPCIONES -> ['En un registro interno de la CPU.', 'En forma de carga acumulada en un capacitor parásito', 'En forma magnética']
+   - P106: SOLO 3 OPCIONES -> ['Discriminación - decreto – trabajo', 'Discriminación - derecho – ambiente', 'Ideologías - trabajo – desarrollo']
+
+■ ARQUITECTURA DEL COMPUTADOR COFE (id: arquitectura-del-computador-cofe | total: 116 preg.)
+   - P25: SOLO 3 OPCIONES -> ['Operaciones', 'Transmisión', 'Control de datos']
+   - P36: PREGUNTAS ABSORBIDAS EN OPCIONES (7 opciones, tipo='unica')
+   - P40: PREGUNTAS ABSORBIDAS EN OPCIONES (9 opciones, tipo='unica')
+   - P55: PREGUNTAS ABSORBIDAS EN OPCIONES (9 opciones, tipo='unica')
+   - P56: SOLO 3 OPCIONES -> ['Control de datos', 'Operaciones', 'Transmisión']
+   - P88: PREGUNTAS ABSORBIDAS EN OPCIONES (8 opciones, tipo='unica')
+
+■ ECUACIONES DIFERENCIALES COFE (id: ecuaciones-diferenciales-cofe | total: 116 preg.)
+   - P1: DOS PREGUNTAS PEGADAS en enunciado -> 'Un gran tanque de 500 galones está lleno de agua pura. Le entra salmuera qu...'
+   - P5: DOS PREGUNTAS PEGADAS en enunciado -> 'Un termómetro se cambia de una habitación donde la temperatura es de 70° F ...'
+   - P12: DOS PREGUNTAS PEGADAS en enunciado -> 'Un paracaidista cuya masa más la del paracaídas es de 74,4 kg se deja caer ...'
+   - P14: DOS PREGUNTAS PEGADAS en enunciado -> 'Un bloque de masa 21,6 kilogramo se suspende verticalmente de un resorte y ...'
+   - P16: DOS PREGUNTAS PEGADAS en enunciado -> 'Un gran tanque de 500 galones está lleno de agua pura. Le entra salmuera qu...'
+   - P18: DOS PREGUNTAS PEGADAS en enunciado -> 'Un paracaidista cuya masa más la del paracaídas es de 77 kg se deja caer de...'
+   - P20: ENUNCIADO VACÍO/INCOMPLETO ('Resuelva') y sin imagen
+   - P31: DOS PREGUNTAS PEGADAS en enunciado -> 'Un termómetro se cambia de una habitación donde la temperatura es de 70° F ...'
+   - P32: DOS PREGUNTAS PEGADAS en enunciado -> 'Un bloque de masa 14,3 kilogramo se suspende verticalmente de un resorte y ...'
+   - P34: DOS PREGUNTAS PEGADAS en enunciado -> 'Un bloque de masa 13,7 kilogramo se suspende verticalmente de un resorte y ...'
+   - P35: ENUNCIADO VACÍO/INCOMPLETO ('Determinar') y sin imagen
+   - P37: DOS PREGUNTAS PEGADAS en enunciado -> 'Un bloque de masa 28,3 kilogramo se suspende verticalmente de un resorte y ...'
+   - P39: DOS PREGUNTAS PEGADAS en enunciado -> 'La población de una colonia de bacterias crece de manera proporcional a la ...'
+   - P53: DOS PREGUNTAS PEGADAS en enunciado -> 'Un gran tanque de 500 galones está lleno de agua pura. Le entra salmuera qu...'
+   - P59: DOS PREGUNTAS PEGADAS en enunciado -> 'Un termómetro se cambia de una habitación donde la temperatura es de 70° F ...'
+   - P61: DOS PREGUNTAS PEGADAS en enunciado -> 'Determinar la constante K Un bloque de masa 14,5 kilogramo se suspende vert...'
+   - P65: ENUNCIADO VACÍO/INCOMPLETO ('Sea') y sin imagen
+   - P70: DOS PREGUNTAS PEGADAS en enunciado -> 'Un termómetro se cambia de una habitación donde la temperatura es de 70° F ...'
+   - P75: DOS PREGUNTAS PEGADAS en enunciado -> 'Un bloque de masa 30 kilogramo se suspende verticalmente de un resorte y es...'
+   - P76: DOS PREGUNTAS PEGADAS en enunciado -> 'La población de una colonia de bacterias crece de manera proporcional a la ...'
+   - P82: DOS PREGUNTAS PEGADAS en enunciado -> 'Un paracaidista cuya masa más la del paracaídas es de 85,9 kg se deja caer ...'
+   - P91: ENUNCIADO VACÍO/INCOMPLETO ('Sea') y sin imagen
+   - P97: DOS PREGUNTAS PEGADAS en enunciado -> 'Un termómetro se cambia de una habitación donde la temperatura es de 70° F ...'
+   - P104: DOS PREGUNTAS PEGADAS en enunciado -> 'Un termómetro se cambia de una habitación donde la temperatura es de 70° F ...'
+   - P107: DOS PREGUNTAS PEGADAS en enunciado -> 'Un gran tanque de 500 galones está lleno de agua pura. Le entra salmuera qu...'
+   - P108: DOS PREGUNTAS PEGADAS en enunciado -> 'La población de una colonia de bacterias crece de manera proporcional a la ...'
+   - P109: ENUNCIADO VACÍO/INCOMPLETO ('Determinar') y sin imagen
+
+■ ESTRUCTURA DE DATOS COFE (id: estructura-de-datos-cofe | total: 100 preg.)
+   - P8: Tiene 5 opciones (revisar si sobra 1)
+   - P17: Tiene 5 opciones (revisar si sobra 1)
+   - P18: Tiene 5 opciones (revisar si sobra 1)
+   - P36: Tiene 5 opciones (revisar si sobra 1)
+   - P39: Tiene 5 opciones (revisar si sobra 1)
+   - P40: Tiene 5 opciones (revisar si sobra 1)
+   - P43: Tiene 5 opciones (revisar si sobra 1)
+   - P46: Tiene 5 opciones (revisar si sobra 1)
+   - P53: Tiene 5 opciones (revisar si sobra 1)
+   - P59: Tiene 5 opciones (revisar si sobra 1)
+   - P62: Tiene 5 opciones (revisar si sobra 1)
+   - P65: Tiene 5 opciones (revisar si sobra 1)
+   - P66: Tiene 5 opciones (revisar si sobra 1)
+   - P67: Tiene 5 opciones (revisar si sobra 1)
+   - P75: Tiene 5 opciones (revisar si sobra 1)
+   - P76: Tiene 5 opciones (revisar si sobra 1)
+   - P78: Tiene 5 opciones (revisar si sobra 1)
+   - P81: Tiene 5 opciones (revisar si sobra 1)
+   - P84: Tiene 5 opciones (revisar si sobra 1)
+   - P96: Tiene 5 opciones (revisar si sobra 1)
+   - P97: Tiene 5 opciones (revisar si sobra 1)
+
+■ METODOS Y TÉCNICAS DE INVESTIGACIÓN COFE (id: metodos-y-tecnicas-de-investigacion-cofe | total: 271 preg.)
+   - P1: SOLO 2 OPCIONES -> ['La investigación expande el conocimiento y fomenta soluciones innovadoras a problemas.', 'No es muy importante']
+   - P2: SOLO 3 OPCIONES -> ['Problema de investigación', 'Planteamiento del problema', 'Los problemas prácticos']
+   - P20: SOLO 3 OPCIONES -> ['Los jóvenes de Santa Cruz se capacitan todos los fines de semana', 'Los jóvenes de Santa Cruz no se capacitan todos los días', 'Los jóvenes de Santa Cruz gustan de la música']
+   - P32: SOLO 3 OPCIONES -> ['Inversión', 'Presupuesto', 'Costo']
+   - P36: SOLO 3 OPCIONES -> ['El tipo de investigación', 'La profundidad de la investigación', 'La idea de la investigación']
+   - P38: SOLO 3 OPCIONES -> ['Descriptivo', 'Analítico', 'Correlacional']
+   - P42: SOLO 3 OPCIONES -> ['Correlacional', 'Explicativo', 'Exploratorio']
+   - P61: SOLO 3 OPCIONES -> ['Formulación del problema', 'Planteamiento del problema', 'Planteamiento de soluciones']
+   - P73: SOLO 2 OPCIONES -> ['Variable independiente', 'Variable dependiente']
+   - P76: SOLO 3 OPCIONES -> ['Discretas o continuas', 'Dependiente e independiente', 'Cualitativas y cuantitativas']
+   - P115: SOLO 3 OPCIONES -> ['Descriptivo', 'Correlacional', 'Explicatio']
+   - P118: SOLO 3 OPCIONES -> ['Abiertos y cerrados', 'Descriptivo y correlacional', 'Generales y específicos']
+   - P141: SOLO 3 OPCIONES -> ['Estadística', 'Nula', 'Alternativa']
+   - P172: SOLO 3 OPCIONES -> ['Descriptivo', 'Explicativo', 'Correlacional']
+   - P185: SOLO 3 OPCIONES -> ['Son las herramientas que se utilizan para para obtener información para una investigación', 'Es una conversación con un actor especializado o conocedor de temas específicos', 'Redacción de un informe para su publicación']
+   - P202: SOLO 3 OPCIONES -> ['Todo lo que no puede medirse, no varía pero se puede observar', 'Todo lo que puede medirse, varía y se puede observar', 'Todo lo que no varia y se puede medir']
+   - P247: SOLO 3 OPCIONES -> ['Ninguno de los anteriores', 'Cuestión discutible que hay que resolver o a la que se busca una explicación.', 'Es un asunto de posible solución']
+   - P250: SOLO 3 OPCIONES -> ['Es una conversación con un actor especializado o conocedor de temas específicos', 'Redacción de un informe para su publicación', 'Son las herramientas que se utilizan para para obtener información para una investigación']
+   - P259: SOLO 3 OPCIONES -> ['Estadísticas', 'Descriptivas', 'Alternativas']
+   - P260: SOLO 3 OPCIONES -> ['Para concer el espacio donde vamos a investigar', 'Para poner límites a la investigación.', 'Para enfocar recursos y obtener resultados más precisos y relevantes.']
+   - P263: PREGUNTAS ABSORBIDAS EN OPCIONES (7 opciones, tipo='unica')
+
+■ SISTEMAS DIGITALES COFE (id: sistemas-digitales-cofe | total: 108 preg.)
+   - P2: SOLO 2 OPCIONES -> ['b.', 'a.']
+   - P8: SOLO 3 OPCIONES -> ['Es un circuito secuencial síncrono, utiliza circuitos combinacionales como elementos de memoria y la señal de reloj controla la evolución de los estados internos', 'Es un circuito secuencial síncrono, utiliza flip flops como elementos de memoria y la señal de reloj controla la evolución de los estados internos.', 'Es un circuito secuencial asíncrono, utiliza CLK como elementos de memoria y la señal de flip flop controla la evolución de los estados internos.']
+   - P21: SOLO 3 OPCIONES -> ['No existe diferencia son arquitecturas iguales', 'Neumann utiliza una memoria unificada, Harvard utiliza memorias separadas.', 'Harvard utiliza una memoria unificada, Neumann utiliza memorias separadas']
+   - P34: SOLO 2 OPCIONES -> ['Microcontrolador', 'Microprocesador']
+   - P40: Tiene 5 opciones (revisar si sobra 1)
+   - P49: PREGUNTAS ABSORBIDAS EN OPCIONES (9 opciones, tipo='unica')
+   - P63: SOLO 3 OPCIONES -> ['El procesamiento de la información realizado en las compuertas genera un determinado retraso representado con el triángulo. Por lo tanto, la retroalimentación del estado presente añade un retardo en la generación del estado siguiente.', 'Las compuertas NOR generan un determinado retraso representado por "Y". Por lo tanto, la retroalimentación (triángulo) del estado presente añade un retardo en la generación del estado siguiente.', 'El procesamiento de la información realizado por los flip flops genera un determinado Glitch representado con el triángulo. Por lo tanto, la retroalimentación del estado presente añade un retardo en la generación del estado siguiente.']
+   - P67: SOLO 3 OPCIONES -> ['Es un circuito secuencial síncrono, utiliza flip flops como elementos de memoria y la señal de reloj controla la evolución de los estados internos', 'Es un circuito secuencial asíncrono, utiliza CLK como elementos de memoria y la señal de flip flops controla la evolución de los estados internos', 'Es un circuito secuencial síncrono, utiliza circuitos combinacionales como elementos de memoria y la señal de reloj controla la evolución de los estados internos']
+   - P70: SOLO 3 OPCIONES -> ['a.', 'b.', 'c.']
+   - P82: SOLO 3 OPCIONES -> ['Es un circuito secuencial síncrono, utiliza flip flops como elementos de memoria y la señal de reloj controla la evolución de los estados internos', 'Es un circuito secuencial síncrono, utiliza circuitos combinacionales como elementos de memoria y la señal de reloj controla la evolución de los estados internos', 'Es un circuito secuencial asíncrono, utiliza CLK como elementos de memoria y la señal de flip flops controla la evolución de los estados internos']
+   - P93: SOLO 2 OPCIONES -> ['a.', 'b.']
+   - P93: Opciones son 'a., b., c., d.' pero NO tiene imagen
+   - P101: PREGUNTAS ABSORBIDAS EN OPCIONES (9 opciones, tipo='unica')
+   - P108: SOLO 3 OPCIONES -> ['Las compuertas NOR generan un determinado retraso representado por “Y”. Por lo tanto la retroalimentación (triángulo) del estado presente añade un retardo en la generación del estado siguiente', 'El procesamiento de la información realizado en las compuertas genera un determinado retraso representado con el triángulo. Por lo tanto, la retroalimentación del estado presente añade un retardo en la generación del estado siguiente', 'El procesamiento de la información realizado por los flip flops genera un determinado Glitch representado con el triángulo. Por lo tanto, la retroalimentación del estado presente añade un retardo en la generación del estado siguiente']
+
+■ INTERACCIÓN HUMANO COMPUTADOR COFE (id: interaccion-humano-computador-cofe | total: 256 preg.)
+   - P66 Op4: Posible ruido PDF -> 'Conservar información durante un corto período'
+
+■ MÉTODOS NUMÉRICOS COFE (id: metodos-numericos-cofe | total: 145 preg.)
+   - P13: SOLO 3 OPCIONES -> ['La interpolación inversa es útil porque permite encontrar el valor de la variable independiente 𝑥 correspondiente a un valor dado de la variable dependiente 𝑓(𝑥). Un ejemplo práctico es en la calibración de sensores, donde se tiene una tabla de valores medidos y se necesita determinar la entrada correspondiente a una salida específica para ajustar o calibrar el sensor.', 'La principal ventaja de los polinomios de interpolación de Newton es que permiten agregar nuevos puntos sin recalcular todo el polinomio desde el principio. Esto se debe a que utilizan diferencias divididas, lo que facilita la actualización del polinomio de manera más eficiente y flexible.', 'El fenómeno de Runge provoca que los polinomios de Lagrange presenten oscilaciones significativas cuando se utilizan muchos puntos equiespaciados, especialmente en los extremos del intervalo de interpolación. Esto se debe a que los polinomios de alto grado son muy sensibles a pequeños cambios en los datos.']
+   - P22: SOLO 3 OPCIONES -> ['El fenómeno de Runge provoca que los polinomios de Lagrange presenten oscilaciones significativas cuando se utilizan muchos puntos equiespaciados, especialmente en los extremos del intervalo de interpolación. Esto se debe a que los polinomios de alto grado son muy sensibles a pequeños cambios en los datos.', 'La interpolación inversa es útil porque permite encontrar el valor de la variable independiente 𝑥 correspondiente a un valor dado de la variable dependiente 𝑓(𝑥). Un ejemplo práctico es en la calibración de sensores, donde se tiene una tabla de valores medidos y se necesita determinar la entrada correspondiente a una salida específica para ajustar o calibrar el sensor.', 'La principal ventaja de los polinomios de interpolación de Newton es que permiten agregar nuevos puntos sin recalcular todo el polinomio desde el principio. Esto se debe a que utilizan diferencias divididas, lo que facilita la actualización del polinomio de manera más eficiente y flexible.']
+   - P25: SOLO 3 OPCIONES -> ['Los splines cúbicos garantizan una transición suave entre segmentos al asegurar la continuidad en la primera y segunda derivada en los puntos de unión. Esto se traduce en una curva suave y bien comportada a lo largo de todo el intervalo de interpolación, evitando las oscilaciones que pueden ocurrir con los polinomios de alto grado y mejorando la precisión de la aproximación en comparación con los splines lineales y cuadráticos.', 'La interpolación inversa es útil porque permite encontrar el valor de la variable independiente 𝑥 correspondiente a un valor dado de la variable dependiente 𝑓(𝑥). Un ejemplo práctico es en la calibración de sensores, donde se tiene una tabla de valores medidos y se necesita determinar la entrada correspondiente a una salida específica para ajustar o calibrar el sensor.', 'El fenómeno de Runge provoca que los polinomios de Lagrange presenten oscilaciones significativas cuando se utilizan muchos puntos equiespaciados, especialmente en los extremos del intervalo de interpolación. Esto se debe a que los polinomios de alto grado son muy sensibles a pequeños cambios en los datos.']
+   - P76: SOLO 3 OPCIONES -> ['La interpolación inversa es útil porque permite encontrar el valor de la variable independiente 𝑥 correspondiente a un valor dado de la variable dependiente 𝑓(𝑥). Un ejemplo práctico es en la calibración de sensores, donde se tiene una tabla de valores medidos y se necesita determinar la entrada correspondiente a una salida específica para ajustar o calibrar el sensor.', 'La principal ventaja de los polinomios de interpolación de Newton es que permiten agregar nuevos puntos sin recalcular todo el polinomio desde el principio. Esto se debe a que utilizan diferencias divididas, lo que facilita la actualización del polinomio de manera más eficiente y flexible.', 'El fenómeno de Runge provoca que los polinomios de Lagrange presenten oscilaciones significativas cuando se utilizan muchos puntos equiespaciados, especialmente en los extremos del intervalo de interpolación. Esto se debe a que los polinomios de alto grado son muy sensibles a pequeños cambios en los datos.']
+   - P91: Tiene 5 opciones (revisar si sobra 1)
+   - P92: SOLO 3 OPCIONES -> ['La solución real es igual a 32.9688 y la solución aproximada es 31.6667. El error absoluto es de 4.1117 %. y el error relativo es de 1.3021', 'La solución real es igual a 31.6667 y la solución aproximada es 32.9688. El error absoluto es de 1.3021 y el error relativo es de 4.1117 %.', 'La solución real es igual a 31.6667 y la solución aproximada es 32.9688. El error absoluto es de 4.1117 %. y el error relativo es de 1.3021']
+   - P104: Tiene 5 opciones (revisar si sobra 1)
+
+■ SISTEMAS DE BASES DE DATOS COFE (id: sistemas-de-bases-de-datos-cofe | total: 440 preg.)
+   - P9: SOLO 3 OPCIONES -> ['Transaccional', 'Relacional', 'Jerárquica']
+   - P83: SOLO 3 OPCIONES -> ['Una base de datos relacional', 'Una base de datos jerárquica', 'Un Sistema Gestor de Bases de Datos (SGBD)']
+   - P328: SOLO 3 OPCIONES -> ['En filas y columnas', 'En el encabezado y en el pie de página', 'En páginas y párrafos']
+   - P346: SOLO 3 OPCIONES -> ['Gráfico de columnas y barras', 'Elementos influyentes clave', 'Gráfico de matriz']
+   - P401: SOLO 3 OPCIONES -> ['Todas', 'Usar cursores', 'Particionar las tablas']
+   - P419: SOLO 3 OPCIONES -> ['Gráfico de columnas y barras', 'Elementos influyentes clave', 'Gráfico de matriz']
+
+■ GESTIÓN DE BASES DE DATOS COFE (id: gestion-de-bases-de-datos-cofe | total: 118 preg.)
+   - P9: SOLO 3 OPCIONES -> ['Los registros son las columnas de las tablas', 'Los registros son los datos generales de las tablas', 'Los registros son las filas de las tablas']
+   - P81: SOLO 3 OPCIONES -> ['SQLERRM', 'RAISE', 'OTHERS']
+   - P89: SOLO 3 OPCIONES -> ['Clave o llave residual', 'Clave o llave foránea', 'Clave o llave primaria (o principal)']
+
+■ INGENIERIA DE SOFWARE I COFE (id: ingenieria-de-sofware-i-cofe | total: 336 preg.)
+   - P187: SOLO 3 OPCIONES -> ['Un caso de uso es un contrato para el comportamiento que define cómo un actor utiliza un sistema para alcanzar un objetivo.', 'Un caso de uso es un documento técnico que describe la arquitectura de un sistema de software.', 'Un caso de uso es una herramienta de gestión de proyectos utilizada para asignar tareas a los desarrolladores.']
+
+■ INTERFACES Y MULTIMEDIAS COFE (id: interfaces-y-multimedias-cofe | total: 252 preg.)
+   - P5: Tiene 6 opciones (revisar si sobra 1)
+   - P18: Tiene 6 opciones (revisar si sobra 1)
+   - P48: Tiene 6 opciones (revisar si sobra 1)
+   - P174: Tiene 6 opciones (revisar si sobra 1)
+   - P219: Tiene 5 opciones (revisar si sobra 1)
+
+■ REDES DE COMPUTADORAS COFE (id: redes-de-computadoras-cofe | total: 263 preg.)
+   - P18: DOS PREGUNTAS PEGADAS en enunciado -> 'Complete: En la codificación NRZ los 0 se representan mediante una transici...'
+   - P34: SOLO 3 OPCIONES -> ['802.11b', '802.11g', '802.11n']
+   - P40: Tiene 5 opciones (revisar si sobra 1)
+   - P44: SOLO 3 OPCIONES -> ['802.11n', '802.11b', '802.11g']
+   - P46: Tiene 5 opciones (revisar si sobra 1)
+   - P47: Tiene 5 opciones (revisar si sobra 1)
+   - P53: Tiene 5 opciones (revisar si sobra 1)
+   - P97: Tiene 5 opciones (revisar si sobra 1)
+   - P101: Tiene 5 opciones (revisar si sobra 1)
+   - P143: DOS PREGUNTAS PEGADAS en enunciado -> '¿Cuántos bits posee una dirección MAC? RESPUESTAS: 48 El conector represent...'
+   - P146: SOLO 3 OPCIONES -> ['STP', 'UTP', 'ATP']
+   - P165: Tiene 5 opciones (revisar si sobra 1)
+   - P187: Tiene 5 opciones (revisar si sobra 1)
+   - P197: SOLO 3 OPCIONES -> ['802.11g', '802.11n', '802.11b']
+   - P214: SOLO 3 OPCIONES -> ['ATP', 'STP', 'UTP']
+   - P222: SOLO 3 OPCIONES -> ['STP', 'UTP', 'ATP']
+   - P235: PREGUNTAS ABSORBIDAS EN OPCIONES (18 opciones, tipo='unica')
+   - P239: DOS PREGUNTAS PEGADAS en enunciado -> 'Complete: En la codificación manchester los 0 se representan mediante una t...'
+   - P243: DOS PREGUNTAS PEGADAS en enunciado -> 'Complete lo siguiente: (escriba en minúsculas) se trata de una perturbación...'
+
+■ TECNOLOGÍA PARA LA WEB COFE (id: tecnologia-para-la-web-cofe | total: 151 preg.)
+   - P111: SOLO 3 OPCIONES -> ['Columna de navegación vertical', 'Mapas del sitio', 'Vínculo de navegación individual']
+
+■ DISEÑO DE INVESTIGACIÓN COFE (id: diseno-de-investigacion-cofe | total: 137 preg.)
+   - P3: SOLO 3 OPCIONES -> ['métodos y materiales', 'resultados esperados', 'recursos humanos']
+   - P5: SOLO 3 OPCIONES -> ['Ignorar fuentes antiguas', 'Evaluar la validez de las fuentes', 'Registrar las citas y referencias correctamente']
+   - P16: PREGUNTAS ABSORBIDAS EN OPCIONES (9 opciones, tipo='unica')
+   - P19: SOLO 2 OPCIONES -> ['Cualitativa', 'Cuantitativa']
+   - P20: SOLO 3 OPCIONES -> ['Son segregaciones que ayudan a cumplir el objetivo propuesto', 'Son explicaciones tentativas o provisiones del fenómeno investigado', 'Indica el resultado lo que se obtendrá a partir de ella y condiciona el método que se seguirá para obtener dichos resultados']
+   - P21: SOLO 3 OPCIONES -> ['Que el primer paso en la resolución de un problema es comprenderlo a fondo y definirlo de manera precisa', 'Se fundamenta en la interpretación', 'Es el que Mide fenómenos']
+   - P55: Tiene 5 opciones (revisar si sobra 1)
+   - P59: SOLO 3 OPCIONES -> ['Como el Planteamientos más abiertos que van enfocándose', 'Un conjunto de procesos sistemáticos, críticos y empíricos que se aplican al estudio de un fenómeno o problema', 'Como la combinación del enfoque cuantitativo y el cualitativo']
+   - P64: PREGUNTAS ABSORBIDAS EN OPCIONES (8 opciones, tipo='unica')
+   - P65: PREGUNTAS ABSORBIDAS EN OPCIONES (8 opciones, tipo='unica')
+   - P67: PREGUNTAS ABSORBIDAS EN OPCIONES (7 opciones, tipo='unica')
+   - P68: Tiene 6 opciones (revisar si sobra 1)
+   - P69: PREGUNTAS ABSORBIDAS EN OPCIONES (10 opciones, tipo='unica')
+   - P73: SOLO 3 OPCIONES -> ['Desempeñan un papel fundamental en la formulación de los objetivos de investigación', 'Constituye una demostración de cómo se está percibiendo la situación que se quiere investigar o resolver', 'Se refieren a las metas o propósitos específicos que se persiguen en un estudio de investigación.']
+   - P74: SOLO 2 OPCIONES -> ['Es una característica, cualidad o medida que puede sufrir modificaciones y que es objeto de análisis, medición o control en una investigación.', 'Debe ser trabajada al inicio, en el proceso y se consolida al concluir el proyecto de investigación.']
+   - P75: SOLO 3 OPCIONES -> ['Antecedentes - literarura - fuentes bibliográficas', 'Preguntas – objetivos - hipótesis – metodología – instrumentos – variables – indicadores.', 'Lógica – histórica – transitorias- homogéneas- completas']
+   - P76: SOLO 3 OPCIONES -> ['Es aquello que cuando entra en conflicto con lo que esperábamos que sucediera no sucede', 'Son hechos que surgen de la realidad y que el investigador encuentra a partir de múltiples situaciones.', 'Es el que busca encontrar la causa raíz de un problema, evitando gastar tiempo en su solución con aquellas causas visibles y/o obvias']
+   - P106: SOLO 3 OPCIONES -> ['Ampliación del problema- sustentación de la investigación', 'Jerarquía – coherencia – citas pertinentes', 'Lenguaje teórico- abstracción de contenidos- construcción de argumentos']
+   - P107: SOLO 3 OPCIONES -> ['Se trata de una etapa inicial en la sistemática de solución de problemas que implica definir claramente cuál es el problema que se enfrenta y cómo se va a abordar de manera organizada y estructurada', 'Es un paso crucial en la resolución efectiva de cualquier situación o desafío', 'Se refiere a la creación de un enfoque organizado y estructurado para abordar el problema']
+   - P108: SOLO 2 OPCIONES -> ['Ir de lo general a lo específico - Ser conciso en lo redactado', 'No debe tratar más de un problema - No debe asignar culpas- No debe ofrecer una solución']
+   - P110: SOLO 3 OPCIONES -> ['Es el que busca encontrar la causa raíz de un problema, evitando gastar tiempo en su solución con aquellas causas visibles y/o obvias', 'Son hechos que surgen de la realidad y que el investigador encuentra a partir de múltiples situaciones.', 'Es aquello que cuando entra en conflicto con lo que esperábamos que sucediera no sucede']
+   - P115: SOLO 3 OPCIONES -> ['Desempeñan un papel fundamental en la formulación de los objetivos de investigación', 'Constituye una demostración de cómo se está percibiendo la situación que se quiere investigar o resolver.', 'Se refieren a las metas o propósitos específicos que se persiguen en un estudio de investigación.']
+   - P120: Tiene 5 opciones (revisar si sobra 1)
+   - P132: SOLO 2 OPCIONES -> ['Es una característica, cualidad o medida que puede sufrir modificaciones y que esobjeto de análisis, medición o control en una investigación', 'Debe ser trabajada al inicio, en el proceso y se consolida al concluir el proyecto deinvestigación.']
+   - P135: SOLO 3 OPCIONES -> ['Es el que Mide fenómenos', 'Se fundamenta en la interpretación', 'Es el primer paso en la resolución de un problema es comprenderlo a fondo y definirlo de manera precisa']
+   - P137: SOLO 3 OPCIONES -> ['Lógica – histórica – transitorias- homogéneas- completas', 'Antecedentes - literarura - fuentes bibliográficas', 'Preguntas – objetivos - hipótesis – metodología – instrumentos – variables –indicadores.']
+
+■ INGENIERIA DE SOFTWARE II COFE (id: ingenieria-de-software-ii-cofe | total: 392 preg.)
+   - P20: SOLO 3 OPCIONES -> ['Administración de requerimientos', 'Priorización y negociación de requerimientos', 'Descubrimiento de requerimientos']
+   - P56 Op2: Posible ruido PDF -> 'Capacidad de operar sin fallar durante un período dado'
+   - P326: Tiene 6 opciones (revisar si sobra 1)
+
+■ MINERÍA DE DATOS COFE (id: mineria-de-datos-cofe | total: 119 preg.)
+   - P2: SOLO 3 OPCIONES -> ['La minería de datos solo sirve para analizar bases de datos relacionales', 'La minería de datos puede descubrir conocimiento útil a partir de datos que antes eran desconocidos.', 'La minería de datos reemplaza completamente el análisis estadístico tradicional']
+   - P47: SOLO 3 OPCIONES -> ['Minería de datos', 'Evaluación de patrones', 'Limpieza de datos']
+   - P48: SOLO 3 OPCIONES -> ['La disponibilidad de grandes volúmenes de datos y el aumento del poder computacional', 'La falta de herramientas estadísticas y de visualización', 'El reemplazo total del análisis cualitativo por métodos automatizados']
+   - P57: SOLO 3 OPCIONES -> ['Minería de datos', 'Evaluación de patrones', 'Limpieza de datos']
+   - P64: SOLO 3 OPCIONES -> ['Minería de estructuras web', 'Minería de procesos', 'Minería de texto']
+   - P69: SOLO 3 OPCIONES -> ['Minería de datos solo analiza texto, mientras que OLAP solo analiza números', 'OLAP se basa en inteligencia artificial, mientras que minería de datos no', 'OLAP explora datos conocidos; la minería de datos busca descubrir patrones ocultos.']
+   - P91: SOLO 3 OPCIONES -> ['Minería de procesos', 'Minería de texto', 'Minería de estructuras web.']
+   - P92: SOLO 3 OPCIONES -> ['OLAP se basa en inteligencia artificial, mientras que minería de datos no', 'Minería de datos solo analiza texto, mientras que OLAP solo analiza números', 'OLAP explora datos conocidos; la minería de datos busca descubrir patrones ocultos']
+
+■ ADMINISTRACIÓN Y ORGANIZACIÓN EMPRESARIAL COFE (id: administracion-y-organizacion-empresarial-cofe | total: 180 preg.)
+   - P134: SOLO 3 OPCIONES -> ['Es el proceso mediante el cual los empleados interpretan y responden los estímulos del entorno laboral', 'Facilita la expresión de emociones entre empleados', 'Es el proceso de trasmitir inflación para coordinar acciones']
+
+■ ESCALABILIDAD DE REDES COFE (id: escalabilidad-de-redes-cofe | total: 73 preg.)
+   - P3: SOLO 3 OPCIONES -> ['1=Capa de acceso. 2=Capa de control de red. 3=Capa de transporte. 4=Capa de gestión de servicios', '1=Capa de gestión de servicios. 2=Capa de control de red. 3=Capa de transporte. 4=Capa de acceso.', '1=Capa de gestión de servicios. 2=Capa de transporte. 3=Capa de control de red. 4=Capa de acceso.']
+   - P5: SOLO 3 OPCIONES -> ['La velocidad de transmisión de datos será mayor debido a que toda la información no colapsa en un solo equipo', 'Requiere más enrutadores y cableado para incrementar la velocidad', 'Necesidad de Coordinación Avanzada']
+   - P7: Tiene 5 opciones (revisar si sobra 1)
+   - P13: Tiene 5 opciones (revisar si sobra 1)
+   - P55: Tiene 5 opciones (revisar si sobra 1)
+   - P66: SOLO 3 OPCIONES -> ['Requiere más enrutadores y cableado para incrementar la velocidad', 'La velocidad de transmisión de datos será mayor debido a que toda la información no colapsa en un solo equipo', 'Necesidad de Coordinación Avanzada']
+
+■ GESTIÓN DE PROYECTOS INFORMÁTICOS COFE (id: gestion-de-proyectos-informaticos-cofe | total: 126 preg.)
+   - P57: Tiene 5 opciones (revisar si sobra 1)
+   - P62: Tiene 5 opciones (revisar si sobra 1)
+   - P64: Tiene 5 opciones (revisar si sobra 1)
+   - P65: Tiene 6 opciones (revisar si sobra 1)
+   - P67: PREGUNTAS ABSORBIDAS EN OPCIONES (8 opciones, tipo='unica')
+   - P68: PREGUNTAS ABSORBIDAS EN OPCIONES (7 opciones, tipo='unica')
+   - P76: Tiene 5 opciones (revisar si sobra 1)
+   - P77: PREGUNTAS ABSORBIDAS EN OPCIONES (7 opciones, tipo='unica')
+   - P78: Tiene 5 opciones (revisar si sobra 1)
+   - P118: Tiene 5 opciones (revisar si sobra 1)
+   - P122: PREGUNTAS ABSORBIDAS EN OPCIONES (10 opciones, tipo='unica')
+   - P124: Tiene 6 opciones (revisar si sobra 1)
+
+■ INTELIGENCIA DE NEGOCIOS COFE (id: inteligencia-de-negocios-cofe | total: 23 preg.)
+   - P1: SOLO 2 OPCIONES -> ['False', 'True']
+   - P2: SOLO 2 OPCIONES -> ['False', 'True']
+   - P7: SOLO 2 OPCIONES -> ['True', 'False']
+   - P8: SOLO 2 OPCIONES -> ['False', 'True']
+   - P11: SOLO 2 OPCIONES -> ['True', 'False']
+   - P12: SOLO 2 OPCIONES -> ['False', 'True']
+   - P13: SOLO 2 OPCIONES -> ['True', 'False']
+   - P14: SOLO 2 OPCIONES -> ['True', 'False']
+   - P15: SOLO 2 OPCIONES -> ['True', 'False']
+   - P16: SOLO 2 OPCIONES -> ['False', 'True']
+   - P17: SOLO 2 OPCIONES -> ['True', 'False']
+   - P18: SOLO 2 OPCIONES -> ['False', 'True']
+   - P19: SOLO 2 OPCIONES -> ['True', 'False']
+   - P20: SOLO 2 OPCIONES -> ['False', 'True']
+   - P21: SOLO 2 OPCIONES -> ['False', 'True']
+   - P23: SOLO 2 OPCIONES -> ['True', 'False']
+
+■ PRÁCTICAS DE SERVICIO COMUNITARIO COFE (id: practicas-de-servicio-comunitario-cofe | total: 46 preg.)
+   - P18 Op1: Posible ruido PDF -> 'Reducir la supervisión del personal docente'
+   - P21: SOLO 3 OPCIONES -> ['Participar en actividades de limpieza en el vecindario', 'Ofrecer tutorías gratuitas a estudiantes de bajos recursos', 'Donar alimentos a un banco de alimentos local']
+
+■ AUDITORIA TI COFE (id: auditoria-ti-cofe | total: 84 preg.)
+   - P42 Op4: Posible ruido PDF -> 'El documento está abierto a modificaciones significativas du'
+   - P44 Op3: Posible ruido PDF -> 'El logo de la empresa auditora, el período y área auditada, '
+
+■ INTELIGENCIA ARTIFICIAL COFE (id: inteligencia-artificial-cofe | total: 160 preg.)
+   - P17: SOLO 3 OPCIONES -> ['Funciona de manera similar a las redes neuronales y su proceso de sinapsis para lograr comunicarse', 'Es similar a buscar el camino correcto en un laberinto, el momento en que tomemos una ruta que no es la adecuada damos vuelta y empezamos desde el último punto válido.', 'Se basa en el funcionamiento de la genética propuesta por Charles Darwin, utiliza individuos, población y mutaciones']
+   - P34: SOLO 3 OPCIONES -> ['Interfaz de usuario', 'Motor de inferencia', 'Base del conocimiento']
+   - P37: PREGUNTAS ABSORBIDAS EN OPCIONES (7 opciones, tipo='unica')
+   - P40: Tiene 5 opciones (revisar si sobra 1)
+   - P46: Tiene 6 opciones (revisar si sobra 1)
+   - P47: Tiene 6 opciones (revisar si sobra 1)
+   - P48: Tiene 6 opciones (revisar si sobra 1)
+   - P49: Tiene 6 opciones (revisar si sobra 1)
+   - P50: Tiene 5 opciones (revisar si sobra 1)
+   - P51: Tiene 6 opciones (revisar si sobra 1)
+   - P52: Tiene 6 opciones (revisar si sobra 1)
+
+======================================================================
+RESUMEN: 9677 preguntas totales | 481 hallazgos detectados.
