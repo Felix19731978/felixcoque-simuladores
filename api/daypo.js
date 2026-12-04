@@ -3,7 +3,7 @@ import enlacesBase from '../src/data/daypo.json' with { type: 'json' };
 import bancosSimuladores from '../src/data/bancos.json' with { type: 'json' };
 
 const PERFIL_DAYPO_BASE = 'https://www.daypo.com/autores.php?t=373507';
-const REDIS_KEY_DAYPO = 'daypo:enlaces:v2';
+const REDIS_KEY_DAYPO = 'daypo:enlaces:v3';
 
 const SLUGS_EXCLUIDOS = new Set([
   'crear-test',
@@ -296,10 +296,10 @@ async function extraerTestsDesdePerfilDaypo() {
 }
 
 export async function sincronizarDaypo() {
-  // Partir siempre de los 66 enlaces oficiales limpios para eliminar cualquier duplicado previo
   const mapaPorClave = new Map();
   const idsRegistrados = new Set();
 
+  // 1. Mantener exactamente los 66 enlaces oficiales de daypo.json
   for (const baseItem of enlacesBase) {
     if (SLUGS_EXCLUIDOS.has(baseItem.id)) continue;
     const clave = normalizarClaveMateria(baseItem.materia);
@@ -309,24 +309,26 @@ export async function sincronizarDaypo() {
 
   let agregados = 0;
 
-  // Agregar únicamente los bancos nuevos (Primer Semestre) que no existan ya por nombre normalizado
+  // 2. Incorporar únicamente los 6 bancos de Primer Semestre desde bancos.json
   for (const banco of bancosSimuladores) {
     if (!banco?.id || idsRegistrados.has(banco.id) || SLUGS_EXCLUIDOS.has(banco.id)) continue;
+    const { categoria, grupo } = clasificarGrupoYCategoria(
+      banco.titulo || banco.id,
+      `${banco.subcategoria || ''} ${banco.semestre || ''}`
+    );
+    if (grupo !== 'Primer semestre') continue;
+
     const clave = normalizarClaveMateria(banco.titulo || banco.id);
     if (!clave || mapaPorClave.has(clave)) continue;
 
     const urlDaypo = `https://www.daypo.com/${banco.id}.html`;
     const detalle = await obtenerDetalleTestDaypo(urlDaypo);
-    const { categoria, grupo } = clasificarGrupoYCategoria(
-      banco.titulo || banco.id,
-      `${banco.subcategoria || ''} ${banco.semestre || ''} ${detalle?.descripcion || ''}`
-    );
 
     mapaPorClave.set(clave, {
       id: banco.id,
       materia: formatearMateria(banco.titulo || banco.id),
       categoria: banco.categoria || categoria,
-      grupo,
+      grupo: 'Primer semestre',
       url: urlDaypo,
       descripcion: (detalle?.descripcion || banco.subtitulo || 'UNEMI PRIMER SEMESTRE').toUpperCase(),
       autor: 'COQUE FÉLIX',
@@ -338,7 +340,7 @@ export async function sincronizarDaypo() {
     agregados += 1;
   }
 
-  // Revisar perfil público de Daypo para futuros tests nuevos
+  // 3. Revisar perfil público de Daypo para futuros tests nuevos
   const enPerfil = await extraerTestsDesdePerfilDaypo();
   for (const item of enPerfil) {
     if (idsRegistrados.has(item.id) || SLUGS_EXCLUIDOS.has(item.id)) continue;
