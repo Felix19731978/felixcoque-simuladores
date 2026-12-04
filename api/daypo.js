@@ -1,10 +1,10 @@
 import process from 'node:process';
 import enlacesBase from '../src/data/daypo.json' with { type: 'json' };
+import bancosSimuladores from '../src/data/bancos.json' with { type: 'json' };
 
 const PERFIL_DAYPO_BASE = 'https://www.daypo.com/autores.php?t=373507';
 const REDIS_KEY_DAYPO = 'daypo:enlaces:v1';
 
-// Slugs institucionales del menú y pie de página de Daypo.com que NO son tests
 const SLUGS_EXCLUIDOS = new Set([
   'crear-test',
   'videotutoriales',
@@ -147,6 +147,7 @@ const clasificarGrupoYCategoria = (titulo, descripcion = '') => {
 
 const formatearMateria = (titulo) =>
   limpiarHtml(titulo)
+    .replace(/^\d+[_\-\s]+/, '')
     .replace(/\s*-?\s*COFE\s*$/i, '')
     .replace(/\s+/g, ' ')
     .trim();
@@ -216,7 +217,7 @@ async function extraerTestsDesdePerfilDaypo() {
     });
 
     if (!res.ok) {
-      if (pagina === 1) throw new Error(`Daypo respondió con estado ${res.status}`);
+      if (pagina === 1) break;
       break;
     }
 
@@ -258,17 +259,11 @@ async function extraerTestsDesdePerfilDaypo() {
 export async function sincronizarDaypo() {
   const guardados = await redisGet(REDIS_KEY_DAYPO);
   const listaActual = Array.isArray(guardados) && guardados.length > 0 ? guardados : [...enlacesBase];
-  const idsBase = new Set(enlacesBase.map((item) => item.id));
   const mapaPorId = new Map();
 
   for (const item of listaActual) {
     if (SLUGS_EXCLUIDOS.has(item.id)) continue;
-    if (!idsBase.has(item.id) && item.grupo === 'Otros') {
-      const { categoria, grupo } = clasificarGrupoYCategoria(item.materia, item.descripcion);
-      mapaPorId.set(item.id, { ...item, categoria, grupo });
-    } else {
-      mapaPorId.set(item.id, item);
-    }
+    mapaPorId.set(item.id, item);
   }
 
   for (const baseItem of enlacesBase) {
@@ -277,19 +272,46 @@ export async function sincronizarDaypo() {
     }
   }
 
-  const enPerfil = await extraerTestsDesdePerfilDaypo();
   let agregados = 0;
 
+  // 1. Cruzar con los 72 bancos locales de simuladores (garantiza Primer Semestre completo)
+  for (const banco of bancosSimuladores) {
+    if (!banco?.id || mapaPorId.has(banco.id) || SLUGS_EXCLUIDOS.has(banco.id)) continue;
+
+    const urlDaypo = `https://www.daypo.com/${banco.id}.html`;
+    const detalle = await obtenerDetalleTestDaypo(urlDaypo);
+    const { categoria, grupo } = clasificarGrupoYCategoria(
+      banco.titulo || banco.id,
+      `${banco.subcategoria || ''} ${banco.semestre || ''} ${detalle?.descripcion || ''}`
+    );
+
+    mapaPorId.set(banco.id, {
+      id: banco.id,
+      materia: formatearMateria(banco.titulo || banco.id),
+      categoria: banco.categoria || categoria,
+      grupo,
+      url: urlDaypo,
+      descripcion: (detalle?.descripcion || banco.subtitulo || 'UNEMI PRIMER SEMESTRE').toUpperCase(),
+      autor: 'COQUE FÉLIX',
+      fechaCreacion: detalle?.fechaCreacion || banco.fechaCreacion || new Date().toISOString().slice(0, 10),
+      categoriaDaypo: detalle?.categoriaDaypo || 'Otros',
+      preguntas: detalle?.preguntas || (Array.isArray(banco.preguntas) ? banco.preguntas.length : 0)
+    });
+    agregados += 1;
+  }
+
+  // 2. Revisar perfil público de Daypo para detectar futuros tests externos
+  const enPerfil = await extraerTestsDesdePerfilDaypo();
   for (const item of enPerfil) {
     if (mapaPorId.has(item.id) || SLUGS_EXCLUIDOS.has(item.id)) continue;
 
     const detalle = await obtenerDetalleTestDaypo(item.url);
     if (!detalle || detalle.preguntas <= 0) continue;
 
-    const descripcion = detalle.descripcion || 'UNEMI PRIMER SEMESTRE';
+    const descripcion = detalle.descripcion || 'UNEMI';
     const { categoria, grupo } = clasificarGrupoYCategoria(item.tituloCrudo, descripcion);
 
-    const nuevoRegistro = {
+    mapaPorId.set(item.id, {
       id: item.id,
       materia: formatearMateria(item.tituloCrudo),
       categoria,
@@ -300,9 +322,7 @@ export async function sincronizarDaypo() {
       fechaCreacion: detalle.fechaCreacion || new Date().toISOString().slice(0, 10),
       categoriaDaypo: detalle.categoriaDaypo || 'Otros',
       preguntas: detalle.preguntas
-    };
-
-    mapaPorId.set(item.id, nuevoRegistro);
+    });
     agregados += 1;
   }
 
@@ -313,7 +333,6 @@ export async function sincronizarDaypo() {
     enlaces: listaFinal,
     agregados,
     total: listaFinal.length,
-    detectadosEnPerfil: enPerfil.length,
     ultimaSincronizacion: new Date().toISOString()
   };
 }
