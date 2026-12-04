@@ -1,8 +1,26 @@
 import process from 'node:process';
 import enlacesBase from '../src/data/daypo.json' with { type: 'json' };
 
-const PERFIL_DAYPO_URL = 'https://www.daypo.com/autores.php?t=373507';
+const PERFIL_DAYPO_BASE = 'https://www.daypo.com/autores.php?t=373507';
 const REDIS_KEY_DAYPO = 'daypo:enlaces:v1';
+
+// Slugs institucionales del menú y pie de página de Daypo.com que NO son tests
+const SLUGS_EXCLUIDOS = new Set([
+  'crear-test',
+  'videotutoriales',
+  'condiciones-de-uso',
+  'proteccion-de-datos',
+  'contacto',
+  'ayuda',
+  'faq',
+  'privacidad',
+  'aviso-legal',
+  'cookies',
+  'index',
+  'registro',
+  'login',
+  'recuperar'
+]);
 
 const jsonResponse = (body, status = 200) =>
   new Response(JSON.stringify(body), {
@@ -50,6 +68,12 @@ async function redisSet(key, value) {
   });
   return res.ok;
 }
+
+const decodificarHtmlBuffer = (buffer) => {
+  const utf8 = new TextDecoder('utf-8').decode(buffer);
+  if (!utf8.includes('\uFFFD')) return utf8;
+  return new TextDecoder('iso-8859-1').decode(buffer);
+};
 
 const limpiarHtml = (texto) =>
   String(texto || '')
@@ -109,10 +133,6 @@ const clasificarGrupoYCategoria = (titulo, descripcion = '') => {
     }
   }
 
-  if (texto.includes('UNEMI')) {
-    return { categoria: 'UNEMI', grupo: 'Primer semestre' };
-  }
-
   if (texto.includes('INSPECTORIA') || texto.includes('INSPECCION')) {
     return { categoria: 'MILITAR', grupo: 'Inspectoría' };
   }
@@ -122,7 +142,7 @@ const clasificarGrupoYCategoria = (titulo, descripcion = '') => {
   if (texto.includes('COMPRAS PUBLICAS')) return { categoria: 'MILITAR', grupo: 'Compras públicas' };
   if (texto.includes('LEY') || texto.includes('REGLAMENTO')) return { categoria: 'MILITAR', grupo: 'Leyes y reglamentos' };
 
-  return { categoria: 'UNEMI', grupo: 'Otros' };
+  return { categoria: 'UNEMI', grupo: 'Primer semestre' };
 };
 
 const formatearMateria = (titulo) =>
@@ -163,7 +183,7 @@ async function obtenerDetalleTestDaypo(url) {
     });
     if (!res.ok) return null;
     const buffer = await res.arrayBuffer();
-    const html = new TextDecoder('iso-8859-1').decode(buffer);
+    const html = decodificarHtmlBuffer(buffer);
 
     const matchDesc = html.match(/<meta\s+name=["']description["']\s+content=["']([^"']*)["']/i);
     const descripcion = limpiarHtml(matchDesc?.[1] || '');
@@ -184,35 +204,52 @@ async function obtenerDetalleTestDaypo(url) {
 }
 
 async function extraerTestsDesdePerfilDaypo() {
-  const res = await fetch(PERFIL_DAYPO_URL, {
-    headers: {
-      'User-Agent': 'Mozilla/5.0 (compatible; FelixCoqueBot/1.0; +https://felixcoque.dev)'
-    },
-    cache: 'no-store'
-  });
-
-  if (!res.ok) {
-    throw new Error(`Daypo respondió con estado ${res.status}`);
-  }
-
-  const buffer = await res.arrayBuffer();
-  const html = new TextDecoder('iso-8859-1').decode(buffer);
-
-  const regexEnlaces = /<a[^>]+href=["'](https?:\/\/www\.daypo\.com\/([a-z0-9-]+)\.html|\/?([a-z0-9-]+)\.html)["'][^>]*>([\s\S]*?)<\/a>/gi;
   const encontrados = new Map();
-  let match;
 
-  while ((match = regexEnlaces.exec(html)) !== null) {
-    const slug = (match[2] || match[3] || '').toLowerCase();
-    const textoEnlace = limpiarHtml(match[4]);
-    if (!slug || !textoEnlace || slug.startsWith('autores') || slug.startsWith('buscar')) continue;
-    if (!encontrados.has(slug)) {
-      encontrados.set(slug, {
-        id: slug,
-        tituloCrudo: textoEnlace,
-        url: `https://www.daypo.com/${slug}.html`
-      });
+  for (let pagina = 1; pagina <= 4; pagina += 1) {
+    const urlPagina = pagina === 1 ? PERFIL_DAYPO_BASE : `${PERFIL_DAYPO_BASE}&p=${pagina}`;
+    const res = await fetch(urlPagina, {
+      headers: {
+        'User-Agent': 'Mozilla/5.0 (compatible; FelixCoqueBot/1.0; +https://felixcoque.dev)'
+      },
+      cache: 'no-store'
+    });
+
+    if (!res.ok) {
+      if (pagina === 1) throw new Error(`Daypo respondió con estado ${res.status}`);
+      break;
     }
+
+    const buffer = await res.arrayBuffer();
+    const html = decodificarHtmlBuffer(buffer);
+
+    const regexEnlaces = /<a[^>]+href=["'](https?:\/\/www\.daypo\.com\/([a-z0-9-]+)\.html|\/?([a-z0-9-]+)\.html)["'][^>]*>([\s\S]*?)<\/a>/gi;
+    let nuevosEnEstaPagina = 0;
+    let match;
+
+    while ((match = regexEnlaces.exec(html)) !== null) {
+      const slug = (match[2] || match[3] || '').toLowerCase();
+      const textoEnlace = limpiarHtml(match[4]);
+      if (
+        !slug
+        || !textoEnlace
+        || SLUGS_EXCLUIDOS.has(slug)
+        || slug.startsWith('autores')
+        || slug.startsWith('buscar')
+      ) {
+        continue;
+      }
+      if (!encontrados.has(slug)) {
+        encontrados.set(slug, {
+          id: slug,
+          tituloCrudo: textoEnlace,
+          url: `https://www.daypo.com/${slug}.html`
+        });
+        nuevosEnEstaPagina += 1;
+      }
+    }
+
+    if (nuevosEnEstaPagina === 0) break;
   }
 
   return Array.from(encontrados.values());
@@ -221,7 +258,18 @@ async function extraerTestsDesdePerfilDaypo() {
 export async function sincronizarDaypo() {
   const guardados = await redisGet(REDIS_KEY_DAYPO);
   const listaActual = Array.isArray(guardados) && guardados.length > 0 ? guardados : [...enlacesBase];
-  const mapaPorId = new Map(listaActual.map((item) => [item.id, item]));
+  const idsBase = new Set(enlacesBase.map((item) => item.id));
+  const mapaPorId = new Map();
+
+  for (const item of listaActual) {
+    if (SLUGS_EXCLUIDOS.has(item.id)) continue;
+    if (!idsBase.has(item.id) && item.grupo === 'Otros') {
+      const { categoria, grupo } = clasificarGrupoYCategoria(item.materia, item.descripcion);
+      mapaPorId.set(item.id, { ...item, categoria, grupo });
+    } else {
+      mapaPorId.set(item.id, item);
+    }
+  }
 
   for (const baseItem of enlacesBase) {
     if (!mapaPorId.has(baseItem.id)) {
@@ -233,10 +281,12 @@ export async function sincronizarDaypo() {
   let agregados = 0;
 
   for (const item of enPerfil) {
-    if (mapaPorId.has(item.id)) continue;
+    if (mapaPorId.has(item.id) || SLUGS_EXCLUIDOS.has(item.id)) continue;
 
     const detalle = await obtenerDetalleTestDaypo(item.url);
-    const descripcion = detalle?.descripcion || 'UNEMI PRIMER SEMESTRE';
+    if (!detalle || detalle.preguntas <= 0) continue;
+
+    const descripcion = detalle.descripcion || 'UNEMI PRIMER SEMESTRE';
     const { categoria, grupo } = clasificarGrupoYCategoria(item.tituloCrudo, descripcion);
 
     const nuevoRegistro = {
@@ -247,9 +297,9 @@ export async function sincronizarDaypo() {
       url: item.url,
       descripcion: descripcion.toUpperCase(),
       autor: 'COQUE FÉLIX',
-      fechaCreacion: detalle?.fechaCreacion || new Date().toISOString().slice(0, 10),
-      categoriaDaypo: detalle?.categoriaDaypo || 'Otros',
-      preguntas: detalle?.preguntas || 0
+      fechaCreacion: detalle.fechaCreacion || new Date().toISOString().slice(0, 10),
+      categoriaDaypo: detalle.categoriaDaypo || 'Otros',
+      preguntas: detalle.preguntas
     };
 
     mapaPorId.set(item.id, nuevoRegistro);
@@ -257,9 +307,7 @@ export async function sincronizarDaypo() {
   }
 
   const listaFinal = Array.from(mapaPorId.values());
-  if (agregados > 0 || !guardados) {
-    await redisSet(REDIS_KEY_DAYPO, listaFinal);
-  }
+  await redisSet(REDIS_KEY_DAYPO, listaFinal);
 
   return {
     enlaces: listaFinal,
@@ -295,7 +343,8 @@ export async function GET(request) {
   try {
     const guardados = await redisGet(REDIS_KEY_DAYPO);
     if (Array.isArray(guardados) && guardados.length > 0) {
-      return jsonResponse({ enlaces: guardados, origen: 'redis' });
+      const limpios = guardados.filter((item) => !SLUGS_EXCLUIDOS.has(item.id));
+      return jsonResponse({ enlaces: limpios, origen: 'redis' });
     }
   } catch (error) {
     console.error('Error leyendo Daypo desde Redis:', error);

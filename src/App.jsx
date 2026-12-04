@@ -2201,7 +2201,7 @@ export default function App() {
             </div>
 
             {enlacesDaypoFiltrados.length > 0 ? (
-              <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                 {enlacesDaypoFiltrados.map((enlace) => {
                   const calificacion = calificacionesDaypo[enlace.id] ?? {
                     promedio: 0,
@@ -2215,101 +2215,75 @@ export default function App() {
                   return (
                     <article
                       key={enlace.id}
-                      className="flex flex-col rounded-2xl border border-[#D8E2EB] border-t-4 border-t-[#FF6B00] bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
+                      className="flex flex-col justify-between rounded-xl border border-[#D8E2EB] border-t-4 border-t-[#FF6B00] bg-white p-3.5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
                     >
-                      <div className="flex flex-wrap gap-2">
-                        <span className="rounded-full bg-[#EAF2F8] px-2.5 py-1 font-mono text-[10px] font-bold uppercase text-[#002B49]">
-                          {enlace.categoria}
-                        </span>
-                        <span className="rounded-full bg-[#FFF1E6] px-2.5 py-1 font-mono text-[10px] font-bold uppercase text-[#7A3500]">
-                          {enlace.grupo}
-                        </span>
+                      <div>
+                        <div className="flex flex-wrap items-center justify-between gap-1">
+                          <span className="rounded-full bg-[#EAF2F8] px-2 py-0.5 font-mono text-[9px] font-bold uppercase text-[#002B49]">
+                            {enlace.categoria}
+                          </span>
+                          <span className="rounded-full bg-[#FFF1E6] px-2 py-0.5 font-mono text-[9px] font-bold uppercase text-[#7A3500]">
+                            {enlace.grupo}
+                          </span>
+                        </div>
+
+                        <h3 className="mt-2.5 line-clamp-2 text-xs font-black uppercase leading-snug text-[#002B49]" title={enlace.materia}>
+                          {enlace.materia}
+                        </h3>
+                        <p className="mt-1 line-clamp-2 text-[11px] leading-relaxed text-zinc-500" title={enlace.descripcion}>
+                          {enlace.descripcion}
+                        </p>
                       </div>
-                      <h3 className="mt-4 text-base font-black uppercase leading-snug text-[#002B49]">
-                        {enlace.materia}
-                      </h3>
-                      <p className="mt-2 text-sm leading-relaxed text-zinc-600">{enlace.descripcion}</p>
 
-                      <dl className="mt-4 grid grid-cols-2 gap-3 rounded-xl bg-[#F4F7FA] p-3 text-xs">
-                        <div>
-                          <dt className="font-bold uppercase tracking-wide text-zinc-500">Creado</dt>
-                          <dd className="mt-1 flex items-center gap-1.5 font-semibold text-[#002B49]">
-                            <CalendarDays size={14} /> {formatearFechaDaypo(enlace.fechaCreacion)}
-                          </dd>
+                      <div className="mt-3 space-y-2.5">
+                        <div className="flex items-center justify-between rounded-lg bg-[#F4F7FA] px-2.5 py-1.5 text-[11px] font-semibold text-[#002B49]">
+                          <span className="flex items-center gap-1">
+                            <CalendarDays size={12} className="text-[#3B6988]" /> {formatearFechaDaypo(enlace.fechaCreacion)}
+                          </span>
+                          <span className="flex items-center gap-1 font-bold">
+                            <ClipboardList size={12} className="text-[#FF6B00]" /> {enlace.preguntas} preg.
+                          </span>
                         </div>
-                        <div>
-                          <dt className="font-bold uppercase tracking-wide text-zinc-500">Preguntas</dt>
-                          <dd className="mt-1 flex items-center gap-1.5 font-semibold text-[#002B49]">
-                            <ClipboardList size={14} /> {enlace.preguntas}
-                          </dd>
-                        </div>
-                        <div>
-                          <dt className="font-bold uppercase tracking-wide text-zinc-500">Categoría Daypo</dt>
-                          <dd className="mt-1 font-semibold text-[#002B49]">{enlace.categoriaDaypo}</dd>
-                        </div>
-                        <div>
-                          <dt className="font-bold uppercase tracking-wide text-zinc-500">Autor</dt>
-                          <dd className="mt-1 font-semibold text-[#002B49]">{enlace.autor}</dd>
-                        </div>
-                      </dl>
 
-                      <div className="mt-4 rounded-xl border border-[#D8E2EB] p-3">
-                        <div className="flex flex-wrap items-center justify-between gap-2">
-                          <span className="text-xs font-bold text-[#002B49]">Valoración de la comunidad</span>
-                          <span className="flex items-center gap-1 text-xs font-semibold text-zinc-600">
-                            <span className="flex" aria-hidden="true">
-                              {[1, 2, 3, 4, 5].map((estrella) => (
+                        <div className="flex items-center justify-between rounded-lg border border-[#D8E2EB] px-2 py-1.5">
+                          <div className="flex items-center gap-0.5" role="group" aria-label={`Tu valoración para ${enlace.materia}`}>
+                            {[1, 2, 3, 4, 5].map((valor) => (
+                              <button
+                                key={valor}
+                                type="button"
+                                aria-label={`Calificar ${enlace.materia} con ${valor} ${valor === 1 ? 'estrella' : 'estrellas'}`}
+                                aria-pressed={calificacion.miCalificacion === valor}
+                                disabled={!idVotanteDaypo || calificandoDaypoId !== null}
+                                onMouseEnter={() => setCalificacionHoverDaypo({ id: enlace.id, valor })}
+                                onMouseLeave={() => setCalificacionHoverDaypo({ id: '', valor: 0 })}
+                                onFocus={() => setCalificacionHoverDaypo({ id: enlace.id, valor })}
+                                onBlur={() => setCalificacionHoverDaypo({ id: '', valor: 0 })}
+                                onClick={() => void calificarTestDaypo(enlace.id, valor)}
+                                className="rounded p-0.5 text-amber-500 transition hover:bg-amber-50 disabled:cursor-not-allowed disabled:opacity-50"
+                              >
                                 <Star
-                                  key={estrella}
                                   size={14}
-                                  className={estrella <= Math.round(calificacion.promedio)
-                                    ? 'fill-amber-400 text-amber-500'
-                                    : 'text-zinc-300'}
+                                  className={valor <= estrellasActivas ? 'fill-amber-400 text-amber-500' : 'text-zinc-300'}
                                 />
-                              ))}
-                            </span>
+                              </button>
+                            ))}
+                          </div>
+                          <span className="font-mono text-[10px] font-bold text-zinc-600">
                             {calificacion.cantidad > 0
                               ? `${calificacion.promedio.toFixed(1)} (${calificacion.cantidad})`
                               : 'Sin votos'}
                           </span>
                         </div>
-                        <div className="mt-2 flex items-center gap-1" role="group" aria-label={`Tu valoración para ${enlace.materia}`}>
-                          {[1, 2, 3, 4, 5].map((valor) => (
-                            <button
-                              key={valor}
-                              type="button"
-                              aria-label={`Calificar ${enlace.materia} con ${valor} ${valor === 1 ? 'estrella' : 'estrellas'}`}
-                              aria-pressed={calificacion.miCalificacion === valor}
-                              disabled={!idVotanteDaypo || calificandoDaypoId !== null}
-                              onMouseEnter={() => setCalificacionHoverDaypo({ id: enlace.id, valor })}
-                              onMouseLeave={() => setCalificacionHoverDaypo({ id: '', valor: 0 })}
-                              onFocus={() => setCalificacionHoverDaypo({ id: enlace.id, valor })}
-                              onBlur={() => setCalificacionHoverDaypo({ id: '', valor: 0 })}
-                              onClick={() => void calificarTestDaypo(enlace.id, valor)}
-                              className="rounded p-1 text-amber-500 transition hover:bg-amber-50 disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#FF6B00]"
-                            >
-                              <Star
-                                size={20}
-                                className={valor <= estrellasActivas ? 'fill-amber-400 text-amber-500' : 'text-zinc-300'}
-                              />
-                            </button>
-                          ))}
-                          <span className="ml-1 text-[11px] text-zinc-500">
-                            {calificacion.miCalificacion
-                              ? `Tu voto: ${calificacion.miCalificacion}/5 · puedes cambiarlo`
-                              : 'Califica este test'}
-                          </span>
-                        </div>
-                      </div>
 
-                      <a
-                        href={enlace.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="mt-5 inline-flex items-center justify-center gap-2 rounded-xl bg-[#002B49] px-4 py-2.5 text-xs font-bold text-white transition hover:bg-[#073759] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF6B00]"
-                      >
-                        Abrir en Daypo <ExternalLink size={14} />
-                      </a>
+                        <a
+                          href={enlace.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-[#002B49] px-3 py-2 text-[11px] font-bold text-white transition hover:bg-[#073759]"
+                        >
+                          Abrir en Daypo <ExternalLink size={12} />
+                        </a>
+                      </div>
                     </article>
                   );
                 })}
