@@ -3,7 +3,7 @@ import enlacesBase from '../src/data/daypo.json' with { type: 'json' };
 import bancosSimuladores from '../src/data/bancos.json' with { type: 'json' };
 
 const PERFIL_DAYPO_BASE = 'https://www.daypo.com/autores.php?t=373507';
-const REDIS_KEY_DAYPO = 'daypo:enlaces:v1';
+const REDIS_KEY_DAYPO = 'daypo:enlaces:v2';
 
 const SLUGS_EXCLUIDOS = new Set([
   'crear-test',
@@ -21,6 +21,28 @@ const SLUGS_EXCLUIDOS = new Set([
   'login',
   'recuperar'
 ]);
+
+const ORDEN_GRUPOS = [
+  'Décimo semestre',
+  'Noveno semestre',
+  'Octavo semestre',
+  'Séptimo semestre',
+  'Sexto semestre',
+  'Quinto semestre',
+  'Cuarto semestre',
+  'Tercer semestre',
+  'Segundo semestre',
+  'Primer semestre',
+  'Examen de módulos',
+  'Propedéutico',
+  'Inspectoría',
+  'Leyes y reglamentos',
+  'Compras públicas',
+  'CAM XXIII',
+  'CAM XXII',
+  'Cultura general militar',
+  'CAM XXI'
+];
 
 const jsonResponse = (body, status = 200) =>
   new Response(JSON.stringify(body), {
@@ -97,6 +119,16 @@ const limpiarHtml = (texto) =>
     .replace(/\s+/g, ' ')
     .trim();
 
+const normalizarClaveMateria = (titulo) =>
+  limpiarHtml(titulo)
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toUpperCase()
+    .replace(/^\d+[_\-\s]+/, '')
+    .replace(/\bCOFE\b/g, '')
+    .replace(/[^A-Z0-9]+/g, ' ')
+    .trim();
+
 const clasificarGrupoYCategoria = (titulo, descripcion = '') => {
   const texto = `${titulo} ${descripcion}`
     .normalize('NFD')
@@ -151,6 +183,16 @@ const formatearMateria = (titulo) =>
     .replace(/\s*-?\s*COFE\s*$/i, '')
     .replace(/\s+/g, ' ')
     .trim();
+
+const ordenarEnlaces = (lista) =>
+  [...lista].sort((a, b) => {
+    const idxA = ORDEN_GRUPOS.indexOf(a.grupo);
+    const idxB = ORDEN_GRUPOS.indexOf(b.grupo);
+    const posA = idxA === -1 ? 999 : idxA;
+    const posB = idxB === -1 ? 999 : idxB;
+    if (posA !== posB) return posA - posB;
+    return String(a.materia || '').localeCompare(String(b.materia || ''), 'es');
+  });
 
 const parsearFechaDaypo = (textoFecha) => {
   const limpia = limpiarHtml(textoFecha);
@@ -216,10 +258,7 @@ async function extraerTestsDesdePerfilDaypo() {
       cache: 'no-store'
     });
 
-    if (!res.ok) {
-      if (pagina === 1) break;
-      break;
-    }
+    if (!res.ok) break;
 
     const buffer = await res.arrayBuffer();
     const html = decodificarHtmlBuffer(buffer);
@@ -257,26 +296,24 @@ async function extraerTestsDesdePerfilDaypo() {
 }
 
 export async function sincronizarDaypo() {
-  const guardados = await redisGet(REDIS_KEY_DAYPO);
-  const listaActual = Array.isArray(guardados) && guardados.length > 0 ? guardados : [...enlacesBase];
-  const mapaPorId = new Map();
-
-  for (const item of listaActual) {
-    if (SLUGS_EXCLUIDOS.has(item.id)) continue;
-    mapaPorId.set(item.id, item);
-  }
+  // Partir siempre de los 66 enlaces oficiales limpios para eliminar cualquier duplicado previo
+  const mapaPorClave = new Map();
+  const idsRegistrados = new Set();
 
   for (const baseItem of enlacesBase) {
-    if (!mapaPorId.has(baseItem.id)) {
-      mapaPorId.set(baseItem.id, baseItem);
-    }
+    if (SLUGS_EXCLUIDOS.has(baseItem.id)) continue;
+    const clave = normalizarClaveMateria(baseItem.materia);
+    mapaPorClave.set(clave, baseItem);
+    idsRegistrados.add(baseItem.id);
   }
 
   let agregados = 0;
 
-  // 1. Cruzar con los 72 bancos locales de simuladores (garantiza Primer Semestre completo)
+  // Agregar únicamente los bancos nuevos (Primer Semestre) que no existan ya por nombre normalizado
   for (const banco of bancosSimuladores) {
-    if (!banco?.id || mapaPorId.has(banco.id) || SLUGS_EXCLUIDOS.has(banco.id)) continue;
+    if (!banco?.id || idsRegistrados.has(banco.id) || SLUGS_EXCLUIDOS.has(banco.id)) continue;
+    const clave = normalizarClaveMateria(banco.titulo || banco.id);
+    if (!clave || mapaPorClave.has(clave)) continue;
 
     const urlDaypo = `https://www.daypo.com/${banco.id}.html`;
     const detalle = await obtenerDetalleTestDaypo(urlDaypo);
@@ -285,7 +322,7 @@ export async function sincronizarDaypo() {
       `${banco.subcategoria || ''} ${banco.semestre || ''} ${detalle?.descripcion || ''}`
     );
 
-    mapaPorId.set(banco.id, {
+    mapaPorClave.set(clave, {
       id: banco.id,
       materia: formatearMateria(banco.titulo || banco.id),
       categoria: banco.categoria || categoria,
@@ -297,13 +334,16 @@ export async function sincronizarDaypo() {
       categoriaDaypo: detalle?.categoriaDaypo || 'Otros',
       preguntas: detalle?.preguntas || (Array.isArray(banco.preguntas) ? banco.preguntas.length : 0)
     });
+    idsRegistrados.add(banco.id);
     agregados += 1;
   }
 
-  // 2. Revisar perfil público de Daypo para detectar futuros tests externos
+  // Revisar perfil público de Daypo para futuros tests nuevos
   const enPerfil = await extraerTestsDesdePerfilDaypo();
   for (const item of enPerfil) {
-    if (mapaPorId.has(item.id) || SLUGS_EXCLUIDOS.has(item.id)) continue;
+    if (idsRegistrados.has(item.id) || SLUGS_EXCLUIDOS.has(item.id)) continue;
+    const clave = normalizarClaveMateria(item.tituloCrudo);
+    if (!clave || mapaPorClave.has(clave)) continue;
 
     const detalle = await obtenerDetalleTestDaypo(item.url);
     if (!detalle || detalle.preguntas <= 0) continue;
@@ -311,7 +351,7 @@ export async function sincronizarDaypo() {
     const descripcion = detalle.descripcion || 'UNEMI';
     const { categoria, grupo } = clasificarGrupoYCategoria(item.tituloCrudo, descripcion);
 
-    mapaPorId.set(item.id, {
+    mapaPorClave.set(clave, {
       id: item.id,
       materia: formatearMateria(item.tituloCrudo),
       categoria,
@@ -323,10 +363,11 @@ export async function sincronizarDaypo() {
       categoriaDaypo: detalle.categoriaDaypo || 'Otros',
       preguntas: detalle.preguntas
     });
+    idsRegistrados.add(item.id);
     agregados += 1;
   }
 
-  const listaFinal = Array.from(mapaPorId.values());
+  const listaFinal = ordenarEnlaces(Array.from(mapaPorClave.values()));
   await redisSet(REDIS_KEY_DAYPO, listaFinal);
 
   return {
@@ -362,12 +403,13 @@ export async function GET(request) {
   try {
     const guardados = await redisGet(REDIS_KEY_DAYPO);
     if (Array.isArray(guardados) && guardados.length > 0) {
-      const limpios = guardados.filter((item) => !SLUGS_EXCLUIDOS.has(item.id));
-      return jsonResponse({ enlaces: limpios, origen: 'redis' });
+      return jsonResponse({ enlaces: ordenarEnlaces(guardados), origen: 'redis' });
     }
+    const inicializado = await sincronizarDaypo();
+    return jsonResponse({ enlaces: inicializado.enlaces, origen: 'auto-sync' });
   } catch (error) {
-    console.error('Error leyendo Daypo desde Redis:', error);
+    console.error('Error leyendo Daypo:', error);
   }
 
-  return jsonResponse({ enlaces: enlacesBase, origen: 'local' });
+  return jsonResponse({ enlaces: ordenarEnlaces(enlacesBase), origen: 'local' });
 }
