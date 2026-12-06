@@ -1,4 +1,4 @@
-AUDITORÍA DE BANCOS.JSON (72 simuladores)
+AUDITORÍA DE BANCOS.JSON (78 simuladores)
 ======================================================================
 
 ■ 11_HISTORIA CAM XXI COFE (id: 11-historia-cam-xxi-cofe | total: 300 preg.)
@@ -241,10 +241,6 @@ AUDITORÍA DE BANCOS.JSON (72 simuladores)
 ■ CÁLCULO DIFERENCIAL COFE (id: calculo-diferencial-cofe | total: 6 preg.)
    - P1: DOS PREGUNTAS PEGADAS en enunciado -> 'Desarrolle: RESPUESTAS: 3 Dadas las funciones f / R -> R / f * (x) = x ^ 2 ...'
    - P3: DOS PREGUNTAS PEGADAS en enunciado -> 'Considera las funciones h(x) = log(x) * yk(x) = e ^ x + 1 Determina (k o h)...'
-
-■ FUNDAMENTOS DE TECNOLOGÍAS DE INFORMACIÓN COFE (id: fundamentos-de-tecnologias-de-informacion-cofe | total: 10 preg.)
-   - P8: SOLO 2 OPCIONES -> ['Caché', 'Memoria ROM']
-   - P9: Tiene 5 opciones (revisar si sobra 1)
 
 ■ FUNDAMENTOS MATEMÁTICOS COFE (id: fundamentos-matematicos-cofe | total: 14 preg.)
    - P12: SOLO 3 OPCIONES -> ['d.', 'a.', 'c.']
@@ -566,5 +562,12 @@ AUDITORÍA DE BANCOS.JSON (72 simuladores)
    - P51: Tiene 6 opciones (revisar si sobra 1)
    - P52: Tiene 6 opciones (revisar si sobra 1)
 
+■ GESTION DE SISTEMAS DE CALIDAD COFE (id: gestion-de-sistemas-de-calidad-cofe | total: 80 preg.)
+   - P25 Op3: Posible ruido PDF -> 'La afirmación es correcta porque una herramienta automatizad'
+
+■ SISTEMA DE GESTION DE LA SEGURIDAD DE LA INFORMACION COFE (id: sistema-de-gestion-de-la-seguridad-de-la-informacion-cofe | total: 21 preg.)
+   - P13: DOS PREGUNTAS PEGADAS en enunciado -> 'Realizar el siguiente inverso multiplicativo de (2,27) RESPUESTAS: 14 En cr...'
+   - P21: DOS PREGUNTAS PEGADAS en enunciado -> 'Descifrar el siguiente mensaje por el método del Cesar: VL HVWXGLR DSUXHER ...'
+
 ======================================================================
-RESUMEN: 9677 preguntas totales | 481 hallazgos detectados.
+RESUMEN: 9885 preguntas totales | 482 hallazgos detectados.
