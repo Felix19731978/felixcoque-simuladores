@@ -138647,10 +138647,10 @@
       {
         "pregunta": "Un cliente envía una solicitud /pedidos y otra /usuarios a la misma dirección pública. ¿Qué función puede realizar una API Gateway?",
         "opciones": [
-          "Obligar al usuario a conocer la dirección interna de cada microservicio antes de conectarse",
           "Analizar la ruta de la solicitud y enviarla al microservicio responsable de cada recurso",
           "Asignar la misma solicitud a todos los microservicios sin identificar su destino",
-          "Eliminar los protocolos HTTP para que los servicios se comuniquen únicamente por hardware"
+          "Eliminar los protocolos HTTP para que los servicios se comuniquen únicamente por hardware",
+          "Obligar al usuario a conocer la dirección interna de cada microservicio antes de conectarse"
         ],
         "correctas": [
           0
@@ -138661,10 +138661,10 @@
       {
         "pregunta": "¿Qué problema resuelve principalmente un Service de Kubernetes?",
         "opciones": [
-          "Proporcionar acceso estable a Pods cuyas direcciones pueden cambiar",
-          "Proporcionar credenciales privadas a Pods cuyos usuarios pueden cambiar",
           "Proporcionar imágenes actualizadas a Pods cuyos programas pueden cambiar",
-          "Proporcionar almacenamiento permanente a Pods cuyos archivos pueden cambiar"
+          "Proporcionar acceso estable a Pods cuyas direcciones pueden cambiar",
+          "Proporcionar almacenamiento permanente a Pods cuyos archivos pueden cambiar",
+          "Proporcionar credenciales privadas a Pods cuyos usuarios pueden cambiar"
         ],
         "correctas": [
           0
@@ -138675,9 +138675,9 @@
       {
         "pregunta": "¿Qué significa transparencia en el contexto de los sistemas distribuidos?",
         "opciones": [
-          "Mostrar al usuario todos los detalles físicos de cada servidor antes de utilizar cualquier servicio disponible",
           "Ocultar al usuario parte de la complejidad asociada con la ubicación, acceso o distribución de los recursos",
           "Obligar a que cada usuario seleccione manualmente el servidor responsable de procesar cada solicitud",
+          "Mostrar al usuario todos los detalles físicos de cada servidor antes de utilizar cualquier servicio disponible",
           "Evitar que los nodos intercambien información para impedir dependencias entre los componentes del sistema"
         ],
         "correctas": [
@@ -138689,8 +138689,8 @@
       {
         "pregunta": "¿Cuál es una ventaja habitual de la arquitectura cliente-servidor?",
         "opciones": [
-          "Evita la necesidad de conexiones de red entre los usuarios y los servicios principales",
           "Elimina completamente la posibilidad de que el servidor se convierta en un punto crítico",
+          "Evita la necesidad de conexiones de red entre los usuarios y los servicios principales",
           "Facilita la administración centralizada de datos, servicios, seguridad y actualizaciones",
           "Permite que todos los clientes funcionen como servidores sin requerir configuración adicional"
         ],
@@ -138703,10 +138703,10 @@
       {
         "pregunta": "¿Qué representa un registro de imágenes como Docker Hub?",
         "opciones": [
-          "Un servicio para almacenar y distribuir imágenes Docker",
+          "Un servicio para ejecutar y supervisar contenedores locales.",
           "Un servicio para compilar y depurar programas Java",
           "Un servicio para conectar y administrar dispositivos físicos",
-          "Un servicio para ejecutar y supervisar contenedores locales."
+          "Un servicio para almacenar y distribuir imágenes Docker"
         ],
         "correctas": [
           0
@@ -138717,10 +138717,10 @@
       {
         "pregunta": "En el laboratorio de docker, ¿Qué permite comprobar la ejecución de docker run hello-world?",
         "opciones": [
-          "Que Docker puede entrenar y evaluar modelos predictivos",
           "Que Docker puede configurar y administrar routers físicos",
+          "Que Docker puede detectar y eliminar programas maliciosos",
           "Que Docker puede descargar y ejecutar un contenedor",
-          "Que Docker puede detectar y eliminar programas maliciosos"
+          "Que Docker puede entrenar y evaluar modelos predictivos"
         ],
         "correctas": [
           0
@@ -138732,9 +138732,9 @@
         "pregunta": "En el laboratorio de Kubernetes, ¿Qué tipo de Service se utiliza para exponer la aplicación?",
         "opciones": [
           "ClusterIP",
-          "NodePort",
+          "LoadBalancer",
           "ExternalName",
-          "LoadBalancer"
+          "NodePort"
         ],
         "correctas": [
           0
@@ -138745,10 +138745,10 @@
       {
         "pregunta": "En AWS Cloud Practitioner Essentials, ¿para qué se utiliza principalmente Amazon EC2?",
         "opciones": [
-          "Para ejecutar servidores virtuales con capacidad de cómputo configurable en la nube de AWS",
+          "Para almacenar objetos sin necesidad de utilizar instancias o sistemas operativos",
           "Para registrar nombres de dominio y resolver exclusivamente consultas DNS externas",
-          "Para crear únicamente redes privadas sin ejecutar aplicaciones o sistemas operativos",
-          "Para almacenar objetos sin necesidad de utilizar instancias o sistemas operativos"
+          "Para ejecutar servidores virtuales con capacidad de cómputo configurable en la nube de AWS",
+          "Para crear únicamente redes privadas sin ejecutar aplicaciones o sistemas operativos"
         ],
         "correctas": [
           0
@@ -138759,9 +138759,9 @@
       {
         "pregunta": "¿Qué función cumplen habitualmente los archivos .proto en gRPC?",
         "opciones": [
-          "Registrar usuarios, contraseñas privadas y permisos de administración",
-          "Configurar procesadores, dispositivos físicos y conexiones de alimentación",
           "Almacenar imágenes, archivos multimedia y copias de seguridad",
+          "Configurar procesadores, dispositivos físicos y conexiones de alimentación",
+          "Registrar usuarios, contraseñas privadas y permisos de administración",
           "Definir servicios, métodos remotos y estructuras de mensajes"
         ],
         "correctas": [
@@ -138774,9 +138774,9 @@
         "pregunta": "En el documento analizado en la semana 5, antes de elegir servicios de red, ¿qué acción se recomienda realizar?",
         "opciones": [
           "Crear todas las subredes posibles antes de identificar los requisitos de la organización",
-          "Utilizar siempre la misma arquitectura independientemente del tamaño y propósito de la empresa",
           "Seleccionar al azar los servicios disponibles para comprobar posteriormente si son necesarios",
-          "Evaluar necesidades actuales y futuras considerando usuarios, aplicaciones, tráfico y seguridad"
+          "Evaluar necesidades actuales y futuras considerando usuarios, aplicaciones, tráfico y seguridad",
+          "Utilizar siempre la misma arquitectura independientemente del tamaño y propósito de la empresa"
         ],
         "correctas": [
           0
@@ -138787,9 +138787,9 @@
       {
         "pregunta": "¿Cuál es el objetivo principal de la tolerancia a fallos en un sistema distribuido?",
         "opciones": [
-          "Evitar completamente cualquier falla mediante el uso de un único servidor con mayores recursos de procesamiento",
-          "Mantener el servicio operativo o degradarlo de forma controlada cuando uno o varios componentes presentan fallas",
           "Eliminar la redundancia para reducir la cantidad de componentes que podrían presentar problemas",
+          "Mantener el servicio operativo o degradarlo de forma controlada cuando uno o varios componentes presentan fallas",
+          "Evitar completamente cualquier falla mediante el uso de un único servidor con mayores recursos de procesamiento",
           "Detener automáticamente todos los servicios cuando un nodo deja de responder para conservar la consistencia"
         ],
         "correctas": [
@@ -138801,10 +138801,10 @@
       {
         "pregunta": "¿Qué significa escalar horizontalmente una aplicación en Kubernetes?",
         "opciones": [
-          "Modificar la capacidad de discos según las necesidades",
-          "Modificar la potencia de procesadores según las necesidades",
           "Modificar la cantidad de réplicas según las necesidades",
-          "Modificar la memoria de servidores según las necesidades"
+          "Modificar la potencia de procesadores según las necesidades",
+          "Modificar la memoria de servidores según las necesidades",
+          "Modificar la capacidad de discos según las necesidades"
         ],
         "correctas": [
           0
@@ -138815,9 +138815,9 @@
       {
         "pregunta": "Una aplicación necesita mantener grandes volúmenes de información directamente en memoria RAM. ¿Qué tipo de VM resulta más apropiado?",
         "opciones": [
-          "Una máquina configurada sin memoria adicional para reducir el consumo",
           "Una máquina optimizada para memoria",
           "Una máquina diseñada exclusivamente para tareas de red de capa 2",
+          "Una máquina configurada sin memoria adicional para reducir el consumo",
           "Una máquina optimizada únicamente para almacenamiento de objetos"
         ],
         "correctas": [
@@ -138829,10 +138829,10 @@
       {
         "pregunta": "¿Qué diferencia caracteriza a los contenedores frente a las máquinas virtuales tradicionales?",
         "opciones": [
-          "Emulan todos los componentes físicos del equipo anfitrión",
-          "Requieren un kernel independiente para cada aplicación ejecutada",
+          "Comparten el kernel del sistema operativo anfitrión compatible",
           "Instalan obligatoriamente sistemas operativos completos para cada aplicación",
-          "Comparten el kernel del sistema operativo anfitrión compatible"
+          "Emulan todos los componentes físicos del equipo anfitrión",
+          "Requieren un kernel independiente para cada aplicación ejecutada"
         ],
         "correctas": [
           0
@@ -138843,10 +138843,1158 @@
       {
         "pregunta": "En el laboratorio de Kubernetes, ¿Qué propiedad configura la zona predeterminada mediante gcloud config set?",
         "opciones": [
-          "core/project",
           "compute/zone",
           "compute/region",
+          "core/project",
           "core/account"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "¿Cuál es un desafío común al trabajar con arquitecturas de microservicios?",
+        "opciones": [
+          "Utilizar obligatoriamente una única tecnología y lenguaje para todos los componentes",
+          "Impedir que diferentes servicios puedan escalar de manera separada dentro de la infraestructura",
+          "Gestionar comunicación, observabilidad, fallos distribuidos y consistencia entre múltiples servicios",
+          "Evitar cualquier tipo de comunicación entre servicios para conservar la independencia total"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "¿Qué es un Pod en Kubernetes?",
+        "opciones": [
+          "La unidad desplegable mínima que contiene uno o varios contenedores",
+          "La interfaz administrativa externa que contiene todos los comandos disponibles",
+          "La imagen ejecutable original que contiene todos los archivos compartidos",
+          "La máquina física principal que contiene todos los nodos trabajadores"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "En el laboratorio de docker, ¿Qué efecto tiene agregar la opción -d al comando docker run?",
+        "opciones": [
+          "Eliminar el contenedor al terminar automáticamente su proceso principal",
+          "Ejecutar el contenedor en segundo plano liberando la terminal",
+          "Detener el contenedor en ejecución conservando su configuración actual",
+          "Descargar la imagen sin ejecutar posteriormente ningún contenedor nuevo."
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "¿Qué describe mejor una arquitectura cliente-servidor?",
+        "opciones": [
+          "Cada componente funciona de forma aislada y no intercambia información con otros equipos",
+          "Todos los nodos tienen exactamente el mismo rol y comparten recursos sin servidores dedicados",
+          "El procesamiento se realiza únicamente en dispositivos finales sin utilizar servicios remotos",
+          "Los clientes solicitan servicios o recursos y uno o más servidores procesan y responden esas solicitudes"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "Una aplicación mantiene varias réplicas de un servicio en distintos servidores y redirige las solicitudes si uno falla. ¿Qué propiedades está fortaleciendo principalmente?",
+        "opciones": [
+          "Aislamiento físico mediante la eliminación de comunicaciones entre los diferentes servidores",
+          "Transparencia de acceso mediante la eliminación completa de los servidores secundarios",
+          "Centralización del procesamiento mediante el uso exclusivo de un único nodo principal",
+          "Disponibilidad y tolerancia a fallos mediante redundancia y continuidad del servicio"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "En el documento analizado en la semana 5, ¿qué función principal cumple una red VPC?",
+        "opciones": [
+          "Crear una red virtual aislada que permite agrupar y segmentar recursos de forma segura",
+          "Crear automáticamente servidores físicos dentro de las instalaciones de la organización",
+          "Convertir una red privada en una red pública sin aplicar políticas de acceso ni seguridad",
+          "Reemplazar todos los sistemas operativos utilizados en las máquinas virtuales de un proyecto"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "En el laboratorio de Kubernetes, ¿Qué imagen se especifica al crear el Deployment?",
+        "opciones": [
+          "gcr.io/google-samples/hello-app:3.0",
+          "gcr.io/google-samples/hello-app:1.0",
+          "gcr.io/google-samples/hello-app:2.0",
+          "gcr.io/google-samples/hello-app:latest"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "En el documento analizado en la semana 5, ¿qué aspectos puede afectar directamente un buen o mal diseño de red?",
+        "opciones": [
+          "Exclusivamente la capacidad del usuario para crear documentos locales",
+          "Únicamente el nombre asignado a las máquinas virtuales del proyecto",
+          "Solamente la apariencia visual de la consola de administración",
+          "Escalabilidad, seguridad, rendimiento y costo de la infraestructura"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "¿Qué permite la publicación de puertos al ejecutar un contenedor?",
+        "opciones": [
+          "Asociar procesos del anfitrión con versiones del repositorio",
+          "Asociar archivos del anfitrión con imágenes del repositorio",
+          "Asociar usuarios del anfitrión con etiquetas del contenedor",
+          "Asociar puertos del anfitrión con puertos del contenedor"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "Si una organización necesita una VM para una carga de trabajo estándar sin requisitos extremos de CPU o memoria, ¿qué familia resulta normalmente apropiada como punto de partida?",
+        "opciones": [
+          "Una familia optimizada exclusivamente para aceleradores",
+          "Una familia diseñada únicamente para almacenamiento intensivo",
+          "Una familia optimizada exclusivamente para memoria",
+          "Una familia de propósito general"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "¿Qué representa un clúster de Kubernetes?",
+        "opciones": [
+          "Un conjunto de tablas que organizan registros relacionados",
+          "Un conjunto de funciones que procesan instrucciones secuenciales",
+          "Un conjunto de nodos que ejecutan aplicaciones contenerizadas",
+          "Un conjunto de archivos que almacenan imágenes comprimidas"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "¿Qué ventaja proporciona Docker al desplegar microservicios?",
+        "opciones": [
+          "Garantizar disponibilidad sin réplicas y evitar cualquier fallo operativo",
+          "Empaquetar servicios con dependencias y desplegarlos de manera independiente",
+          "Eliminar comunicaciones entre servicios y reemplazarlas por almacenamiento local",
+          "Fusionar servicios con dependencias y ejecutarlos como aplicación indivisible"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "En una arquitectura cliente-servidor, ¿cuál es la función principal del servidor?",
+        "opciones": [
+          "Solicitar información a todos los clientes y depender de ellos para ejecutar cada operación",
+          "Proporcionar servicios, datos o recursos a múltiples clientes que realizan solicitudes",
+          "Actuar únicamente como medio físico para transportar señales entre dispositivos finales",
+          "Asignar de forma obligatoria el mismo nivel de procesamiento a todos los nodos conectados"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "¿Cuál es la finalidad principal de gRPC en un sistema distribuido?",
+        "opciones": [
+          "Permitir modificaciones a imágenes gráficas mediante filtros digitales.",
+          "Permitir consultas a archivos locales entre carpetas compartidas",
+          "Permitir llamadas a procedimientos remotos entre aplicaciones distribuidas",
+          "Permitir conexiones a dispositivos físicos mediante cables seriales"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "¿Qué ocurre normalmente cuando termina el proceso principal de un contenedor?",
+        "opciones": [
+          "El contenedor se elimina al finalizar dicho proceso",
+          "La imagen se elimina al finalizar dicho proceso",
+          "El contenedor se detiene al finalizar dicho proceso",
+          "El anfitrión se reinicia al finalizar dicho proceso"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "En el laboratorio de Kubernetes, ¿Qué comando muestra el Service y su dirección externa?",
+        "opciones": [
+          "kubectl get deployment",
+          "kubectl get service",
+          "kubectl get nodes",
+          "kubectl get pods"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "¿Cuál es la finalidad principal de Docker?",
+        "opciones": [
+          "Diseñar y conectar equipos mediante enlaces físicos dedicados",
+          "Detectar y eliminar amenazas mediante herramientas antivirus centralizadas",
+          "Empaquetar y ejecutar aplicaciones mediante contenedores con dependencias",
+          "Almacenar y consultar registros mediante bases relacionales distribuidas"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "¿Qué conjunto de decisiones corresponde a la configuración básica de una VM en Compute Engine?",
+        "opciones": [
+          "Seleccionar región y zona, tipo de máquina, imagen de sistema operativo, disco y opciones de red",
+          "Crear exclusivamente una regla DNS sin especificar recursos de procesamiento ni almacenamiento",
+          "Configurar primero un balanceador global aunque la VM todavía no haya sido creada",
+          "Seleccionar únicamente un nombre para la instancia y dejar sin definir los demás recursos"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "En AWS Cloud Practitioner Essentials, ¿qué servicio resulta apropiado para almacenar objetos como imágenes, copias de seguridad o archivos estáticos?",
+        "opciones": [
+          "AWS Lambda",
+          "Amazon EC2.",
+          "Amazon VPC.",
+          "Amazon S3."
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "¿Qué tecnología utiliza gRPC habitualmente para serializar mensajes?",
+        "opciones": [
+          "Protocol Buffers, mediante una representación binaria estructurada",
+          "Imágenes JPEG, mediante una representación gráfica comprimida",
+          "Archivos CSV, mediante una representación tabular delimitada",
+          "Documentos HTML, mediante una representación visual etiquetada"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "¿Cuál es un ejemplo representativo de un sistema distribuido a gran escala?",
+        "opciones": [
+          "Una computadora doméstica utilizada por una persona para editar documentos y almacenar fotografías",
+          "Un switch de acceso utilizado para conectar varias computadoras dentro de una misma aula",
+          "Una aplicación de escritorio ejecutada de forma independiente sin comunicación con otros sistemas",
+          "Una plataforma global de nube con centros de datos distribuidos que atienden usuarios desde múltiples regiones"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "¿Qué función desempeña un nodo trabajador en Kubernetes?",
+        "opciones": [
+          "Definir todas las políticas comerciales del proveedor contratado",
+          "Reemplazar completamente las funciones administrativas del plano central",
+          "Crear automáticamente el código fuente de aplicaciones nuevas",
+          "Ejecutar los Pods asignados utilizando sus recursos disponibles"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "¿Qué permite realizar una actualización gradual o rolling update?",
+        "opciones": [
+          "Eliminar simultáneamente réplicas antiguas antes de crear versiones nuevas",
+          "Cambiar automáticamente lenguajes originales sin modificar las funcionalidades existentes",
+          "Actualizar exclusivamente archivos locales sin modificar las aplicaciones desplegadas",
+          "Reemplazar progresivamente réplicas antiguas por otras con versiones nuevas"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "En el documento analizado en la semana 5, ¿cuál es el propósito de las reglas de firewall en una red VPC?",
+        "opciones": [
+          "Convertir automáticamente una dirección IP privada en una dirección pública permanente",
+          "Controlar de manera granular el tráfico permitido hacia y desde los recursos de la red",
+          "Crear nuevas regiones de Google Cloud cuando una aplicación requiere mayor capacidad",
+          "Asignar automáticamente más memoria RAM a las instancias cuando aumenta el tráfico"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "En el documento analizado en la semana 5, ¿qué se entiende por arquitectura de red en Google Cloud?",
+        "opciones": [
+          "El diseño de una red virtual que define cómo se conectan y comunican los recursos en la nube",
+          "El conjunto de aplicaciones instaladas localmente que funcionan sin utilizar servicios de red",
+          "El procedimiento para reemplazar máquinas virtuales por dispositivos físicos dentro de una oficina",
+          "El diseño físico de los centros de datos que el usuario debe construir antes de usar Google Cloud"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "En el laboratorio de Kubernetes, ¿Qué servicio administra el clúster?",
+        "opciones": [
+          "Google Cloud Functions",
+          "Google Cloud Storage",
+          "Google Kubernetes Engine",
+          "Google Cloud SQL"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "¿Cuál es un riesgo importante de una arquitectura cliente-servidor mal diseñada?",
+        "opciones": [
+          "Los nodos pueden intercambiar archivos directamente sin autorización del servidor principal",
+          "Los clientes pueden procesar demasiadas solicitudes aunque no exista ningún servidor disponible",
+          "El sistema siempre distribuye automáticamente la carga entre todos los dispositivos conectados",
+          "El servidor puede convertirse en cuello de botella o punto único de falla si no existe redundancia"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "¿Qué caracteriza a una llamada gRPC con streaming bidireccional?",
+        "opciones": [
+          "Cliente y servidor intercambian exclusivamente una solicitud por conexión",
+          "Cliente y servidor necesitan almacenar mensajes mediante archivos compartidos",
+          "Cliente y servidor intercambian múltiples mensajes mediante flujos independientes",
+          "Cliente y servidor transmiten únicamente respuestas sin solicitudes previas."
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "En AWS Cloud Practitioner Essentials, ¿qué beneficio permite aumentar o reducir recursos cuando cambia la demanda?",
+        "opciones": [
+          "La latencia fija, porque obliga a mantener siempre la misma cantidad de recursos",
+          "El almacenamiento local, porque sustituye automáticamente los servicios de cómputo",
+          "La centralización física, porque todos los servicios deben utilizar un único servidor",
+          "La elasticidad, porque permite ajustar la capacidad según las necesidades de la carga"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "Al crear una instancia de Compute Engine, ¿para qué se selecciona una imagen de sistema operativo?",
+        "opciones": [
+          "Para crear el disco de arranque con un sistema operativo compatible como Linux o Windows",
+          "Para asignar automáticamente una dirección IP pública permanente a todas las interfaces",
+          "Para establecer la cantidad máxima de usuarios que podrán conectarse a la red VPC",
+          "Para configurar las reglas de firewall de toda la organización desde el disco de arranque"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "En AWS Cloud Practitioner Essentials, ¿qué diferencia existe entre una Región y una Zona de Disponibilidad?",
+        "opciones": [
+          "Ambos términos representan exactamente el mismo nivel de infraestructura dentro de AWS",
+          "Una Región representa un único servidor físico y una Zona representa una máquina virtual",
+          "Una Zona de Disponibilidad contiene varias Regiones completas dentro de una misma instalación",
+          "Una Región es un área geográfica y contiene varias Zonas de Disponibilidad aisladas entre sí"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "¿Cuál es la diferencia fundamental entre una imagen y un contenedor?",
+        "opciones": [
+          "La imagen es hardware; el contenedor es software",
+          "La imagen es plantilla; el contenedor es instancia",
+          "La imagen es instancia; el contenedor es plantilla",
+          "La imagen es proceso; el contenedor es repositorio"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "¿Qué caracteriza a una imagen pública de sistema operativo en Compute Engine?",
+        "opciones": [
+          "Es una regla de seguridad utilizada para controlar el tráfico entrante y saliente de una VPC",
+          "Es una imagen disponible para los proyectos y mantenida por Google, comunidades o proveedores compatibles",
+          "Es una copia temporal de memoria RAM que desaparece cuando se reinicia la instancia virtual",
+          "Es una imagen creada exclusivamente por el usuario y accesible únicamente desde su equipo local"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "¿Cuál de los siguientes escenarios representa mejor un sistema distribuido de mediana escala?",
+        "opciones": [
+          "Un dispositivo móvil que utiliza únicamente aplicaciones instaladas sin conexión a servicios externos",
+          "Una computadora personal que almacena documentos y ejecuta aplicaciones exclusivamente de forma local",
+          "Una impresora conectada directamente mediante USB a una estación de trabajo individual.",
+          "Una universidad con múltiples servidores que ofrecen aulas virtuales, bases de datos y servicios académicos conectados por red"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "¿Cuál es la función principal de una API Gateway en una arquitectura de microservicios?",
+        "opciones": [
+          "Convertir automáticamente todos los servicios distribuidos en una aplicación monolítica",
+          "Actuar como punto de entrada y dirigir las solicitudes de los clientes hacia los servicios correspondientes",
+          "Ejecutar físicamente todos los microservicios dentro del mismo proceso del sistema operativo",
+          "Reemplazar todas las bases de datos utilizadas por los microservicios de la aplicación"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "¿Cuál es una ventaja importante de desplegar microservicios de manera independiente?",
+        "opciones": [
+          "Impide asignar diferentes recursos de cómputo según las necesidades de cada componente",
+          "Elimina la necesidad de definir contratos de comunicación entre los diferentes servicios",
+          "Permite actualizar o escalar un servicio específico sin desplegar necesariamente toda la aplicación",
+          "Obliga a reiniciar todos los servicios cada vez que se modifica un único componente"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "¿Qué describe mejor la disponibilidad en un sistema distribuido?",
+        "opciones": [
+          "La capacidad de impedir que varios usuarios accedan simultáneamente a un mismo servicio distribuido",
+          "La capacidad del sistema de permanecer accesible y prestar sus servicios durante el mayor tiempo posible",
+          "La capacidad de ejecutar todos los procesos utilizando únicamente un servidor central de alta potencia",
+          "La obligación de almacenar todas las copias de información dentro de un único dispositivo físico"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "En el laboratorio de docker, ¿Qué comando construye la imagen node-app con la etiqueta 0.1 utilizando el directorio actual como contexto?",
+        "opciones": [
+          "docker build -t node-app:1.0",
+          "docker build -t node-app:0.1",
+          "docker build -t node-app:0.2",
+          "docker build -t node-app:latest"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "En el documento analizado en la semana 5, ¿qué beneficio aporta un balanceador de carga a una aplicación distribuida?",
+        "opciones": [
+          "Desactiva los servidores menos utilizados para impedir que exista redundancia dentro de la aplicación",
+          "Elimina las redes VPC para permitir que los usuarios se conecten directamente a las bases de datos",
+          "Obliga a que todas las solicitudes sean procesadas siempre por un único servidor principal",
+          "Distribuye las solicitudes entre varios servidores para reducir sobrecarga y mejorar disponibilidad"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "En el documento analizado en la semana 5, ¿para qué se utiliza Cloud VPN?",
+        "opciones": [
+          "Para establecer túneles seguros y cifrados entre una red local y Google Cloud",
+          "Para crear imágenes personalizadas de sistemas operativos para máquinas virtuales",
+          "Para distribuir tráfico entre varios servidores mediante un balanceador global",
+          "Para almacenar archivos estáticos utilizando la red global de Google como repositorio"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "¿Cuál es la función principal de un Deployment?",
+        "opciones": [
+          "Almacenar contraseñas y certificados privados de aplicaciones del clúster",
+          "Gestionar réplicas y actualizaciones declarativas de conjuntos de Pods",
+          "Reservar discos y almacenamiento persistente para aplicaciones del clúster",
+          "Proporcionar direcciones y descubrimiento estable para aplicaciones del clúster"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "En el laboratorio de docker, ¿Qué comando permite consultar la salida registrada por el contenedor llamado my-app?",
+        "opciones": [
+          "docker logs my-app",
+          "docker rm my-app",
+          "docker inspect my-app",
+          "docker stop my-app"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "¿Cuál es el uso principal de Google Cloud Pricing Calculator al planificar una solución en la nube?",
+        "opciones": [
+          "Medir en tiempo real el rendimiento de las aplicaciones después de ponerlas en producción",
+          "Estimar costos aproximados de servicios y recursos según la configuración y el consumo previstos",
+          "Crear automáticamente todos los recursos de un proyecto sin necesidad de utilizar la consola",
+          "Asignar direcciones IP privadas a todas las instancias virtuales existentes en un proyecto"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "En el laboratorio de docker, ¿Qué significa la opción -p 4000:80 al ejecutar la aplicación?",
+        "opciones": [
+          "Publicar el puerto 4000 del contenedor mediante el 4000 del anfitrión",
+          "Publicar el puerto 4000 del contenedor mediante el 80 del anfitrión",
+          "Publicar el puerto 80 del contenedor mediante el 4000 del anfitrión",
+          "Publicar el puerto 80 del contenedor mediante el 80 del anfitrión"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "¿Cuál es la finalidad principal de Kubernetes?",
+        "opciones": [
+          "Administrar usuarios, contraseñas y documentos mediante directorios locales",
+          "Diseñar imágenes, fotografías y presentaciones mediante herramientas gráficas",
+          "Compilar programas, bibliotecas y controladores mediante instrucciones estáticas",
+          "Automatizar despliegue, escalado y administración de aplicaciones contenerizadas"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "En el laboratorio de Kubernetes, ¿Qué comando elimina el clúster al finalizar?",
+        "opciones": [
+          "gcloud container clusters update lab-cluster",
+          "gcloud container clusters delete lab-cluster",
+          "gcloud container clusters describe lab-cluster",
+          "gcloud container clusters get-credentials lab-cluster"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "¿Cuál es la finalidad principal de los volúmenes de Docker?",
+        "opciones": [
+          "Conservar datos independientemente del ciclo de los contenedores",
+          "Sustituir redes automáticamente durante despliegues de los servicios",
+          "Incrementar procesadores independientemente del hardware de los servidores",
+          "Eliminar imágenes automáticamente durante arranques de los contenedores"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "¿Para qué se utiliza Docker Compose?",
+        "opciones": [
+          "Diseñar y entrenar modelos predictivos con varias capas",
+          "Crear y administrar máquinas físicas con varios procesadores",
+          "Analizar y reparar sistemas operativos con archivos dañados",
+          "Definir y ejecutar aplicaciones compuestas por varios contenedores"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "En el documento analizado en la semana 5, ¿en qué escenario resulta apropiado utilizar Cloud Interconnect?",
+        "opciones": [
+          "Cuando se requiere almacenar una copia local de los archivos sin utilizar servicios de nube",
+          "Cuando se requiere una conexión directa de alto ancho de banda y baja latencia con Google Cloud",
+          "Cuando se desea asignar direcciones IP mediante DHCP dentro de una pequeña red doméstica",
+          "Cuando se necesita instalar una aplicación de escritorio en una computadora sin conexión de red"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "En AWS Cloud Practitioner Essentials, una empresa desea reducir el impacto de la falla de una ubicación. ¿Qué práctica es más adecuada?",
+        "opciones": [
+          "Eliminar las copias redundantes para simplificar la arquitectura de la aplicación",
+          "Ejecutar todas las instancias en una única Zona de Disponibilidad sin redundancia",
+          "Distribuir recursos entre varias Zonas de Disponibilidad dentro de una Región.",
+          "Utilizar solamente una instancia EC2 con mayor capacidad de procesamiento"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "¿Qué describe mejor la capacidad de autorrecuperación de Kubernetes?",
+        "opciones": [
+          "Recuperar archivos eliminados y reconstruir bases mediante sus consultas",
+          "Reiniciar contenedores fallidos y reemplazar Pods mediante sus controladores",
+          "Reparar componentes físicos y sustituir servidores mediante sus operadores",
+          "Corregir errores lógicos y reescribir aplicaciones mediante sus compiladores."
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "¿Qué servicio de Google Cloud permite crear y administrar máquinas virtuales?",
+        "opciones": [
+          "Cloud SQL.",
+          "Cloud CDN",
+          "Cloud Storage",
+          "Compute Engine"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "¿Cuál definición describe mejor a un sistema distribuido?",
+        "opciones": [
+          "Red local formada únicamente por dispositivos finales que comparten un medio físico de comunicación",
+          "Conjunto de dispositivos conectados que funcionan de manera aislada sin intercambiar información entre sus componentes",
+          "Conjunto de computadoras autónomas que cooperan mediante una red y se presentan al usuario como un sistema integrado",
+          "Equipo central de gran capacidad que ejecuta todos los procesos sin apoyarse en otros nodos de procesamiento"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "En el laboratorio de Kubernetes, ¿Qué subcomando de gcloud container clusters crea labcluster?",
+        "opciones": [
+          "describe",
+          "create",
+          "list",
+          "delete"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "En el laboratorio de Kubernetes, ¿Qué dirección permite acceder desde el navegador, sustituyendo EXTERNAL-IP por la dirección asignada?",
+        "opciones": [
+          "https://EXTERNAL-IP:443",
+          "http://EXTERNAL-IP:3000",
+          "http://EXTERNAL-IP:8080",
+          "http://EXTERNAL-IP:80"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "En AWS Cloud Practitioner Essentials, ¿qué criterio debe considerarse al elegir un tipo de instancia EC2?",
+        "opciones": [
+          "El número de usuarios IAM creados, aunque no utilicen la aplicación desplegada",
+          "Las necesidades de CPU, memoria, almacenamiento y red de la carga de trabajo",
+          "Solamente la región seleccionada, sin considerar los requerimientos de la aplicación",
+          "Únicamente el nombre que tendrá la instancia dentro de la consola de AWS"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "¿Cuál es la responsabilidad principal del plano de control?",
+        "opciones": [
+          "Reemplazar físicamente los servidores defectuosos de cada instalación",
+          "Almacenar únicamente los archivos personales de cada usuario",
+          "Ejecutar exclusivamente los contenedores de todas las aplicaciones",
+          "Administrar el estado del clúster y coordinar recursos"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "En el laboratorio de Kubernetes, ¿Qué recurso se crea con el nombre hello-server para gestionar la aplicación?",
+        "opciones": [
+          "Un Namespace",
+          "Un Deployment",
+          "Un PersistentVolume",
+          "Un Secret"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "¿Qué caracteriza a una arquitectura de microservicios?",
+        "opciones": [
+          "Divide una aplicación en servicios pequeños e independientes que se comunican mediante interfaces bien definidas",
+          "Evita la comunicación por red al ejecutar todos los módulos dentro del mismo proceso",
+          "Obliga a que todos los componentes utilicen la misma base de datos y el mismo lenguaje de programación",
+          "Concentra toda la lógica de negocio en un único proceso que debe desplegarse siempre de manera completa"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "¿Qué tipo de máquina de Compute Engine está orientada a cargas como inteligencia artificial, aprendizaje automático o procesamiento gráfico intensivo?",
+        "opciones": [
+          "Una máquina configurada únicamente como dispositivo de enrutamiento",
+          "Una máquina dedicada exclusivamente a almacenamiento de archivos",
+          "Una máquina optimizada para aceleradores con GPU",
+          "Una máquina de propósito general sin aceleradores disponibles"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "¿Cuál de los siguientes escenarios representa mejor un sistema distribuido de pequeña escala?",
+        "opciones": [
+          "Una aplicación de una pequeña empresa con servidor web, base de datos y almacenamiento ejecutándose en varios equipos",
+          "Una calculadora instalada localmente que realiza todas sus operaciones dentro de una sola computadora",
+          "Un programa de escritorio que procesa datos sin utilizar red ni comunicarse con servicios externos",
+          "Un documento almacenado en el disco local de una computadora sin acceso desde otros dispositivos"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "En AWS Cloud Practitioner Essentials, ¿qué criterio diferencia principalmente una subred pública de una privada en una VPC?",
+        "opciones": [
+          "La posibilidad de enrutar tráfico hacia Internet mediante componentes de conectividad apropiados",
+          "La cantidad de memoria RAM instalada en las instancias que pertenecen a la subred.",
+          "El tipo de archivo almacenado por las aplicaciones conectadas a la infraestructura",
+          "El sistema operativo utilizado por cada instancia desplegada dentro de la red"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "En el laboratorio de Kubernetes, ¿Qué subcomando de gcloud container clusters crea lab-cluster?",
+        "opciones": [
+          "delete",
+          "create",
+          "list",
+          "describe"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "¿Cuál de los siguientes escenarios representa mejor una arquitectura peer-to-peer?",
+        "opciones": [
+          "Una API Gateway dirige solicitudes hacia varios microservicios desplegados en contenedores",
+          "Los usuarios consultan una base de datos alojada exclusivamente en un servidor central",
+          "Un balanceador distribuye tráfico HTTP entre varias instancias idénticas de una aplicación",
+          "Varios equipos intercambian archivos directamente entre ellos sin depender de un servidor central permanente"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "En AWS Cloud Practitioner Essentials, ¿qué idea describe mejor la computación en la nube?",
+        "opciones": [
+          "Reservar permanentemente la misma capacidad aunque la demanda de la aplicación cambie",
+          "Ejecutar aplicaciones únicamente dentro de una red local sin utilizar recursos remotos",
+          "Comprar obligatoriamente servidores físicos propios antes de utilizar cualquier servicio de AWS",
+          "Obtener recursos tecnológicos bajo demanda a través de Internet y pagar según el uso o modalidad contratada"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "En el documento analizado en la semana 5, ¿qué responsabilidad corresponde al usuario al diseñar una red en Google Cloud?",
+        "opciones": [
+          "Administrar directamente la infraestructura física de los centros de datos utilizados por Google",
+          "Configurar el cableado interno de los centros de datos antes de crear una red virtual",
+          "Reemplazar manualmente los servidores físicos cuando un componente del centro de datos falla",
+          "Configurar software, protocolos y servicios administrados como VPC, subredes, firewalls y conectividad"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "En el laboratorio de Kubernetes, ¿Qué subcomando de gcloud container clusters configura el acceso de kubectl al clúster?",
+        "opciones": [
+          "list",
+          "describe",
+          "get-credentials",
+          "get-server-config"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "¿Por qué es importante seleccionar adecuadamente la región y la zona al crear una VM en Compute Engine?",
+        "opciones": [
+          "Porque determinan automáticamente el lenguaje de programación utilizado por la aplicación",
+          "Porque reemplazan la necesidad de seleccionar CPU, memoria y sistema operativo de la instancia",
+          "Porque definen el nombre de usuario y la contraseña utilizados por todos los administradores",
+          "Porque influyen en latencia, disponibilidad, restricciones geográficas y ubicación de los recursos"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "En AWS Cloud Practitioner Essentials, ¿qué servicio permite crear una red virtual aislada dentro de AWS?",
+        "opciones": [
+          "Amazon VPC.",
+          "Amazon EBS.",
+          "Amazon S3",
+          "Amazon EFS."
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "¿Cuál combinación describe correctamente una ventaja y un reto de las redes peer-to-peer?",
+        "opciones": [
+          "Impiden compartir recursos, pero facilitan la administración mediante un único punto central",
+          "Distribuyen recursos entre nodos, pero pueden complicar el control, la seguridad y la administración",
+          "Reducen el número de participantes, pero garantizan siempre el mismo rendimiento",
+          "Centralizan todos los recursos, pero eliminan completamente la dependencia de servidores"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "Una aplicación universitaria permite que cientos de estudiantes consulten sus calificaciones desde una aplicación web conectada a un servidor central. ¿Qué arquitectura representa principalmente?",
+        "opciones": [
+          "Microservicios, porque toda aplicación web necesariamente utiliza servicios independientes",
+          "Cliente-servidor, porque los usuarios solicitan información a un servicio centralizado",
+          "Monolítica distribuida, porque cada usuario mantiene una copia completa del servidor",
+          "Peer-to-peer, porque cada estudiante comparte directamente sus datos con los demás"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "¿Para qué tipo de carga de trabajo resulta más apropiada una familia de máquinas optimizada para cómputo en Compute Engine?",
+        "opciones": [
+          "Procesamiento intensivo de CPU y aplicaciones de alto rendimiento computacional",
+          "Distribución global de archivos estáticos mediante una red de entrega de contenido",
+          "Administración de usuarios y permisos sin ejecutar aplicaciones en máquinas virtuales",
+          "Almacenamiento de objetos sin necesidad de ejecutar un sistema operativo"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "En AWS Cloud Practitioner Essentials, ¿qué diferencia describe correctamente Amazon EBS y Amazon EFS?",
+        "opciones": [
+          "EBS proporciona almacenamiento en bloques para instancias, mientras EFS ofrece un sistema de archivos compartido",
+          "EBS proporciona almacenamiento de objetos, mientras EFS ejecuta máquinas virtuales bajo demanda",
+          "EBS crea redes virtuales privadas, mientras EFS distribuye tráfico entre múltiples servidores",
+          "EBS administra identidades de usuarios, mientras EFS controla reglas de firewall de una VPC"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "¿Qué cambio tecnológico impulsó de manera importante la evolución de los sistemas distribuidos modernos?",
+        "opciones": [
+          "El crecimiento de Internet, la virtualización y la computación en la nube permitieron distribuir recursos y servicios a gran escala",
+          "La eliminación de las redes de datos permitió que las aplicaciones funcionaran con mayor independencia entre equipos",
+          "El abandono de los servidores permitió ejecutar todas las aplicaciones exclusivamente en dispositivos finales",
+          "La sustitución de los protocolos de comunicación por almacenamiento local redujo la necesidad de compartir recursos"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "¿Qué protocolo de transporte de aplicación utiliza habitualmente gRPC y qué capacidad aprovecha?",
+        "opciones": [
+          "HTTP/1.0, que permite multiplexar flujos sobre una conexión",
+          "FTP, que permite multiplexar flujos sobre una conexión",
+          "HTTP/2, que permite multiplexar flujos sobre una conexión",
+          "SMTP, que permite multiplexar flujos sobre una conexión."
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "¿Qué caracteriza principalmente a una arquitectura peer-to-peer?",
+        "opciones": [
+          "Cada nodo depende de un centro de datos principal para poder almacenar cualquier información",
+          "Un único servidor central controla obligatoriamente todas las solicitudes de los usuarios",
+          "Los nodos pueden actuar como clientes y servidores, compartiendo recursos directamente entre ellos",
+          "Los usuarios solo pueden recibir recursos y nunca ofrecer servicios a otros participantes"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "En el documento analizado en la semana 5, una aplicación crece hacia usuarios globales y comienza a presentar cuellos de botella. ¿Qué enfoque representa mejor el diseño optimizado mostrado?",
+        "opciones": [
+          "Colocar todos los servicios en una sola subred y evitar controles de seguridad entre componentes",
+          "Concentrar web, lógica y base de datos en una única VM para reducir el número de componentes",
+          "Eliminar las réplicas y enviar todas las solicitudes al mismo servidor independientemente de su carga",
+          "Distribuir servicios en varios recursos, separar componentes por subredes y utilizar balanceo de carga"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "Una plataforma presenta alta demanda únicamente en el servicio de pagos. ¿Qué ventaja de microservicios puede aprovecharse?",
+        "opciones": [
+          "Eliminar el servicio de pagos y trasladar su función al dispositivo del usuario",
+          "Escalar solamente el servicio de pagos sin incrementar recursos para toda la aplicación",
+          "Convertir todos los servicios en un único proceso para reducir la comunicación interna",
+          "Duplicar obligatoriamente todos los componentes aunque no exista aumento de carga"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "En el documento analizado en la semana 5, antes de elegir servicios de red, ¿qué acción se recomienda realizar?",
+        "opciones": [
+          "Crear todas las subredes posibles antes de identificar los requisitos de la organización",
+          "Utilizar siempre la misma arquitectura independientemente del tamaño y propósito de la empresa",
+          "Evaluar necesidades actuales y futuras considerando usuarios, aplicaciones, tráfico y seguridad",
+          "Seleccionar al azar los servicios disponibles para comprobar posteriormente si son necesarios"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "Una aplicación de comercio electrónico separa catálogo, pagos, usuarios y envíos en servicios distintos. ¿Cuál es el principal beneficio arquitectónico?",
+        "opciones": [
+          "Cada dominio puede desarrollarse, desplegarse y escalarse con mayor independencia",
+          "Todos los componentes deben modificarse simultáneamente cada vez que cambia un servicio",
+          "Cada servicio deja de necesitar interfaces para intercambiar información con los demás",
+          "La aplicación elimina completamente la posibilidad de fallos parciales entre componentes"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "¿Qué función cumple un Dockerfile?",
+        "opciones": [
+          "Ejecutar consultas para modificar una base de datos",
+          "Definir instrucciones para construir una imagen de contenedor",
+          "Registrar conexiones para administrar una red de computadoras",
+          "Almacenar contraseñas para autenticar una aplicación de escritorio"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "¿Cuál es una característica fundamental de los sistemas distribuidos?",
+        "opciones": [
+          "Todos los procesos deben ejecutarse obligatoriamente dentro de una misma computadora física",
+          "Cada componente debe funcionar sin conocer ni utilizar servicios proporcionados por otros nodos",
+          "Los componentes pueden ejecutarse en nodos diferentes y coordinarse mediante intercambio de mensajes",
+          "Los nodos deben utilizar exactamente el mismo hardware para poder intercambiar información"
         ],
         "correctas": [
           0
