@@ -50121,9 +50121,9 @@
       {
         "pregunta": "Resolver el sistema de ecuaciones lineales, mediante ecuación matricial:",
         "opciones": [
-          "X=-1 ; Y=0; Z=1",
-          "No tiene solución",
           "Infinitas soluciones",
+          "No tiene solución",
+          "X=-1 ; Y=0; Z=1",
           "X=1 ; Y=0; Z=2"
         ],
         "correctas": [
@@ -50135,9 +50135,9 @@
       {
         "pregunta": "Resolver el sistema de ecuaciones lineales, mediante ecuación matricial:",
         "opciones": [
-          "No tiene solución",
-          "X=3 ; Y=2; Z=3",
           "X=-2 ; Y=2; Z=1",
+          "X=3 ; Y=2; Z=3",
+          "No tiene solución",
           "X= 1 ; Y=2; Z=3"
         ],
         "correctas": [
@@ -50149,9 +50149,9 @@
       {
         "pregunta": "Si un sistema de ecuaciones de 2x2, presenta la siguiente gráfica, podemos concluir: el sistema tiene:",
         "opciones": [
+          "Valores por calcular",
           "Única solución",
           "No tiene solución",
-          "Valores por calcular",
           "Infinitas soluciones"
         ],
         "correctas": [
@@ -50163,10 +50163,10 @@
       {
         "pregunta": "Encuentre el determinante de la siguiente matriz, usando el método alternativo:",
         "opciones": [
-          "-1.3",
           "-1.4",
+          "-1.5",
           "-1.6",
-          "-1.5"
+          "-1.3"
         ],
         "correctas": [
           0
@@ -50177,10 +50177,10 @@
       {
         "pregunta": "Use la regla de Cramer para resolver el sistema:",
         "opciones": [
-          "X=5/3 ; Y= -13 ; Z=-2/3",
+          "X=5/3 ; Y= -3 ; Z=-2/3",
           "X=1 ; Y= -3 ; Z=-2/3",
-          "X=-1 ; Y= -13 ; Z=-2/3",
-          "X=5/3 ; Y= -3 ; Z=-2/3"
+          "X=5/3 ; Y= -13 ; Z=-2/3",
+          "X=-1 ; Y= -13 ; Z=-2/3"
         ],
         "correctas": [
           0
@@ -50192,9 +50192,9 @@
         "pregunta": "Encuentre el determinante de la siguiente matriz:",
         "opciones": [
           "15",
+          "31",
           "11",
-          "21",
-          "31"
+          "21"
         ],
         "correctas": [
           0
@@ -50205,10 +50205,10 @@
       {
         "pregunta": "Calcule el determinante de la matriz B:",
         "opciones": [
+          "28",
           "38",
-          "30",
           "40",
-          "28"
+          "30"
         ],
         "correctas": [
           0
@@ -50219,10 +50219,10 @@
       {
         "pregunta": "Considerando un sistema un sistema lineal de 3x3, con 3 incógnitas:",
         "opciones": [
-          "No tiene solución",
-          "Única solución",
           "Ninguna de las anteriores",
-          "Infinitas soluciones"
+          "Infinitas soluciones",
+          "Única solución",
+          "No tiene solución"
         ],
         "correctas": [
           0
@@ -50235,8 +50235,8 @@
         "opciones": [
           "d.",
           "c.",
-          "b.",
-          "a."
+          "a.",
+          "b."
         ],
         "correctas": [
           0
@@ -50247,9 +50247,9 @@
       {
         "pregunta": "¿Cuál es el método que me permite llegar a este punto en la resolución del sistema lineal planteado?",
         "opciones": [
+          "Eliminación de Gauss",
           "Eliminación por determinantes",
           "Eliminación por matrices",
-          "Eliminación de Gauss",
           "Eliminación de Gauss-Jordan"
         ],
         "correctas": [
@@ -50262,9 +50262,9 @@
         "pregunta": "Resuelva el siguiente sistema de ecuaciones de 2x2 :",
         "opciones": [
           "No tiene solución",
+          "X=4 ; y=0",
           "Infinitas soluciones",
-          "X=2 ; y =1",
-          "X=4 ; y=0"
+          "X=2 ; y =1"
         ],
         "correctas": [
           0
@@ -50275,10 +50275,10 @@
       {
         "pregunta": "Resolver el siguiente sistema de ecuaciones por el método de eliminación de Gauss:",
         "opciones": [
-          "X=-0.2 ; Y =-1.5 ; Z = -1.1",
-          "X=-0.2 ; Y = 1.5 ; Z = 1.1",
+          "X=0.2 ; Y = -1.5 ; Z = 1.1",
           "X=0.2 ; Y = 1.5 ; Z = 1.1",
-          "X=0.2 ; Y = -1.5 ; Z = 1.1"
+          "X=-0.2 ; Y =-1.5 ; Z = -1.1",
+          "X=-0.2 ; Y = 1.5 ; Z = 1.1"
         ],
         "correctas": [
           0
@@ -50289,8 +50289,8 @@
       {
         "pregunta": "Dadas las matrices A y B, encuentre AxB :",
         "opciones": [
-          "a.",
           "c.",
+          "a.",
           "d.",
           "b."
         ],
@@ -50303,10 +50303,10 @@
       {
         "pregunta": "La siguiente Matriz, es:",
         "opciones": [
-          "Escalar",
           "Regular",
-          "Identidad",
-          "Nula"
+          "Nula",
+          "Escalar",
+          "Identidad"
         ],
         "correctas": [
           0
@@ -50331,10 +50331,10 @@
       {
         "pregunta": "Es una fórmula que utiliza determinantes para resolver un sistema de ecuaciones lineales. Este método solo sirve en sistemas lineales que tienen solución única.",
         "opciones": [
+          "Inversa de una matriz",
           "Eliminación Gauss",
           "Regla de Cramer",
-          "Eliminación Gauss Jordan",
-          "Inversa de una matriz"
+          "Eliminación Gauss Jordan"
         ],
         "correctas": [
           0
@@ -50345,10 +50345,10 @@
       {
         "pregunta": "Podemos usar el método de Cramer cuando:",
         "opciones": [
-          "El número de ecuaciones es igual al número de variables",
           "El número de ecuaciones y el numero de variables son iguales a 3.",
+          "El número de ecuaciones es diferente al número de variables",
           "El número de ecuaciones es el doble al número de variables",
-          "El número de ecuaciones es diferente al número de variables"
+          "El número de ecuaciones es igual al número de variables"
         ],
         "correctas": [
           0
@@ -50374,8 +50374,8 @@
         "pregunta": "Encuentre el determinante de la siguiente matriz:",
         "opciones": [
           "31",
-          "11",
           "15",
+          "11",
           "21"
         ],
         "correctas": [
@@ -50389,8 +50389,8 @@
         "opciones": [
           "66",
           "46",
-          "60",
-          "56"
+          "56",
+          "60"
         ],
         "correctas": [
           0
@@ -50415,10 +50415,10 @@
       {
         "pregunta": "Use la regla de Cramer para resolver el sistema:",
         "opciones": [
-          "X=2 ; Y=0 ; Z=7",
           "X=-2 ; Y=5 ; Z=0",
           "X=2 ; Y=5 ; Z=0",
-          "X=-2 ; Y=5 ; Z=7"
+          "X=-2 ; Y=5 ; Z=7",
+          "X=2 ; Y=0 ; Z=7"
         ],
         "correctas": [
           0
@@ -50429,10 +50429,10 @@
       {
         "pregunta": "Podemos usar el método de Cramer cuando:",
         "opciones": [
-          "El determinante de la matriz de los coeficientes debe igual a cero.",
-          "El determinante de la matriz de los coeficientes debe ser igual a uno.",
           "El determinante de la matriz de los coeficientes debe ser distinto de uno.",
-          "El determinante de la matriz de los coeficientes debe ser distinto de cero."
+          "El determinante de la matriz de los coeficientes debe ser igual a uno.",
+          "El determinante de la matriz de los coeficientes debe ser distinto de cero.",
+          "El determinante de la matriz de los coeficientes debe igual a cero."
         ],
         "correctas": [
           0
@@ -50443,10 +50443,10 @@
       {
         "pregunta": "Calcule el determinante de la matriz C:",
         "opciones": [
-          "54",
-          "-54",
           "-64",
-          "64"
+          "64",
+          "54",
+          "-54"
         ],
         "correctas": [
           0
@@ -50468,10 +50468,10 @@
       {
         "pregunta": "¿Cuál es la principal característica de la función fática?",
         "opciones": [
-          "Adornar o embellecer un contexto",
-          "Interrumpir o iniciar un contexto comunicativo",
           "Transmitir emociones",
-          "Reaccionar ante una orden o pedido"
+          "Reaccionar ante una orden o pedido",
+          "Adornar o embellecer un contexto",
+          "Interrumpir o iniciar un contexto comunicativo"
         ],
         "correctas": [
           0
@@ -50483,9 +50483,9 @@
         "pregunta": "En lo que respecta a los componentes de la comunicación en el modelo transaccional, ¿cuál es el elemento clave que facilita la interacción entre emisor y receptor?",
         "opciones": [
           "Ruido",
-          "Contexto",
           "Fuente",
-          "Retroalimentación"
+          "Retroalimentación",
+          "Contexto"
         ],
         "correctas": [
           0
@@ -50496,10 +50496,10 @@
       {
         "pregunta": "¿De qué manera se ponen de manifiesto las funciones del lenguaje?",
         "opciones": [
-          "En las expresiones y actitudes que el emisor incorpora en un mensaje",
-          "En el uso de recursos coloquiales al momento de expresarse",
           "En el uso frecuente de frases cargadas de términos apropiados a la naturaleza del entorno",
-          "En el uso del tiempo que se emplee para la construcción de un mensaje"
+          "En las expresiones y actitudes que el emisor incorpora en un mensaje",
+          "En el uso del tiempo que se emplee para la construcción de un mensaje",
+          "En el uso de recursos coloquiales al momento de expresarse"
         ],
         "correctas": [
           0
@@ -50511,9 +50511,9 @@
         "pregunta": "¿Cuál es el vicio del lenguaje donde se refleja el mal uso de una palabra homófona? Por ejemplo en el uso incorrecto de ahí, hay, ay.",
         "opciones": [
           "Monotonía",
-          "Pleonasmo",
+          "Catacresis",
           "Solecismo",
-          "Catacresis"
+          "Pleonasmo"
         ],
         "correctas": [
           0
@@ -50538,10 +50538,10 @@
       {
         "pregunta": "Por qué es importante la lectura?",
         "opciones": [
-          "Porque es la base fundamental para adquirir conocimiento",
           "Porque con la lectura podemos descansar según la hora en la que leemos",
           "Porque así conocemos lo que pienso de uno mismo",
-          "Porque la importancia está dada por el número de libros que leemos"
+          "Porque la importancia está dada por el número de libros que leemos",
+          "Porque es la base fundamental para adquirir conocimiento"
         ],
         "correctas": [
           0
@@ -50552,10 +50552,10 @@
       {
         "pregunta": "¿Qué se puede rescatar con la aplicación de la lectura en diagonal a un texto?",
         "opciones": [
-          "Las ideas principales y los detalles que sustentan los conceptos explicados",
           "Solamente los detalles que explican los argumentos del texto",
           "Las ideas secundarias y los detalles que sirven de argumento dentro del texto",
-          "Solo se rescata lo que visualmente haya destacado el autor del texto: sombreados, negritas, cursivas"
+          "Solo se rescata lo que visualmente haya destacado el autor del texto: sombreados, negritas, cursivas",
+          "Las ideas principales y los detalles que sustentan los conceptos explicados"
         ],
         "correctas": [
           0
@@ -50566,10 +50566,10 @@
       {
         "pregunta": "Dentro de las estrategias de lectura, ¿a qué se refiere el límite temporal?",
         "opciones": [
+          "Planificar la lectura estableciendo límites de tiempo",
           "Acortar el tiempo de lectura saltando párrafos innecesarios",
-          "Buscar un lugar amplio y aseado",
           "Colocar un cronómetro para saber qué tiempo debemos de leer",
-          "Planificar la lectura estableciendo límites de tiempo"
+          "Buscar un lugar amplio y aseado"
         ],
         "correctas": [
           0
@@ -50580,9 +50580,9 @@
       {
         "pregunta": "Dentro de las estrategias de lectura, ¿en qué consiste hacer un resumen?",
         "opciones": [
-          "En repetir las ideas más importantes que rescato del texto",
           "En memorizar las ideas más importantes para porderlas usar en posterior",
           "En reconstruir la lectura realizada con mis propias palabras",
+          "En repetir las ideas más importantes que rescato del texto",
           "En planificar las ideas que voy a leer y hacer una proyección del contenido"
         ],
         "correctas": [
@@ -50608,10 +50608,10 @@
       {
         "pregunta": "¿A qué se refiere un plagio mosaico?",
         "opciones": [
-          "Cuando no se utilizan a otros autores para referenciar",
-          "Cuando se utilizan trabajos adquiridos a otras personas",
           "Cuando se utiliza textualmente un fragmento de texto de un solo autor",
-          "Cuando utilizan varios fragmentos de diferentes autores sin citarlos"
+          "Cuando no se utilizan a otros autores para referenciar",
+          "Cuando utilizan varios fragmentos de diferentes autores sin citarlos",
+          "Cuando se utilizan trabajos adquiridos a otras personas"
         ],
         "correctas": [
           0
@@ -50623,9 +50623,9 @@
         "pregunta": "¿Qué quiere decir una referencia dentro de un texto?",
         "opciones": [
           "Que se reconoce la autoría de un fragmento de texto o idea que corresponde a otro autor",
-          "Que el texto no tiene autor, por lo tanto, es de libre acceso y autoría en cualquier parte",
           "Que el texto es inédito y que recurre a un alto porcentaje de plagio",
-          "Que todas las ideas corresponden al autor del texto y no es tomada de ningún otro lugar"
+          "Que todas las ideas corresponden al autor del texto y no es tomada de ningún otro lugar",
+          "Que el texto no tiene autor, por lo tanto, es de libre acceso y autoría en cualquier parte"
         ],
         "correctas": [
           0
@@ -50636,10 +50636,10 @@
       {
         "pregunta": "¿Qué implica planificar lo que queremos escribir?",
         "opciones": [
-          "Organizar un calendario con fechas, días y horas en los que podemos dedicarnos a escribir",
           "Reunirse con las personas más experimentadas a cerca de lo que yo quisiera escribir",
           "Organizar las ideas, identificar qué formato y qué lenguaje se empleará para la redacción",
-          "Planificar todas las lecturas que debo realizar, con una jerarquización de temas"
+          "Planificar todas las lecturas que debo realizar, con una jerarquización de temas",
+          "Organizar un calendario con fechas, días y horas en los que podemos dedicarnos a escribir"
         ],
         "correctas": [
           0
@@ -50650,9 +50650,9 @@
       {
         "pregunta": "¿Cómo debe ser el final de un texto?",
         "opciones": [
+          "Debe marcar el final del texto, concluir todas las ideas y argumentos desarrollados",
           "Extenso para que se olvide todo lo leído y solo se quede retenida la conclusión",
           "Un resumen de cómo empezó el texto",
-          "Debe marcar el final del texto, concluir todas las ideas y argumentos desarrollados",
           "Lo más corto posible para que no se olvide todo lo que se ha leído"
         ],
         "correctas": [
@@ -50665,9 +50665,9 @@
         "pregunta": "¿A qué se refiere la unidad como característica del párrafo?",
         "opciones": [
           "A que solo puede estar compuesto por una oración",
+          "Al número de líneas que debe tener cada uno de los párrafos",
           "A que cada párrafo debe tener una idea principal",
-          "A que solo un mismo autor puede escribir un párrafo",
-          "Al número de líneas que debe tener cada uno de los párrafos"
+          "A que solo un mismo autor puede escribir un párrafo"
         ],
         "correctas": [
           0
@@ -50678,10 +50678,10 @@
       {
         "pregunta": "¿Cuál es el acto enriquecedor que no solo aporta conocimiento sobre aquello que generara duda e inquietudes, sino también es una puerta a nuevas ideas y sobre todo estimula a la creatividad a la hora de desarrollar un texto?",
         "opciones": [
+          "La escritura",
           "El habla",
           "La comunicación",
-          "La lectura",
-          "La escritura"
+          "La lectura"
         ],
         "correctas": [
           0
@@ -50693,9 +50693,9 @@
         "pregunta": "¿Cuál es el primer paso que se debe dar antes de realizar una redacción?",
         "opciones": [
           "Argumentación",
+          "Planificación",
           "Indagación",
-          "Verificación",
-          "Planificación"
+          "Verificación"
         ],
         "correctas": [
           0
@@ -50707,9 +50707,653 @@
         "pregunta": "¿A qué se refiere un plagio involuntario?",
         "opciones": [
           "Cuando se incorpora de forma textual la idea de otro autor",
-          "Cuando se señala el autor pero no de dónde se tomó una referencia",
+          "Cuando se omite la referencia del autor de forma accidental",
           "Cuando se registran todas las referencias utilizadas en el documento",
-          "Cuando se omite la referencia del autor de forma accidental"
+          "Cuando se señala el autor pero no de dónde se tomó una referencia"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "¿Qué debe contener la introducción en un texto de carácter académico?",
+        "opciones": [
+          "El título del documento y las conclusiones",
+          "Presentación, objetivos y justificación de la razón de la redacción del texto",
+          "Los datos más relevantes, explicados de forma clara con la conclusión",
+          "El resumen completo de todo el texto"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "¿Qué tipo de conectores utilizan los párrafos de enumeración?",
+        "opciones": [
+          "Uno, por el contrario, finalmente...",
+          "En contraste...",
+          "Recopilando...",
+          "Con razón en..."
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "¿Por qué son importantes los silencios cuando hablamos en público?",
+        "opciones": [
+          "No hay que hacer silencio mientras se hable en público",
+          "Para que la gente pueda aplaudir cada vez que yo hago silencio",
+          "Para dar mayor énfasis a determinadas partes del discurso",
+          "Para poder escuchar lo que dice el público"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "¿Cuál es el principal elemento que puede llamar la atención del público y que nos permite enfatizar en los puntos de interés en una expresión oral?",
+        "opciones": [
+          "El tiempo",
+          "La voz",
+          "La mirada",
+          "El escenario"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "Seleccione la respuesta correcta en la definición de comunicación no verbal:",
+        "opciones": [
+          "La comunicación no verbal mediante los símbolos transmite ideas positivas para el cambio",
+          "La comunicación no verbal se utiliza para enumerar palabras, separar oraciones con un mismo s",
+          "La comunicación no verbal se refiere a los movimientos corporales que acompañan a la comunicación oral",
+          "La comunicación no verbal tiene poca relevancia dentro de un proceso de comunicación"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "Cuando hablamos de los complementos de lenguaje, referidos al tono de voz, emociones, intenciones, ilustraciones, gráficos, etc..., ¿a qué tipo de competencia comunicativo nos referimos?",
+        "opciones": [
+          "Lingüística",
+          "Sociolingüística",
+          "Pragmática",
+          "Paralingüística"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "¿Por qué es necesario utilizar expresiones cortas y concretas cuando hablamos en público?",
+        "opciones": [
+          "Porque de esa manera me quito el problema más rápido de encima",
+          "Para tener que utilizar el menos tiempo posible la palabra",
+          "Para evitar mostrarme nervioso cuando estoy delante del público",
+          "Porque de esa manera se comprende de mejor manera el mensaje: breve y preciso"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "A qué se refiere la competencia discursiva?",
+        "opciones": [
+          "A los argumentos que se presentan de forma consecutiva",
+          "Al tono voz que se utiliza par a expresar todas las ideas en un discurso",
+          "A la lógica, coherencia y orden de las ideas presentadas en un discurso",
+          "Al nivel de discusión que se incentiva con un discurso"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "En el lenguaje corporal, ¿a través de qué rasgo se evidencian las 7 emociones básicas?",
+        "opciones": [
+          "Expresiones faciales",
+          "Apariencia",
+          "Gestos",
+          "Posturas"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "El manejo de los espacios de interacción puede mostrar lo cercana o distante que es la relación entre quienes llevan a cabo una conversación, ¿a qué canal de lenguaje corporal se refiere?",
+        "opciones": [
+          "Proxémica",
+          "Gestos",
+          "Háptica",
+          "Paralenguaje"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "¿Cuáles son los elementos principales de la oratoria?",
+        "opciones": [
+          "Orador, contenido y público",
+          "Título, contenido y despedida",
+          "Saludo, presentación y despedida",
+          "Sujeto, verbo y complemento"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "¿Cómo deben ser nuestra gesticulación cuando hablamos en público?",
+        "opciones": [
+          "Elocuente y marcadamente expresiva",
+          "Debe ser enérgica y efusiva",
+          "Debe ser totalmente natural",
+          "No hay que hacer gesticulación alguna. Mientras menos se mueva, mejo"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "¿Cuál de los 7 canales de comunicación no verbal nos puede permitir conocer la edad aproximada, el origen cultural y hasta la profesión de una persona?",
+        "opciones": [
+          "La mirada",
+          "Los gestos",
+          "La apariencia",
+          "La proxémica"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "¿A qué denominamos ruido dentro de un proceso de comunicación?",
+        "opciones": [
+          "Son las ideas que construyen el mensaje",
+          "Es el sistema estructurado de signos",
+          "Son las condiciones externas que ayudan a la comprensión del mensaje",
+          "Son los obstáculos que interfieren en el proceso de comunicación"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "¿Cuál es la principal característica de la función conativa?",
+        "opciones": [
+          "Esperar una reacción ante una orden o pedido.",
+          "Adornar o embellecer un contexto",
+          "Interrumpir un contexto comunicativo",
+          "Transmitir emociones"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "Los elementos que intervienen en una comunicación son:",
+        "opciones": [
+          "Emisor – Receptor – Metacognición – Canal – Mensaje",
+          "Emisor – Receptor – Contraparte",
+          "Emisor – Receptor – Mensaje – Canal – Código",
+          "Emisor – Receptor – Mensaje – Metacognición"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "¿Qué es la atención selectiva?",
+        "opciones": [
+          "Es el significado que le damos a un párrafo",
+          "Cuando la atención está centrada en la lectura y se limitan las distracciones",
+          "Es el enlace secuencial entre palabras y sus significados",
+          "Es el almacenamiento de la información en la memoria de corto, mediano o largo plazo"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "¿A qué se refiere la técnica del subrayado?",
+        "opciones": [
+          "En resumir el texto con las ideas que más nos hayan llamado la atención",
+          "En recopilar toda la información relevente en un nuevo documento",
+          "En destacar las ideas más relevantes dentro de un texto",
+          "En reelaborar las ideas más improtantes a través de un gráfico"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "¿Cuál es el nivel de lectura llamado de interpretación?",
+        "opciones": [
+          "Es aquel donde entra en relación lo que dice un texto y la experiencia del lector",
+          "Es aquel que utiliza los extremos para explicar su existencia.",
+          "Es aquel al que también se le denomina parafrasear",
+          "Es aquel donde el conocimiento recibido desde un libro es llevado a otro contexto. Implica crear"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "¿A qué denominamos intertextualidad?",
+        "opciones": [
+          "A la conexión de internet que está presente en todos los libros digitales",
+          "A la relación que hay entre lo que se lee con el conocimiento previo que tiene cada individuo y la información que se puede obtener de nuestro alrededor",
+          "A la coherencia y cohesión del texto con lo que piensa el autor",
+          "Al enlace de ideas dentro de un texto"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "¿Cómo podemos motivarnos para realizar actividades de lectura?",
+        "opciones": [
+          "Obligándonos a cumplir con la actividad por la que leemos sin medir esfuerzos",
+          "Tener claro el por qué y para qué leemos. Tener claro el propósito de la misma",
+          "Haciendo interferencias sobre el texto que leemos",
+          "Realizando primero todas las actividades que tenemos que hacer y dejar la lectura para el final"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "¿Por qué es importante el título en un texto?",
+        "opciones": [
+          "Porque es la forma llamativa a través de la cual el lector puede acceder a un texto",
+          "Porque es la forma de saber cómo se llama el texto",
+          "Porque debe tener la identidad que el autor le quiere impregnar al documento",
+          "Porque de esa forma ya se lo puede citar en normas APA"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "¿Qué factores permiten una comunicación asertiva?",
+        "opciones": [
+          "Ser una persona positiva y respetuosa al entablar comunicación con los demás.",
+          "Ser una persona egocéntrica al entablar comunicación con los demás.",
+          "Tener un pensamiento crítico al entablar comunicación con los demás",
+          "Ser una persona reflexiva al entablar comunicación con los demás"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "¿Cómo se relaciona la retórica con los vicios del lenguaje?",
+        "opciones": [
+          "Son totalmente diferentes, aunque en su aplicación tienen la misma intencionalidad",
+          "Los vicios del lenguaje son los mismo que la retórica, uso adecuado de los vicios dentro del lenguaje.",
+          "Se relacionan en el conjunto de actividades que realizana tanto el emisor por sobre el receptor",
+          "Los vicios del lenguaje son lo opuesto a la retórica, por es el mal uso del lenguaje."
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "Dentro de las funciones del lenguaje, el ejemplo “Juan convocó a la reunión de estudiantes” ¿A qué funciónpertenece de acuerdo a la clasificación propuesta por Román Jakobson?",
+        "opciones": [
+          "Metalingüística",
+          "Emotiva",
+          "Referencial",
+          "Fática"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "¿En qué consiste la técnica de lectura: resumen?",
+        "opciones": [
+          "En reorganizar las ideas a través de gráficos o figuras geométricas interrelacionadas entre sí",
+          "En juntar las ideas destacas o subrayadas dándole sentido a la interpretación de lo leído",
+          "En resaltar las ideas, frases o conceptos más importantes dentro de un texto",
+          "En realizar algún tipo de anotación dentro del texto o en un documento externo"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "Dentro de las técnicas de lectura, ¿a qué nos referimos con indagar sobre el material?",
+        "opciones": [
+          "A buscar otros autores que hablen sobre la misma temática, para poder contrastar los conceptos",
+          "A identificar todo el material y suministro que requerimos para leer",
+          "A seguir leyendo sobre el mismo autor, solo después de haber realizado la lectura que iniciamos",
+          "A buscar más información del autor o de la obra para contextualizar el contenido"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "¿Qué elementos caracterizan la lectura literal primaria?",
+        "opciones": [
+          "La interpretación de cada una de las ideas que se involucran en el documento",
+          "Detalles, idea principal, secuencia, comparación, causa o efecto; de forma textual",
+          "La comparación con los niveles más altos del pensamiento, llegando a la producción científica",
+          "Reconstrucción gráfica o repetición de ideas con palabras propias"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "El manejo de los espacios de interacción puede mostrar lo cercana o distante que es la relación entre quienes llevan a cabo una conversación, ¿a qué canal de lenguajecorporal se refiere?",
+        "opciones": [
+          "Proxémica",
+          "Gestos",
+          "Paralenguaje",
+          "Háptica"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "¿Qué elemento utiliza la comunicación escrita a través de sus distintos canales?",
+        "opciones": [
+          "Símbolos",
+          "Posturas",
+          "Gestos",
+          "Sonidos"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "El modelo transaccional de comunicación, está planteado por la constante interdependencia entre la fuente de la información y los receptores. ¿Qué genera estos movimientos variables?",
+        "opciones": [
+          "Que se rompa la comunicación",
+          "Dinámicas imprevisibles y multidireccionales",
+          "Linealidad y homogeneidad en la comunicación",
+          "Que la comunicación sea solo circular"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "¿A qué denominamos códigos, dentro del proceso de comunicación humana?",
+        "opciones": [
+          "Las características comunes que tienen las personas que forman parte de distintas sociedades",
+          "Son los números que se utilizan dentro de un sistema integrado de captación de ideas",
+          "Es un sistema de signos comunes que hemos memorizado para establecer una comunicación",
+          "Son las partes esenciales de un programa que se emplea para traducir ideas en textos"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "¿A qué denominamos como el “acto de intercambio de ideas entre dos o más individuos”?",
+        "opciones": [
+          "Habla",
+          "Lengua",
+          "Lenguaje",
+          "Comunicación"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "Dentro de las funciones del lenguaje, el ejemplo “Juan convocó a la reunión de estudiantes” ¿A qué función pertenece de acuerdo a la clasificación propuesta por Román Jakobson?",
+        "opciones": [
+          "Metalingüística",
+          "Emotiva",
+          "Fática",
+          "Referencial"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "¿Cómo se caracteriza la lectura apreciativa?",
+        "opciones": [
+          "Por la respuesta emocional al contenido recibido",
+          "Por la reconstrucción gráfica o repetición de ideas con palabras propias",
+          "Por la interpretación de cada una de las ideas que se involucran en el documento",
+          "Por la comparación con los niveles más altos del pensamiento, llegando a la producción científica"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "¿En qué se caracterizan los textos científicos?",
+        "opciones": [
+          "Cualquier documento puede ser considerado científico. Solo depende de quién lo escribe",
+          "En que solo debe utilizar letras, no utiliza cuadros ni gráfico ni imágenes",
+          "En el lenguaje técnico y específico que se emplea para la redacción",
+          "En el lenguaje coloquial y de fácil comprensión que utiliza, sabiendo que lo puede leer cualquier público"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "¿Cuál es la estructura primaria y básica que tiene todo texto?",
+        "opciones": [
+          "Ideas – palabras – texto – expresión oral",
+          "Palabras – comas – puntos – firma",
+          "Palabras – enunciados – párrafos – texto",
+          "Palabras – números – signos – imágenes"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "¿Cómo se denomina al énfasis que se incorpora a la oratoria y que permite una mejor expresión de ideas?",
+        "opciones": [
+          "Pausas",
+          "Silencios",
+          "Dramatización",
+          "Acentuación"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "El conjunto de acciones que se plasma en sonido o en escritura, al que se suma la lengua se conoce como:",
+        "opciones": [
+          "Lenguaje",
+          "Habla",
+          "Idioma",
+          "Acto de comunicación"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "Al intentar escribir un texto, el primer obstáculo es no saber por dónde empezar, también denominado, temor a:",
+        "opciones": [
+          "Hoja en blanco",
+          "Uso de las reglas ortografía",
+          "Uso de las funciones del lenguaje",
+          "Importancia de la comunicación"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "En lo que respecta a los componentes de la comunicación en el modelo transaccional, ¿cuál es el elementoclave que facilita la interacción entre emisor y receptor?",
+        "opciones": [
+          "Ruido",
+          "Retroalimentación",
+          "Fuente",
+          "Contexto"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "¿Cuál es el vicio del lenguaje donde se refleja el mal uso de una palabra homófona? Por ejemplo en el usoincorrecto de ahí, hay, ay.",
+        "opciones": [
+          "Solecismo",
+          "Catacresis",
+          "Pleonasmo",
+          "Monotonía"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "¿A qué se refiere el vínculo emocional que se debe desarrollar con la lectura?",
+        "opciones": [
+          "Los contenidos de la lectura debemos relacionarlo con un signicado emotivo para valorar las ideas que nos transmiten",
+          "Los cnontenidos de la lectura debemos relacionarlo con los conocimientos previos adquiridos en nuestras vida académica",
+          "La lectura no se vincula con reacciones emocionales",
+          "La lectura debe causar solo sensaciones de alegría y satisfacción. Evitar todo tipo de lecturas tristes"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "¿Por qué es importante el párrafo?",
+        "opciones": [
+          "Porque así podemos calificar cada una de las ideas que se presentan cuando hablamos",
+          "Porque contiene todos los argumentos que cimentan un texto",
+          "Porque hace ver más bonito el texto",
+          "Porque así es más fácil leerlo cuando lo explicamos a otras personas"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "¿Cuál es el acto enriquecedor que no solo aporta conocimiento sobre aquello que generara duda einquietudes, sino también es una puerta a nuevas ideas y sobre todo estimula a la creatividad a la hora dedesarrollar un texto?",
+        "opciones": [
+          "El habla",
+          "La lectura",
+          "La comunicación",
+          "La escritura"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "¿Cuál es el principal elemento que puede llamar la atención del público y que nos permite enfatizar en lospuntos de interés en una expresión oral?",
+        "opciones": [
+          "La mirada",
+          "El escenario",
+          "El tiempo",
+          "La voz"
         ],
         "correctas": [
           0
@@ -50731,10 +51375,10 @@
       {
         "pregunta": "Desarrolle: RESPUESTAS: 3 Dadas las funciones f / R -> R / f * (x) = x ^ 2 + 1 y g / R -> R / g * (x) = 2x + 4 Encuentre (f o g)(x)",
         "opciones": [
-          "2x ^ 2 + 6",
-          "4x ^ 2 + 17",
           "4x ^ 2 + 16x + 17",
-          "x ^ 2 + 17x + 1"
+          "x ^ 2 + 17x + 1",
+          "2x ^ 2 + 6",
+          "4x ^ 2 + 17"
         ],
         "correctas": [
           0
@@ -50747,8 +51391,8 @@
         "opciones": [
           "c.",
           "a.",
-          "b.",
-          "d."
+          "d.",
+          "b."
         ],
         "correctas": [
           0
@@ -50760,8 +51404,8 @@
         "pregunta": "Considera las funciones h(x) = log(x) * yk(x) = e ^ x + 1 Determina (k o h)(1). RESPUESTAS: 2 Considera las funciones h(x) = log(x) * yk(x) = e ^ x + 1 Determina (koh)(1) RESPUESTAS: 2 Determina el dominio de la función",
         "opciones": [
           "R- {3}",
-          "R-{-3}",
           "R",
+          "R-{-3}",
           "R-{-3,3}"
         ],
         "correctas": [
@@ -50773,10 +51417,10 @@
       {
         "pregunta": "El dominio de la función y = h(x) dada gráficamente es:",
         "opciones": [
-          "D = [- 9, 0]",
           "D = [0, - 3]",
+          "D = [0, - 9]",
           "D = [- 3, 0]",
-          "D = [0, - 9]"
+          "D = [- 9, 0]"
         ],
         "correctas": [
           0
@@ -50787,10 +51431,10 @@
       {
         "pregunta": "Desarrolla:",
         "opciones": [
-          "b.",
           "c.",
           "a.",
-          "d."
+          "d.",
+          "b."
         ],
         "correctas": [
           0
@@ -50801,15 +51445,57 @@
       {
         "pregunta": "Considere la función f (x) = 3x - 2, ¿cuál es el resultado de f (2) - f^-1(1)?",
         "opciones": [
+          "3",
           "-1",
           "4",
-          "3",
           "-3"
         ],
         "correctas": [
           0
         ],
         "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "Dadas las funciones f(x) = 2x + 1 y g(x) = x ^ 2 - 3x , calcula (g o f)(-3) RESPUESTAS: 40 Sea f(x) = 2x + 3 g(x) = x ^ 2 - 1 Calcula (fog)(2). RESPUESTAS: 9 Considera las funciones h(x) = 3x ^ 2 - 4x + 2 k(x) = 2x + 5 Calcula (h + k)(2) RESPUESTAS: 15 Considera las funciones p(x) = sqrt(x) + 2yq(x) = 4/(x ^ 2) (p o q)(1). Determina RESPUESTAS: 4 Sean f y g funciones de variable real tal que f(x) = 2x ^ 2 - x - 1 y g(x) = 6x ^ 2 - x - 2 Hallar (f-g)(x)",
+        "opciones": [
+          "(f - g)(x) = - 4x ^ 2 + 1",
+          "(f - g)(x) = 8x ^ 2 - 2x + 3",
+          "(f - g)(x) = 8x ^ 2 - 2x - 3",
+          "(f - g)(x) = 4x ^ 2 + 1"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "Calcular RESPUESTAS: -5 Calcular RESPUESTAS: -2 Calcular",
+        "opciones": [
+          "3",
+          "14",
+          "2",
+          "7"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": "/images/calculo-diferencial-cofe/p8.png",
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "Calcula RESPUESTAS: -0,5 Calcular RESPUESTAS: 3 Calcular RESPUESTAS: 2 Calcular RESPUESTAS: 3 Calcula RESPUESTAS: 0 Calcular RESPUESTAS: 1,5 Calcular",
+        "opciones": [
+          "-1",
+          "3",
+          "0",
+          "5"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": "/images/calculo-diferencial-cofe/p15.png",
         "tipo": "unica"
       }
     ]
@@ -50826,10 +51512,10 @@
       {
         "pregunta": "Dado el siguiente pseudocódigo, seleccione cuál sería la salida por pantalla correcta:",
         "opciones": [
-          "0",
           "5",
-          "3",
-          "15"
+          "15",
+          "0",
+          "3"
         ],
         "correctas": [
           0
@@ -50840,9 +51526,9 @@
       {
         "pregunta": "¿Qué son las estructuras repetitivas?",
         "opciones": [
-          "Son aquellas que repite un número de instrucciones, siempre y cuando la condición sea falsa",
           "Son aquellas que su valor no varía",
           "Permiten la selección de una alternativa en función de una condición",
+          "Son aquellas que repite un número de instrucciones, siempre y cuando la condición sea falsa",
           "Son aquellas que repite un número de instrucciones, siempre y cuando la condición sea verdadera"
         ],
         "correctas": [
@@ -50854,10 +51540,10 @@
       {
         "pregunta": "En python si utilizo la función input, para el ingreso de números, y quiero realizar cálculos matemáticos conellos, ¿Qué debo de realizar antes de realizar los cálculos?",
         "opciones": [
+          "Convertir dichos valores a entero",
           "No requiere nada",
-          "Debe de realizar la operación matemática que desea ingresar",
           "No puede ingresar valores por medio de input",
-          "Convertir dichos valores a entero"
+          "Debe de realizar la operación matemática que desea ingresar"
         ],
         "correctas": [
           0
@@ -50868,10 +51554,10 @@
       {
         "pregunta": "Seleccione, ¿Cuál sería la variable acumulador en el siguiente fragmento de código?",
         "opciones": [
+          "a",
           "No hay variable acumulador",
-          "sum",
           "b",
-          "a"
+          "sum"
         ],
         "correctas": [
           0
@@ -50882,10 +51568,10 @@
       {
         "pregunta": "¿Qué es pyhton?",
         "opciones": [
-          "lenguaje de Programación",
           "Entorno de desarrollo",
           "IDE",
-          "Software para programar"
+          "Software para programar",
+          "lenguaje de Programación"
         ],
         "correctas": [
           0
@@ -50896,10 +51582,10 @@
       {
         "pregunta": "Resolver el siguiente ejercicio con operadores:",
         "opciones": [
-          "1.- F 2.- F 3.- V",
           "1.- V 2.- F 3.- V",
-          "1.- V 2.- V 3.- F",
-          "1.- V 2.- V 3.- V"
+          "1.- F 2.- F 3.- V",
+          "1.- V 2.- V 3.- V",
+          "1.- V 2.- V 3.- F"
         ],
         "correctas": [
           0
@@ -50911,9 +51597,9 @@
         "pregunta": "¿A qué tipo de dato se refiere el valor TRUE?",
         "opciones": [
           "Datos lógicos",
+          "Datos numéricos",
           "Datos alfanuméricos",
-          "Estructurados",
-          "Datos numéricos"
+          "Estructurados"
         ],
         "correctas": [
           0
@@ -50924,10 +51610,10 @@
       {
         "pregunta": "Seleccione cual es la salida por pantalla del siguiente código, si num empieza con el valor de 0:",
         "opciones": [
-          "2",
-          "4",
           "3",
-          "1"
+          "1",
+          "2",
+          "4"
         ],
         "correctas": [
           0
@@ -50940,8 +51626,8 @@
         "opciones": [
           "Sale error al ejecutar el ejercicio",
           "El ejercicio no ejecuta",
-          "Si sigue en el juego",
-          "Se está quedando de semestre"
+          "Se está quedando de semestre",
+          "Si sigue en el juego"
         ],
         "correctas": [
           0
@@ -50953,8 +51639,8 @@
         "pregunta": "Dado el siguiente fragmento de código, seleccione cuál es la salida correcta:",
         "opciones": [
           "El ejercicio no ejecuta",
-          "Se está quedando de semestre",
           "Sale error al ejecutar el ejercicio",
+          "Se está quedando de semestre",
           "Si sigue en el juego"
         ],
         "correctas": [
@@ -50967,14 +51653,1425 @@
         "pregunta": "Dado el siguiente fragmento de código, seleccione cuál es la salida correcta:",
         "opciones": [
           "Si sigue en el juego",
-          "Se está quedando de semestre",
           "Sale error al ejecutar el ejercicio",
+          "Se está quedando de semestre",
           "El ejercicio no ejecuta"
         ],
         "correctas": [
           0
         ],
         "imagen": "/images/fundamentos-de-programacion/p6.png",
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "¿Qué son las constantes?",
+        "opciones": [
+          "Incrementos generalmente de uno en uno",
+          "Forma que toma una variable y que sirve para llevar la suma acumulativa de una serie de valores que se van calculando progresivamente",
+          "Su valor va cambiando progresivamente",
+          "Son aquellas que su valor nunca varía durante el proceso"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "En la fase análisis de un problema, se evalúa teniendo en cuenta los ________________ es decir, la persona o entidad que utilizará el _________:",
+        "opciones": [
+          "Requisitos del cliente, programa",
+          "Programas realizados, diseño",
+          "Diseños que han realizado, sistema",
+          "Requisitos del cliente, algoritmo"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "Seleccione la opción correcta para completar al gráfico de Integración de Componentes del hardware del computador:",
+        "opciones": [
+          "1. Memoria central, 2. Unidad de algoritmos, 3. Unidad lógica y física",
+          "1. Unidad de flujos, 2. Memoria de control, 3. Unidad aritmética y lógica",
+          "1. Unidad de control, 2. Memoria central, 3. Unidad aritmética y lógica",
+          "1. Memoria de algoritmos, 2. Unidad central, 3. Unidad lógica y física"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": "/images/fundamentos-de-programacion/p7.png",
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "Seleccione las fases en orden para la resolución de problemas con computadoras, considere que el programa se escribe primero antes de ejecutarlo en el computador.",
+        "opciones": [
+          "Análisis del problema, Diseño del algoritmo, Codificación y Compilación, Ejecución Verificación y Depuración, Mantenimiento, Emsamblar y Desamblar",
+          "Documentación, Diseño del algoritmo, Ejecución Verificación y Depuración, Mantenimiento, Desamblar el código, Codificación y Compilación",
+          "Análisis del problema, Diseño del algoritmo, Codificación y Compilación, Ejecución Verificación y Depuración, Mantenimiento, Documentación",
+          "Análisis del problema, Soluciones opcionales, Toma de decisiones, Ejecución Verificación y Depuración, Mantenimiento, Codificación y Compilación"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "Marque la respuesta correcta según la siguiente definición para resolver problemas a través de una computadora: El programa se actualiza y modifica, cada vez que sea necesario, de modo que se cumplan todas las necesidades de cambio de sus usuarios",
+        "opciones": [
+          "Documentación",
+          "Mantenimiento",
+          "Diseño",
+          "Ejecución, verificación y depuración"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "Al evaluar una condición C en la alternativa doble",
+        "opciones": [
+          "Si es verdadera, no se ejecuta la acción S2 y si es falsa, se ejecuta la acción",
+          "Si es verdadera, no se ejecuta la acción S2 y si es falsa, no se ejecuta la acción",
+          "Si es verdadera, se ejecuta la acción S1 y si es falsa, no se ejecuta la acción",
+          "Si es verdadera, se ejecuta la acción S2 y si es falsa, se ejecuta la acción S1"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": "/images/fundamentos-de-programacion/p8.png",
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "Que personaje participa y construye la primera microcomputadora, el Apple?",
+        "opciones": [
+          "Clifford Berry",
+          "John Mauchley",
+          "Steve Jobs",
+          "John Presper"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "Un algoritmo en su definición describe tres partes, selecciónela 1. Análisis 2. Entrada 3. Proceso 4. Precisión 5. Elaboración 6. Salida",
+        "opciones": [
+          "2,3,6",
+          "2,4,5",
+          "3,5,6",
+          "1,5,6"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "Es una memoria de lectura ya que la información almacenada es permanente no puede ser modificada. Esta definición corresponde a",
+        "opciones": [
+          "memoria central",
+          "memoria caché",
+          "Memoria RAM, Random, Access Memory",
+          "memoria ROM"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "Marque la definición de un diagrama de flujo",
+        "opciones": [
+          "Diagrama que tiene los pasos del algoritmo representados por símbolos que siguen un estándar, estos símbolos unidos por flechas, denominadas líneas de flujo, que indican la secuencia en que se debe ejecutar",
+          "Es un software muy popular de su tipo y es ampliamente utilizado en universidades de Latinoamérica y España",
+          "Gráfico que ayuda a entender todo el problema a resolver, es la abreviatura de los estados de computación de PSeudo e Intérprete",
+          "Diagrama que el cliente le entrega al personal técnico de sistemas para la realización del programa informático"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "En que década surge la tercera generación de lenguajes de programación, que diferían de las generaciones anteriores en que sus instrucciones eran de alto nivel (comprensibles por el programador, como si fueran lenguajes naturales) e independientes de la máquina",
+        "opciones": [
+          "Entre 1970 y 1980",
+          "Entre 1930 y 1940",
+          "Entre 1940 y 1945",
+          "Entre 1950 y 1960"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "La fase diseño de resolución de problemas a través de una computadora significa que:",
+        "opciones": [
+          "Después de evaluar el problema, se codifica el programa en C",
+          "Después de evaluar el problema, realizar la documentación de las características generales",
+          "Después de evaluar el problema, se utiliza un lenguaje de bajo nivel",
+          "Después de evaluar el problema, se creará una solución mediante un algoritmo"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "De los siguientes ítems seleccione la respuesta correcta ¿Defina que es computadora?",
+        "opciones": [
+          "Un computador es un dispositivo que solo permite el ingreso de la información",
+          "Un computador es un dispositivo que sólo procesa información numérica",
+          "Un computador solo está compuesto por dispositivo electrónico",
+          "Un computador es un dispositivo que permite el proceso de información"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "¿Qué es el Pseudocódigo?",
+        "opciones": [
+          "Se considera una técnica para representar de manera gráfica un algoritmo. En dicho diagrama se usan los símbolos estándar",
+          "Herramienta de programación en la que las instrucciones se escriben en palabras similares al inglés o español. Es un “primer borrador”, tiene que ser traducido al lenguaje que se vaya a utilizar",
+          "Los lenguajes Ada y Pascal son ejemplos de un lenguaje Pseudocódigo, se puede ejecutar en un ordenador directamente",
+          "Es el código del programa que se encuentra en lenguaje ensamblador, originado al compilar un fuente, no puede ser traducido a lenguajes de programación estructurado"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "Marque la característica incorrecta de un algoritmo:",
+        "opciones": [
+          "Si se sigue un algoritmo dos veces, se debe obtener el mismo resultado cada vez",
+          "Si se sigue un algoritmo, se debe terminar en algún momento; o sea, debe tener un número finito de pasos",
+          "Solo se utiliza para resolver problemas matemáticos",
+          "Ser preciso e indicar el orden de realización de cada paso"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "Relacione los símbolos de diagramas de flujo con su función:",
+        "opciones": [
+          "a3, b1, c4,d2",
+          "a4, b1, c3,d2",
+          "a2, b1, c3,d1",
+          "a2, b3, c4,d1"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": "/images/fundamentos-de-programacion/p9.png",
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "Considere el siguiente diagrama de flujo, al probar se hace una corrida al ciclo ingresando los siguientes datos por teclado en la variable p: 1 y luego 1350. Antes de finalizar el algoritmo que valor tiene la variable galletas:",
+        "opciones": [
+          "1351",
+          "149",
+          "150",
+          "0"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": "/images/fundamentos-de-programacion/p10.png",
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "Considere el siguiente diagrama de flujo, al probar se hace una corrida al ciclo repetitivo ingresando los siguientes datos por teclado en la variable p: 140 y luego 9. Después de ingresar el 9 que valor tiene la variable galletas después de la instrucción:",
+        "opciones": [
+          "9",
+          "150",
+          "140",
+          "1351"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "Considere el siguiente diagrama de flujo, al probar se hace una corrida al ciclo repetitivo ingresando los siguientes datos por teclado en la variable p: 100 y luego 1000. ¿Qué valor tiene la variable galletas después de ingresar 1000 y ejecutar Escribir : 'su stock es: ',galletas?",
+        "opciones": [
+          "1000",
+          "150",
+          "1500",
+          "400"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "Completa el siguiente diagrama de flujo, el cual calcula la suma de los números pares, hasta el 100.",
+        "opciones": [
+          "numero >= 100, numero suma + 3, numero",
+          "numero >= 100, numero suma + 2, suma",
+          "numero < 100, numero suma + 2, numero",
+          "numero <= 100 , numero numero + 2, suma"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": "/images/fundamentos-de-programacion/p11.png",
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "Seleccione donde se encuentra el error en el siguiente diagrama de flujo Realizar un algoritmo en donde pida el ingreso de la edad de una persona, si la persona es mayor de edad entonces se le pedirá el valor a pagar, a la cantidad ingresada se le sumará un valor de 20, y se presentará el valor a pagar, si la persona es menor de edad no se realiza nada.",
+        "opciones": [
+          "edad<10 condición incorrecta",
+          "valor_pagar+20: calculo incorrecto",
+          "variable Valor_pagar: en lectura de teclado mal ubicada",
+          "lectura de variable edad mal ubicada"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": "/images/fundamentos-de-programacion/p12.png",
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "Las estructuras selectivas pueden ser: 1 Simples 2 Sencillas 3 Duplicadas 4 Dobles 5 Múltiples 6 Variadas",
+        "opciones": [
+          "2,4,5",
+          "1,3,6",
+          "2,3,6",
+          "1,4,5"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "Seleccione de la siguiente lista las fases de un compilador en C: 1. Análisis Léxico 2. Análisis sintáctico 3. Análisis simétrico 4. Análisis semántico 5. Generador de código 6. Generador de objetos",
+        "opciones": [
+          "1,3,4,5",
+          "1,2,3,4",
+          "1,4,5,6",
+          "1,2,4,5"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "Las estructuras repetitivas son: 1. mientras 2. mientras también 3. Hacer También 4 4. Repetir mientras 5. Para hacerMientras 6. Desde",
+        "opciones": [
+          "2,4,5",
+          "1,3,6",
+          "1,3,5",
+          "1,4,6"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "Complete el enunciado correctamente. Un analizador lèxico extrae del archivo ________ todas las _______ de caracteres que reconoce como parte del vocabulario y genera un conjunto de ________ como salida.",
+        "opciones": [
+          "objeto, cadenas, tokens",
+          "objeto, cadenas, programas",
+          "fuente, cadenas, programas",
+          "fuente, cadenas, tokens"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "En un proceso de compilación en lenguaje C se genera un archivo que tiene el mismo nombre que el archivo original, pero con extensión .obj, a esto se lo denomina:",
+        "opciones": [
+          "Archivo fuente",
+          "Generador de código",
+          "Programa fuente",
+          "Archivo objeto"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "Marque la opción correcta según el siguiente concepto: Es aquella en donde mientras se cumpla la condición que se definió, entonces se va a ejecutar las instrucciones del cuerpo del bucle",
+        "opciones": [
+          "Para (For )",
+          "Repetir - mientras",
+          "Para - si",
+          "Mientras (While)"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "Cuando se conoce cuantas repeticiones se deben hacer de un conjunto de instrucciones se recomienda usar la estructura repetitiva?",
+        "opciones": [
+          "Repetir - hasta que",
+          "Para (for)",
+          "Mientras ( while)",
+          "Si - entonces"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "Los paradigmas de la programación son:",
+        "opciones": [
+          "Lenguajes declarativos, lenguajes de programación web, lenguaje orientado a objetos",
+          "Lenguajes imperativos, lenguaje explicativo, lenguaje orientado a objetos",
+          "Lenguaje imperativo, Lenguajes declarativos, Lenguajes orientado a objetos",
+          "Lenguaje de datos, lenguajes declarativos, lenguaje orientado a objetos"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "Seleccione la respuesta correcta: Cuales son los tipos de estructura de control",
+        "opciones": [
+          "Múltiple, control, secuencial",
+          "Repetir para , múltiple, bucle",
+          "Secuencial, selectivas, repetitivas",
+          "Condicionales, secuenciales, selectivas"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "Seleccione la respuesta correcta. Es el que procesa la secuencia de tokens generada por el análisis léxico, y se construye una representación intermedia, que aún no es lenguaje de máquina, pero que le permitirá al compilador realizar su labor con más facilidad en las fases sucesivas",
+        "opciones": [
+          "Análisis sintáctico",
+          "Análisis semántico",
+          "Generador de códigos",
+          "Análisis sistemático"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "Seleccione las fases de un procedimiento para la transformación de un algoritmo a un programa ejecutable",
+        "opciones": [
+          "Problema, algoritmo, código fuente, código objeto, biblioteca, programa ejecutable",
+          "Problema, diseño, compilación, código fuente, código objeto",
+          "Problema, algoritmo, código objeto, biblioteca, aplicación",
+          "Análisis, diseño, compilación, código fuente, código objeto"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "Considere el siguiente diagrama de flujo, analice sus instrucciones y su lógica, que salida se obtiene al digitar ? y luego? Considere el siguiente diagrama de flujo, analice sus instrucciones y su lógica, que salida se obtiene al digitar 9 y luego 50",
+        "opciones": [
+          "ningùn mensaje en pantalla",
+          "orden decreciente luego orden creciente",
+          "orden creciente",
+          "orden decreciente"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": "/images/fundamentos-de-programacion/p14.png",
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "Considere el siguiente diagrama de flujo, analice sus instrucciones y su lógica, que salida se obtiene al digitar ? y luego? Considere el siguiente diagrama de flujo, analice sus instrucciones y su lógica, que salida se obtiene al digitar 9 y luego 6.",
+        "opciones": [
+          "orden decreciente luego orden creciente",
+          "ningùn mensaje en pantalla",
+          "orden creciente",
+          "orden decreciente"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": "/images/fundamentos-de-programacion/p16.png",
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "Considere el siguiente diagrama de flujo, analice sus instrucciones y su lógica, que salida se obtiene al digitar ? y luego? Considere el siguiente diagrama de flujo, analice sus instrucciones y su lógica, que salida se obtiene al digitar 11 y luego 12.",
+        "opciones": [
+          "orden creciente",
+          "orden decreciente luego orden creciente",
+          "orden decreciente",
+          "ningùn mensaje en pantalla"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": "/images/fundamentos-de-programacion/p17.png",
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "Seleccione la alternativa correcta para definir variables de tipo entero en C",
+        "opciones": [
+          "int –descuento, 1numero;",
+          "int alumnos, profesionales:",
+          "unsigned int alumnos, profesionales",
+          "int 89pasos;"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "Defina la constante literal de nombre CADENA con los caracteres: Curso de C",
+        "opciones": [
+          "#const char CADENA [] =\"Curso de C\" ;",
+          "#define const char CADENA [ ] =\"Curso de C\" ;",
+          "#define char CADENA [ ] =\"Curso de C\"",
+          "const char CADENA [] =\"Curso de C\" ;"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "Cuál es el comando de preprocesador que se utiliza para declarar una constante Simbólica en C",
+        "opciones": [
+          "#stdio.h",
+          "#conio.h",
+          "#define",
+          "#include"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "De los siguientes enunciados, seleccione los falsos respecto a Lenguaje C. 1. Todas las variables deben declararse, antes de que se utilicen. 2. A todas las variables se les debe asignar un tipo cuando se declaran 3. C considera idénticas a las variables numero y NuMEro. 4. Las declaraciones de variables pueden aparecer en cualquier parte del cuerpo de una función. 5. Las declaraciones deben aparecer después de la llave izquierda que corresponde al cuerpo de la función. 6. Un programa que imprime tres líneas como resultado, debe contener obligatoriamente tres instrucciones printf.",
+        "opciones": [
+          "1,2,4",
+          "4,5,6",
+          "1,2,3,5",
+          "3,4,6"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "Complete lo siguiente sobre lenguaje C con la palabra correcta Todo programa en C comienza su ejecución en la función _________",
+        "opciones": [
+          "#include",
+          "main",
+          "#define",
+          "{desde la llave"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "¿Seleccione Cuál de los siguientes identificadores SON VÁLIDOS? 1. Dos Pulgadas 2. _Alquiler 3. C3PO 4. Cons-tante 5. Bienvenido#5 6. _Nombre_Apellidos 7. Tom’s 8. Nombre Apellidos",
+        "opciones": [
+          "1,3,5,8",
+          "1,2,4,5,7,8",
+          "2,4,5,8",
+          "2,3,6"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "¿Seleccione Cuál de los siguientes identificadores NO SON válidos? 1. Dos Pulgadas 2. _Alquiler 3. C3PO 4. Cons-tante 5. Bienvenido#5 6. _Nombre_Apellidos 7. Tom’s 8. Nombre Apellidos",
+        "opciones": [
+          "1,3,5,8",
+          "2,4,5,8,8",
+          "1,2,4,5,7,8",
+          "1,4,5,7,8"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "Encuentre la respuesta correcta que complementa el siguiente enunciado: Cuando la secuencia de escape \\n se utiliza en una cadena de control de formato printf",
+        "opciones": [
+          "ésta ocasiona que el cursor se coloque al final de la línea que se imprime en la pantalla",
+          "ésta ocasiona que el cursor desaparezca al final de la línea que se imprime en la pantalla",
+          "ésta ocasiona que el compilador marque error por mal uso.",
+          "ésta ocasiona que el cursor se coloque al principio de la siguiente línea de la pantalla."
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "Defina la constante simbólica VALOR1 que tenga un valor igual a 1,3 (uno con tres decimales).",
+        "opciones": [
+          "#const VALOR1 1,3",
+          "#define VALOR1 = 1.3",
+          "#define VALOR1 1.3",
+          "#define VALOR1 1.3;"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "De los siguientes enunciados, seleccione los verdaderos respecto a Lenguaje C. 1. Todas las variables deben declararse, antes de que se utilicen. 2. A todas las variables se les debe asignar un tipo cuando se declaran 3. C considera idénticas a las variables numero y NuMEro. 4. Las declaraciones de variables pueden aparecer en cualquier parte del cuerpo de una función. 5. Las declaraciones deben aparecer después de la llave izquierda que corresponde al cuerpo de la función. 6. Un programa que imprime tres líneas como resultado, debe contener obligatoriamente tres instrucciones printf.",
+        "opciones": [
+          "1,2,5",
+          "1,2,4,5",
+          "1,2,4,5,6",
+          "1,2,3,5"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "Defina la constante simbólica SI que tenga un valor igual a 1.",
+        "opciones": [
+          "#define SI 1",
+          "#const SI = 1",
+          "#define SI =1;",
+          "#define SI 1"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "Dada la siguiente fracción de un programa, que operación se evalúa o resuelve en primer lugar, para resolver la expresión en lenguaje C, Seleccione la respuesta correcta int x = 2; x=pow( 4 +7 %5%3 * 10 ,2); // expresion",
+        "opciones": [
+          "5%3",
+          "(4+7)",
+          "(3*10)",
+          "7 %5"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "Dada la siguiente fracción de un programa, que operación se evalúa o resuelve en primer lugar, para resolver la expresión en lenguaje C, Seleccione la respuesta correcta int x = 2; x=pow( 5 +7 %5%3 * 5 ,2); // expresion",
+        "opciones": [
+          "7 %5",
+          "(5+7)",
+          "5%3",
+          "(3*5)"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "Dada la siguiente fracción de un programa, que operación se evalúa o resuelve en primer lugar, para resolver la expresión en lenguaje C, Seleccione la respuesta correcta int x = 2; x=pow( 5 +7 %5%3 * 4 ,2); // expresion",
+        "opciones": [
+          "(5+7)",
+          "5%3",
+          "(3*5)",
+          "7 %5"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "Considere la siguiente extracción de un programa en LENGUAJE C. Al ejecutar la instrucción 11 y evaluar la expresión lógica compuesta cual seria el último resultado que se compara. Linea 10 int a=1,b=0,z; 11 z= (2> a) && !( ( a >= b) || (!a && b) ) ;",
+        "opciones": [
+          "( a >= b) || (!a && b)",
+          "(!a && b)",
+          "1 && 0",
+          "0 && 0"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "Dada la ecuación y=ax3 +7 ¿cuál de las siguientes instrucciones es la correcta en C para implementar esta ecuación? 1) y = a * x * x * x + 7; 2) y = a *pow( x,3) + 7; 3) y = ( a * x ) * x * ( x + 7 ); 4) y = a * x * ( x * x + 7 ); 5) y = ( a * x ) * x * x + 7; 6) y = ( a * (x * 3) + 7;",
+        "opciones": [
+          "3,4",
+          "1,2,5",
+          "1,2",
+          "1,2,6"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "Dada la siguiente fracción de un programa en C, indique que se resuelve primero en la expresión x = ( 74 * 2 * ( 3 + ( 1 * 3 / 3 ) ) );",
+        "opciones": [
+          "( 1 * 3 / 3 )",
+          "( 1 * 3 / 3 ) la división : 3 / 3",
+          "( 1 * 3 / 3 ) la multiplicación : 1*3",
+          "74 * 2"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "Dada la siguiente instrucción, en lenguaje C seleccione la respuesta correcta: 12 + 3 * 7 + 5 * 4",
+        "opciones": [
+          "lo primero que se evalúa o resuelve es 12 + 3",
+          "lo primero que se evalúa o resuelve es 3 * 7",
+          "lo primero que se evalúa o resuelve es 12 + 3 * 7",
+          "lo primero que se evalúa o resuelve es 5 * 4"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "Dada la siguiente fracción de un programa en C, indique que se resuelve primero en la Expresión x = ( 53 * 2 * ( 3 + ( 1 * 3 / 3 ) ) );",
+        "opciones": [
+          "( 1 * 3 / 3 )",
+          "53 * 2",
+          "( 1 * 3 / 3 ) la división : 3 / 3",
+          "( 1 * 3 / 3 ) la multiplicación : 1*3"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "Elija la instrucción correcta para lo siguiente: Indique al usuario que :\"introduzca un entero\". Finalice su mensaje de indicaciones con dos puntos , deje un espacio, y posicione el cursor después del espacio.",
+        "opciones": [
+          "printf( “Escriba un entero:“ );",
+          "printf( “Escriba un entero: “ );",
+          "printf( “Escriba un entero:%i “ );",
+          "scanf( “Escriba un entero:%i “ );"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "Considere el siguiente fragmento de un programa en lenguaje C, con sus lineas de codificación que van dentro del main () como referencia: 7 int n1, n2;// enteros para ser leídos 8 int r,r1;// para guardar el resultado 9 printf(\"valor incial de n1:\"); 10 scanf(\"%d\",&n1);//lee el valor de n1 11 // 12 printf(\"valor incial de n2:\"); 13 scanf(\"%d\",&n2);//lee el valor de n2 14 // 15 r = n1 > n2; 16 r1 = n1 + n2++; 17 r= n1--; Analice las sentencias, si se ejecutara el programa que valor tiene n1 y r1 después de la sentencia 17 si se digita en: n1 el valor 40 y en n2 el valor 60 RESPUESTAS: = n1 = 39 y r1 = 100 Considere el siguiente fragmento de un programa en lenguaje C, con sus lineas de codificación que van dentro del main () como referencia: 7 int n1, n2;// enteros para ser leídos 8 int r,r1;// para guardar el resultado 9 printf(\"valor incial de n1:\"); 10 scanf(\"%d\",&n1);//lee el valor de n1 11 // 12 printf(\"valor incial de n2:\"); 13 scanf(\"%d\",&n2);//lee el valor de n2 14 // 15 r = n1 > n2; 16 r1 = n1 + n2++; 17 r= n1--; Analice las sentencias, si se ejecutara el programa que valor tiene n1 y r1 después de la sentencia 17 si se digita en: n1 el valor 39 y en n2 el valor 100 RESPUESTAS: = n1 = 38 y r1 = 139 Considere el siguiente fragmento de un programa en lenguaje C, con sus lineas de codificación que van dentro del main () como referencia: 7 int n1, n2;// enteros para ser leídos 8 int r,r1;// para guardar el resultado 9 printf(\"valor incial de n1:\"); 10 scanf(\"%d\",&n1);//lee el valor de n1 11 // 12 printf(\"valor incial de n2:\"); 13 scanf(\"%d\",&n2);//lee el valor de n2 14 // 15 r = n1 > n2; 16 r1 = n1++ + n2; 17 r= ++n1; Analice las sentencias, si se ejecutara el programa que valor tiene n1 y r1 después de la sentencia 16 si se digita en: n1 el valor 20 y en n2 el valor 30 RESPUESTAS: = n1 = 21 y r1 = 50 Considere el siguiente fragmento de un programa en lenguaje C, con sus lineas de codificación que van dentro del main () como referencia: 7 int n1, n2;// enteros para ser leídos 8 int r,r1;// para guardar el resultado 9 printf(\"valor incial de n1:\"); 10 scanf(\"%d\",&n1);//lee el valor de n1 11 // 12 printf(\"valor incial de n2:\"); 13 scanf(\"%d\",&n2);//lee el valor de n2 14 // 15 r = n1 > n2; 16 r1 = n1++ + n2; 17 r= ++n1; Analice las sentencias, si se ejecutara el programa que valor tiene n1 y r1 después de la sentencia 16 si se digita en: n1 el valor 30 y en n2 el valor 20 RESPUESTAS: = n1 = 31 y r1 = 51 Considere el siguiente fragmento de un programa en lenguaje C, con sus lineas de codificación que van dentro del main () como referencia: 7 int n1, n2;// enteros para ser leídos 8 int r,r1;// para guardar el resultado 9 printf(\"valor incial de n1:\"); 10 scanf(\"%d\",&n1);//lee el valor de n1 11 // 12 printf(\"valor incial de n2:\"); 13 scanf(\"%d\",&n2);//lee el valor de n2 14 // 15 r = n1 > n2; 16 r1 = n1 + n2++; 17 r= n1--; Analice las sentencias, si se ejecutara el programa que valor tiene n1 y r después de la sentencia 17 si se digita en: n1 el valor 40 y en n2 el valor 60 RESPUESTAS: =n1 = 42 y r = 42 Considere el siguiente fragmento de un programa en lenguaje C, con sus lineas de codificación que van dentro del main () como referencia: 7 int n1, n2;// enteros para ser leídos 8 int r,r1;// para guardar el resultado 9 printf(\"valor incial de n1:\"); 10 scanf(\"%d\",&n1);//lee el valor de n1 11 // 12 printf(\"valor incial de n2:\"); 13 scanf(\"%d\",&n2);//lee el valor de n2 14 // 15 r = n1 > n2; 16 r1 = ++n1 + n2; 17 r= ++n1; Analice las sentencias, si se ejecutara el programa que valor tiene r y r1 después de la sentencia 17. Si se digita en: n1 el valor 31 y en n2 el valor 22 RESPUESTAS: =r = 33 y r1 = 54 Las operaciones que se pueden realizar con vectores para la solución de problemas son:",
+        "opciones": [
+          "Declaración, lectura/Escritura, Recolección, Actualización, Ordenación y Búsqueda",
+          "Declaración, lectura/Escritura, Recorrido, Actualización, Ordenación y Búsqueda",
+          "Asignación, Lectura/Escritura, Recorrido, Actualización, Ordenación y Búsqueda",
+          "Asignación, lectura/Escritura, Recolección, Actualización, Ordenación y Búsqueda"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "Una función es un ___________ de sentencias, están diseñadas para __________ una tarea específica. Una de las razonas para utilizar funciones dentro de un _________ es para evitar ___________ de los mismos fragmentos de código.",
+        "opciones": [
+          "Bloque, ejecutar, programa, repeticiones",
+          "Valor, ejecutar, módulo, repeticiones",
+          "Valor, crear, módulo, errores",
+          "Bloque, crear, programa, errores"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "Para ordenar una lista de forma ascendente existe un algoritmo que recorre una lista principal, comparando todos los valores, busca el mínimo y lo coloca primero en una lista secundaria, este valor desaparece de la principal y se vuelve a buscar el mínimo, este algoritmo es:",
+        "opciones": [
+          "Ordenación por el método de burbuja",
+          "Ordenación por selección",
+          "Ordenación por inserción"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "Límites de un vector La notación ARREGLO(1:12) indica que:",
+        "opciones": [
+          "1 es el límite inferior del vector, “12” el límite superior, y su rango es de “12”",
+          "“12” es el límite inferior del vector, “1” el límite superior, y su rango es de “1”",
+          "“1” es el límite inferior del vector, “12” el límite superior, y su rango es de “1”",
+          "“12” es el límite inferior del vector, “1” el límite superior, y su rango es de “12”"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "¿Qué es un arreglo?",
+        "opciones": [
+          "Conjunto ordenado de datos, puede ser de varios tipos, donde cada elemento puede ser identificado",
+          "Conjunto ordenado de datos, de un mismo tipo, donde cada elemento no puede ser identificado",
+          "Conjunto ordenado de datos, de un mismo tipo, donde cada elemento puede ser identificado",
+          "Conjunto desordenado de datos, de un mismo tipo, donde cada elemento puede ser identificado"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "Marque la respuesta correcta según la siguiente definición: Sicho índice c. Ce hace una copia del parámetro y se pasa a la función que se llamó. Los cambios que puedan hacerse a la copia no van afectar al valor original de la variable que se encuentra en la función que hace la llamada",
+        "opciones": [
+          "Llamada por parámetro",
+          "Llamada por referencia",
+          "Llamada por dato",
+          "Llamada por valor"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "Seleccione de la siguiente lista los pasos para un proceso de ejecución del programa a través de una compilación realizada por el compilador: 1. Escritura del programa fuente con un editor 2. Introducir el programa fuente en memoria. 3. Compilar el programa con el compilador seleccionado. 4. Verificar y corregir errores de compilación 5. Obtención del programa objeto. 6. El enlazador obtiene el programa ejecutable. 7. Analizar el programa fuente 8. Se ejecuta el programa y, si no existen errores, se tendrá la salida del programa",
+        "opciones": [
+          "1,2,3,4,5,6,7",
+          "1,2,3,4,5,7,8",
+          "1,3,4,5,6,7,8",
+          "1,2,3,4,5,6,8"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "Para poder leer el contenido de los elementos de un vector completamente debemos realizar lo siguiente.",
+        "opciones": [
+          "Creamos un ciclo repetitivo que recorra los índices del vector y colocar fuera una sentencia de lectura para que lea el elemento ubicado en dicho índice",
+          "Creamos un ciclo repetitivo que recorra los índices del vector y colocar dentro una sentencia de lectura para que lea el elemento ubicado en dicho índice",
+          "Creamos un ciclo repetitivo que recorra los índices del vector y colocar fuera una sentencia de lectura para que lea dicho índice",
+          "Colocar una sentencia de lectura para que lea al vector"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "procedimientos y las siguientes variables globales: int var=0; int a=0; int b=0; Que mensaje aparecen en pantalla en orden de la ejecución del primero al último: 1. El valor de var es: 0 2. En la función unaFuncion, a es: 6 3. El valor de var es: 3 4. Ahora el valor de var es: 6 5. En la función otraFuncion, b es: 7 6. En la función unaFuncion, a es: 5 7. Ahora el valor de var es: 3 8. En la función otraFuncion, b es: 5",
+        "opciones": [
+          "1,2,8,6",
+          "3,6,5,7",
+          "1,2,5,7",
+          "3,2,5,4"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "Considere: Se crea un programa que, por medio de una función, calcule el cubo de un número. Indique en que líneas de código hay error 1. #include <stdio.h> 2. #include <coniop.h> 3. int cubo (int numero); 4. void main(int){ 5. int numero =0; 6. int resultado; 7. printf(\"Ingrese un numero:\"); 8. scanft((\"%d\") &numero); 9. resultado = cubo(numero); 10. printf (\"cubo: %d\",resultado); 11. } 12. void cubo( numero) { 13. int resultadolocal; 14. resultadolocal = numero*numero*numero; 15. return(resultadolocal); 16. }",
+        "opciones": [
+          "3, 5, 9, 12",
+          "3, 5, 9, 14",
+          "2, 3, 7, 14",
+          "2, 4, 8, 12"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "Las computadoras que se utilizan para fines militares, y posee una gran potencia, utilizan numerosos procesadores en paralelo para manipulación masiva de datos, a estas se denominan?",
+        "opciones": [
+          "Mainframes",
+          "Supercomputadores",
+          "Minicomputadoras",
+          "Servidores"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "Complete según corresponda El proceso de traducción de un programa _________escrito en un lenguaje de_______ nivel a un lenguaje máquina comprensible por la computadora, se realiza mediante programas llamados “_____________”",
+        "opciones": [
+          "fuente, alto, traductores",
+          "fuente, bajo, transistores",
+          "objeto, bajo, traductores",
+          "objeto, alto, transistores"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "Seleccione con verdadero o falso. Marque verdadero o falso según la siguiente definición: los parámetros formales son los que se pasan a la función, cuando se realiza la invocación de ella.",
+        "opciones": [
+          "Verdadero",
+          "Falso"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "complete lo siguiente sobre lenguaje C con la palabra correcta La función __________ de la biblioteca estándar despliega información en la pantalla.",
+        "opciones": [
+          "escribir",
+          "printf",
+          "gets",
+          "writeln"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "Seleccione de la siguiente lista los componentes principales de un computador: 1. Dispositivos de entrada y salida 2. Unidad central de proceso 3. Unidad de control 4. Memoria principal 5. Lenguajes de programación 6. Memoria externa",
+        "opciones": [
+          "1,2,3,4,6",
+          "1,2,4,5,6",
+          "1,2,3,4,5",
+          "1,3,4,5,6"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "Las estructuras que llevan a cabo una repetición de instrucciones un número de veces determinado se les llama",
+        "opciones": [
+          "Iteración",
+          "Duplicación",
+          "Selección",
+          "Bucle"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "Seleccione la respuesta correcta según el enunciado. Es un programa especial que se encarga de Traducir el código fuente escrito en un lenguaje de programación y convertirlo en código binario para la computadora.",
+        "opciones": [
+          "Compiladores",
+          "Traductor",
+          "Edición",
+          "Interpretes"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "Complete lo siguiente sobre lenguaje C con la palabra correcta El especificador de conversión _____ se utiliza en una cadena de control de formato de scanf para indicar que se introducirá un entero.",
+        "opciones": [
+          "%e",
+          "%d",
+          "%c",
+          "#i"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "Identifique y corrija los errores de de la siguiente instrucción printf( “El valor es %d\\n, &numero );",
+        "opciones": [
+          "Error falta comillas \" antes de \\n Error: &numero. Corrección: elimine el &",
+          "Error: &numero. Corrección: elimine el &.",
+          "Error falta comillas \" después de \\n",
+          "Error falta comillas \" después de \\n Error: &numero. Corrección: elimine el &."
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "Para realizar en las funciones las llamadas por referencia utilizando lenguaje C, se utilizan los operadores de: 1. valores 2. indirección 3. cadenas 4. parámetros 5. dirección 6. bidirección",
+        "opciones": [
+          "3,4",
+          "1,3",
+          "2,5",
+          "5,6"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "Se crea un programa que muestre explícitamente un elemento del arreglo bidimensional 5 x 25. Indique en que líneas de código hay error de sintaxis de lenguaje C 1. #include <stdio.h> 2. #include <stdlib.h> 3. void main(int) 4. { 5. habitantesVivienda[5][25]; 6. habitantesVivienda[3][22] = 4 7. printf(\"El número de personas que viven en la vivienda 22 del piso 3 es %d\\n\",habitantesVivienda[3][22]); 8. }",
+        "opciones": [
+          "3,5,6",
+          "5,6,7",
+          "2,5,6,7",
+          "2,6,7,8"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "Considere: Se crea un programa que mediante una función realice la suma de dos números, muestre por pantalla el cálculo respectivo. Indique en que líneas de código hay error de sintaxis de C. 1. #include <stdio.h> 2. int Suma (int n1, int n2);{ 3. int s = n1 + n2; 4. return Suma(n1+n2); 5. } 6. int main(){ 7. int n1 = 1; 8. int n2 = 2; 9. printf(\"La suma es : %d \",Suma(&n1,&n2) ); 10. return Suma(&n1+&n2); 11. }",
+        "opciones": [
+          "2,3,6,10",
+          "3,4,6,9",
+          "3,6,9,10",
+          "2,4,9,10"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "Observe y analice la siguiente extracción del código de un programa en lenguaje C, asuma la definición correcta del programa y de las variables que aparecen. Conteste lo siguiente: Que resultado aparece en pantalla al ejecutar y digitar 100 seleccione una:",
+        "opciones": [
+          "en pantalla aparece: valor no correcto",
+          "en pantalla aparece: valores de a=7, b=2 y c=3,5",
+          "en pantalla aparece: valores de a=100, b=2 y c=3",
+          "en pantalla aparece: valores de a=10, b=2 y c=3,5"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "Marque la respuesta correcta según el concepto de prototipo de funciones:",
+        "opciones": [
+          "Es una forma de escribir la función, además indica al programa que tipo de variables tendrá la función y el tipo de valor que va a devolver",
+          "Es una forma de dar un anticipo a la manera de la función que se va a declarar, además indica al programa que tipo de variables tendrá la función y el tipo de valor que va a devolver",
+          "Es una forma de escribir la función, además indica al compilador que tipo de parámetros tendrá la función y el tipo de valor que va a tener",
+          "Es una forma de dar un anticipo a la manera de la función que se va a declarar, además indica al compilador que tipo de parámetros tendrá la función y el tipo de valor que va a devolver"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "Conteste lo siguiente: ¿Qué resultado aparece en pantalla al digitar 59?",
+        "opciones": [
+          "en pantalla aparece: Calificación no válida",
+          "en pantalla aparece: Reprobado",
+          "en pantalla aparece: Bueno, Regular y Excelente",
+          "en pantalla aparece: Muy Bueno y Excelente"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "Conteste lo siguiente: ¿Qué resultado aparece en pantalla al digitar 3?",
+        "opciones": [
+          "en pantalla aparece: Reprobado",
+          "en pantalla aparece: Bueno, Regular y Excelente",
+          "en pantalla aparece: Muy Bueno y Excelente",
+          "en pantalla aparece: Calificación no válida"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "Analice el siguiente programa en lenguaje C Realizando una prueba de escritorio: Indique la salida que produce al ejecutar el primer ciclo de repetición del while",
+        "opciones": [
+          "1.0, 2.0",
+          "2.0, 1.0",
+          "4.0, 1.0",
+          "3.0, 2.0"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": "/images/fundamentos-de-programacion/p18.png",
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "Analice el siguiente programa en lenguaje C Realizando una prueba de escritorio: Indique la salida que produce al ejecutar hasta el segundo ciclo de repetición del while",
+        "opciones": [
+          "3.0, 2.0 // 1.0, 2.0",
+          "3.0, 2.0 // -1.0, 2.0",
+          "1.0, 3.0 // 4.0, 1.0",
+          "1.0, 3.0 // 2.0, 1.0"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": "/images/fundamentos-de-programacion/p19.png",
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "Considere los siguientes fragmentos de un programa en C, asuma que las variables están definidas ..... #define A 85000 #define B 110000 #define C 152000 ...... ..... }...................... Conteste lo siguiente: Que realiza el programa al digitar 2?",
+        "opciones": [
+          "muestra en pantalla: El Nissan, Tsuru cuesta:$ (muestra el valor almacenado en B),",
+          "muestra en pantalla: El VW, Golf cuesta:$ 110000 y salta a la siguiente línea",
+          "muestra en pantalla: El VW, Golf cuesta:$ (muestra el valor almacenado en A) y salta a la siguiente línea.",
+          "muestra en pantalla: El Nissan, Tsuru cuesta:$ (muestra el valor almacenado en A),"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": "/images/fundamentos-de-programacion/p20.png",
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "Considere los siguientes fragmentos de un programa en C, asuma que las variables están definidas ..... #define A 85000 #define B 110000 #define C 152000 ...... ..... }...................... Conteste lo siguiente: Que realiza el programa al digitar 6 ?",
+        "opciones": [
+          "No muestra ningún mensaje en la pantalla:",
+          "muestra en pantalla: El Nissan, Tsuru cuesta:$ (muestra el valor almacenado en B),",
+          "muestra en pantalla: No existe la opción 6",
+          "muestra en pantalla: El Nissan, Tsuru cuesta:$ (muestra el valor almacenado en A),"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": "/images/fundamentos-de-programacion/p21.png",
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "Observe y analice la siguiente extracción del código de un programa en lenguaje C, asuma la definición correcta de las variables que aparecen Conteste lo siguiente: Que resultado aparece en pantalla al digitar 64",
+        "opciones": [
+          "en pantalla aparece: 50 y 100",
+          "en pantalla aparece: 80 y 70",
+          "en pantalla aparece: 60",
+          "en pantalla aparece: valor no correcto"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": "/images/fundamentos-de-programacion/p23.png",
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "Observe y analice la siguiente extracción del código de un programa en lenguaje C, asuma la definición correcta de las variables que aparecen Conteste lo siguiente: Que resultado aparece en pantalla al digitar 94",
+        "opciones": [
+          "en pantalla aparece: 70 y 60",
+          "en pantalla aparece: 90",
+          "en pantalla aparece: valor no correcto",
+          "en pantalla aparece: 50 80 y 100"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": "/images/fundamentos-de-programacion/p25.png",
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "Observe y analice la siguiente extracción del código de un programa en lenguaje C, asuma la definición correcta del programa y de las variables que aparecen Conteste lo siguiente: ¿Qué resultado aparece en pantalla al ejecutar 21?",
+        "opciones": [
+          "en pantalla aparece: valores de a=42, b=2 y c=3",
+          "en pantalla aparece: valor no correcto",
+          "en pantalla aparece: valores de a=7, b=2 y c=3,5",
+          "en pantalla aparece: valores de a=2, b=2 y c=3,5"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": "/images/fundamentos-de-programacion/p27.png",
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "Observe y analice la siguiente extracción del código de un programa en lenguaje C, asuma la definición correcta del programa y de las variables que aparecen Conteste lo siguiente: ¿Qué resultado aparece en pantalla al ejecutar 55?",
+        "opciones": [
+          "en pantalla aparece: valores de a=55 b=2 y c=3",
+          "en pantalla aparece: valores de a=10, b=2 y c=3,5",
+          "en pantalla aparece: valores de a=7, b=2 y c=3,5",
+          "en pantalla aparece: valor no correcto"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": "/images/fundamentos-de-programacion/p29.png",
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "Seleccione cual es la salida por pantalla del siguiente código, si num empieza con el valor de 1:",
+        "opciones": [
+          "0",
+          "3",
+          "2",
+          "1"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": "/images/fundamentos-de-programacion/p30.png",
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "En python si utilizo el más para mostrar el resultado entre una variable tipo cadena y una tipo entero, ¿Cuál esel resultado?",
+        "opciones": [
+          "La concatenación de los valores de dichas variables",
+          "El nombre de ambas variables",
+          "Me sale error al ejecutar",
+          "La suma de estas variables"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "¿Qué es pycharm?",
+        "opciones": [
+          "Lenguaje de programación",
+          "IDE de desarrollo",
+          "Es un software de pseudocódigo",
+          "Editor de programas"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "En python si utilizo la función input, para el ingreso de números, y quiero realizar cálculos matemáticos con ellos, ¿Qué debo de realizar antes de realizar los cálculos?",
+        "opciones": [
+          "Convertir dichos valores a entero",
+          "No puede ingresar valores por medio de input",
+          "No requiere nada",
+          "Debe de realizar la operación matemática que desea ingresar"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "¿Cuál es la función en python que sirve para ingreso por teclado?",
+        "opciones": [
+          "Leer",
+          "int",
+          "input",
+          "print"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "Seleccione cual es la salida por pantalla del siguiente código, si num empieza con el valor de 2:",
+        "opciones": [
+          "2",
+          "3",
+          "0",
+          "1"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": "/images/fundamentos-de-programacion/p31.png",
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "¿Para que sirve la función print en python?",
+        "opciones": [
+          "Para representar una variable",
+          "Para comparar resultados",
+          "Para presentar un mensaje por pantalla",
+          "Para realizar ingreso por teclado"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": null,
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "Dado el siguiente fragmento de código, determinar que presenta por pantalla, si la variable num inicia con elvalor de 1:",
+        "opciones": [
+          "1 2 3",
+          "No presenta nada",
+          "El programa no ejecuta",
+          "1 2"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": "/images/fundamentos-de-programacion/p32.png",
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "Dado el siguiente código, indique que falta para que funcione correctamente:",
+        "opciones": [
+          "Funciona correctamente",
+          "Falta quitarle las comillas",
+          "Falta la indentación en la segunda línea de código",
+          "Debe de quitarle un ="
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": "/images/fundamentos-de-programacion/p33.png",
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "¿Cuál es la salida que produce este bloque de código en python?",
+        "opciones": [
+          "4",
+          "3",
+          "0",
+          "1 2 3"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": "/images/fundamentos-de-programacion/p34.png",
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "¿cuál es el primer valor que toma la variable num?",
+        "opciones": [
+          "1 2",
+          "0 1 2",
+          "3",
+          "1 2 3"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": "/images/fundamentos-de-programacion/p35.png",
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "¿Qué líneas de código pertenecen a la estructura while?",
+        "opciones": [
+          "4",
+          "3",
+          "34",
+          "Ninguna"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": "/images/fundamentos-de-programacion/p36.png",
         "tipo": "unica"
       }
     ]
@@ -50991,9 +53088,9 @@
       {
         "pregunta": "Seleccione la respuesta correcta referente al funcionamiento interno del computador:",
         "opciones": [
+          "El almacenamiento temporal es dado por instrucciones y expresadas en el computador en lenguaje de programación",
           "Este arranque consiste en el paso de energía eléctrica desde los puertos por el circuito cableado hasta la memoria ROM, donde se encuentra la configuración del pc.",
           "El microprocesador extrae el dato de la memoria y carga la memoria secundaria desde el disco duro o unidad principal donde seencuentran los programas del sistema operativo para presentar por pantalla información inicial",
-          "El almacenamiento temporal es dado por instrucciones y expresadas en el computador en lenguaje de programación",
           "El computador recibe datos de dispositivos de salida; pues al encender el computador involucra los dispositivos, energía para que realice el arranque del equipo."
         ],
         "correctas": [
@@ -51005,10 +53102,10 @@
       {
         "pregunta": "¿Quién inició la construcción de la computadora digital automática?",
         "opciones": [
-          "John Atanasoff",
-          "Clifflord Berry",
+          "James Powers",
           "Howard Hathaway",
-          "James Powers"
+          "John Atanasoff",
+          "Clifflord Berry"
         ],
         "correctas": [
           0
@@ -51020,9 +53117,9 @@
         "pregunta": "Seleccione las características de las Tics:",
         "opciones": [
           "Interactividad",
-          "Procesamiento",
+          "Diversidad",
           "El ABC",
-          "Diversidad"
+          "Procesamiento"
         ],
         "correctas": [
           0
@@ -51034,9 +53131,9 @@
         "pregunta": "El CPU está conformado por:",
         "opciones": [
           "Puente norte",
+          "la unidad lógica aritmética",
           "Chipset",
-          "unidad de control",
-          "la unidad lógica aritmética"
+          "unidad de control"
         ],
         "correctas": [
           0
@@ -51047,10 +53144,10 @@
       {
         "pregunta": "¿En cuál fase para elaborar un programa se definen los requerimientos del software?",
         "opciones": [
-          "Codificación",
+          "Implementación",
           "Diseño",
           "Análisis",
-          "Implementación"
+          "Codificación"
         ],
         "correctas": [
           0
@@ -51062,8 +53159,8 @@
         "pregunta": "Seleccione la respuesta correcta sobre los troyanos:",
         "opciones": [
           "presentan mensajes de contenido falsos",
-          "roban o alteran información",
           "son mensajes de correo saturando el buzón de correo",
+          "roban o alteran información",
           "utilizan partes del sistema operativo y tienen como finalidad reproducirse por sí mismo sin ser detectados por el usuario"
         ],
         "correctas": [
@@ -51076,8 +53173,8 @@
         "pregunta": "La CMOS almacena:",
         "opciones": [
           "Información de fábrica",
-          "La fecha y hora",
           "Unidades de proceso",
+          "La fecha y hora",
           "La CMOS almacena:"
         ],
         "correctas": [
@@ -51090,9 +53187,9 @@
         "pregunta": "Se programa por medio de lenguaje de programación:",
         "opciones": [
           "Máquina lógica con cable",
-          "Computadora digital",
           "Computadora híbrida",
-          "Computadora analógica"
+          "Computadora analógica",
+          "Computadora digital"
         ],
         "correctas": [
           0
@@ -51104,14 +53201,28 @@
         "pregunta": "Dado el siguiente código, indique que falta para que funcione correctamente:",
         "opciones": [
           "Falta quitarle las comillas",
+          "Falta la indentación en la segunda línea de código",
           "Funciona correctamente",
-          "Debe de quitarle un =",
-          "Falta la indentación en la segunda línea de código"
+          "Debe de quitarle un ="
         ],
         "correctas": [
           0
         ],
         "imagen": "/images/fundamentos-de-tecnologias-de-informacion-cofe/p2.png",
+        "tipo": "unica"
+      },
+      {
+        "pregunta": "¿Cuál es la salida que produce este bloque de código en python?",
+        "opciones": [
+          "4",
+          "0",
+          "1",
+          "1 2 3"
+        ],
+        "correctas": [
+          0
+        ],
+        "imagen": "/images/fundamentos-de-tecnologias-de-informacion-cofe/p3.png",
         "tipo": "unica"
       }
     ]
@@ -51128,10 +53239,10 @@
       {
         "pregunta": "La solución de la ecuación 3x - 5 = x + 5 es:",
         "opciones": [
-          "8",
+          "10",
           "-5",
           "5",
-          "10"
+          "8"
         ],
         "correctas": [
           0
@@ -51144,8 +53255,8 @@
         "opciones": [
           "0",
           "1",
-          "4",
-          "3"
+          "3",
+          "4"
         ],
         "correctas": [
           0
@@ -51156,8 +53267,8 @@
       {
         "pregunta": "Racionalizar la siguiente expresión:",
         "opciones": [
-          "2(√7+√2)/5",
           "2(√14+√4)/5",
+          "2(√7+√2)/5",
           "2(√7-√2)/5",
           "2(√7+√2)/9"
         ],
@@ -51170,10 +53281,10 @@
       {
         "pregunta": "Al sumar las soluciones de la siguiente ecuación nos da como resultado: 8(2 – x)^2= 2(8 – x)^2",
         "opciones": [
-          "8",
-          "0",
+          "-4",
           "4",
-          "-4"
+          "8",
+          "0"
         ],
         "correctas": [
           0
@@ -51184,10 +53295,10 @@
       {
         "pregunta": "Determinar el valor de x para que satisfaga la siguiente inecuación:",
         "opciones": [
-          "Todos los Reales",
           "(-1,2)",
-          "[-1,2]",
-          "Todos los Reales menos [-1,2]"
+          "Todos los Reales",
+          "Todos los Reales menos [-1,2]",
+          "[-1,2]"
         ],
         "correctas": [
           0
@@ -51212,9 +53323,9 @@
       {
         "pregunta": "Resolver:",
         "opciones": [
+          "x =1/3",
           "x = { }",
           "x =-4",
-          "x =1/3",
           "x=0"
         ],
         "correctas": [
@@ -51226,10 +53337,10 @@
       {
         "pregunta": "La solución de la ecuación 3x - 5 = x + 5 es:",
         "opciones": [
-          "-5",
           "8",
-          "10",
-          "5"
+          "-5",
+          "5",
+          "10"
         ],
         "correctas": [
           0
@@ -51242,8 +53353,8 @@
         "opciones": [
           "23.02cm",
           "15.71cm",
-          "13.86cm",
-          "246.65cm"
+          "246.65cm",
+          "13.86cm"
         ],
         "correctas": [
           0
@@ -51254,9 +53365,9 @@
       {
         "pregunta": "Determinar el área de la siguiente figura:",
         "opciones": [
+          "80cm^2",
           "229.78cm^2",
           "200cm^2",
-          "80cm^2",
           "600cm^2"
         ],
         "correctas": [
@@ -51268,8 +53379,8 @@
       {
         "pregunta": "Hallar el valor de a en el siguiente gráfico",
         "opciones": [
-          "a = 1.73cm",
           "a = 2cm",
+          "a = 1.73cm",
           "Faltan datos para hallar el valor de a",
           "a = 3cm"
         ],
@@ -51283,8 +53394,8 @@
         "pregunta": "Determinar las coordenadas rectangulares del vector",
         "opciones": [
           "d.",
-          "a.",
-          "c."
+          "c.",
+          "a."
         ],
         "correctas": [
           0
@@ -51295,10 +53406,10 @@
       {
         "pregunta": "Hallar los valores de los catetos en el siguiente triángulo rectángulo:",
         "opciones": [
-          "Faltan datos para hallar los catetos",
-          "8 y 10",
           "2 y 4",
-          "6 y 8"
+          "6 y 8",
+          "8 y 10",
+          "Faltan datos para hallar los catetos"
         ],
         "correctas": [
           0
@@ -51309,10 +53420,10 @@
       {
         "pregunta": "Hallar el área de la siguiente figura:",
         "opciones": [
-          "192cm^2",
           "65cm^2",
-          "202cm^2",
-          "58cm^2"
+          "58cm^2",
+          "192cm^2",
+          "202cm^2"
         ],
         "correctas": [
           0
