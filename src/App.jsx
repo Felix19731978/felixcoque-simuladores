@@ -1734,7 +1734,7 @@ export default function App() {
               <div className="z-10 flex min-w-0 items-center justify-center lg:flex-[1_1_30%]">
                 <div className="aspect-[16/10] w-full max-w-[28rem] overflow-hidden rounded-2xl border-4 border-[#FF6B00] shadow-lg">
                   <img
-                    src="/computadora.jpeg"
+                    src="/UNEMI.png"
                     alt="Plataforma de Simuladores"
                     className="h-full w-full object-cover"
                   />
